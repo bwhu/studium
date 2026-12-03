@@ -1,0 +1,69 @@
+Studium
+Copyright (c) 2026 bwhu
+
+The MIT license in LICENSE covers the source code in this repository. It does
+not cover the bundled course content. The two scopes are separated below, and
+each third-party component keeps its own notice.
+
+================================================================================
+1. Source code — MIT
+================================================================================
+
+Everything under agent/ except agent/courses/ and the vendored files listed in
+section 3, together with course-pack-builder/, docs/, and the build and test
+files at the repository root, is released under the MIT license reproduced in
+LICENSE.
+
+================================================================================
+2. Course content — CC BY-NC-SA 4.0
+================================================================================
+
+The course pack in agent/courses/linalg/ is a derivative work of MIT
+OpenCourseWare 18.06SC. It is distributed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International license, not under MIT.
+
+  Original work:  Linear Algebra, 18.06SC, Fall 2011
+  Publisher:      MIT OpenCourseWare
+  Instructor:     Prof. Gilbert Strang
+  Source:         https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+  License:        CC BY-NC-SA 4.0
+                  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes made: the concept texts were rewritten in Chinese from the lecture
+summaries and problem sets of the corresponding sessions; the problems were
+composed for this pack and verified numerically with SymPy. Lecture text was
+not copied verbatim. Because the pack reworks the source material, it remains
+a derivative work and inherits the NonCommercial and ShareAlike terms.
+
+See agent/courses/linalg/LICENSE and agent/courses/linalg/ATTRIBUTION.md for
+the notice that travels with the pack.
+
+MIT, Massachusetts Institute of Technology, and the MIT seal are trademarks of
+the Massachusetts Institute of Technology. They appear here only to credit the
+source of the course content. Nothing in this repository implies that MIT
+sponsors, endorses, or is affiliated with Studium.
+
+================================================================================
+3. Vendored browser libraries — MIT
+================================================================================
+
+  KaTeX 0.16.11
+    Copyright (c) 2013-2020 Khan Academy and other contributors
+    License: MIT — full text in agent/web/katex/LICENSE.txt
+    Files: agent/web/katex/katex.min.js, katex.min.css, fonts/*.woff2
+
+  markdown-it 14.1.0
+    Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin
+    License: MIT — full text in agent/web/vendor/LICENSE-markdown-it.txt
+    Files: agent/web/vendor/markdown-it.min.js
+
+================================================================================
+4. Runtime dependencies
+================================================================================
+
+Python packages are installed by pip and are not vendored in this repository.
+Each is distributed under its own license: FastAPI and pydantic (MIT), uvicorn
+(BSD-3-Clause), PyYAML (MIT), python-frontmatter (MIT), openai (Apache-2.0),
+SymPy (BSD-3-Clause), httpx (BSD-3-Clause), PyMySQL (MIT), pypdf
+(BSD-3-Clause), beautifulsoup4 (MIT). Check the installed metadata for the
+authoritative text of each.

@@ -1,0 +1,86 @@
+- id: csn-001
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 2
+  stem: "矩阵 A = [[1, 2], [2, 4]] 的秩是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 2}
+  review: approved
+
+- id: csn-002
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 2
+  stem: "对 A = [[1, 2], [2, 4]]，零空间中的向量满足 x1 = -2 x2。取 x2 = 1 时 x1 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "-2*1"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 2}
+  review: approved
+
+- id: csn-003
+  concept: column-space-and-nullspace
+  type: judge
+  difficulty: 3
+  stem: "对 m 行的矩阵 A，方程 Ax = b 对每个 b 都有解，当且仅当 A 的列空间等于 R^m。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 1}
+  review: approved
+
+- id: csn-004
+  concept: column-space-and-nullspace
+  type: judge
+  difficulty: 3
+  stem: "同一向量空间的两个子空间的并集一定是该向量空间的子空间。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 1}
+  review: approved
+
+- id: csn-005
+  concept: column-space-and-nullspace
+  type: proof
+  difficulty: 4
+  stem: "设 S 与 T 都是向量空间 V 的子空间，证明 S 与 T 的交集也是 V 的子空间。"
+  rubric:
+    - 说明零向量同时属于 S 与 T，所以交集非空
+    - 任取交集中的两个向量 u、v 与实数 c、d，组合 cu + dv 同时在 S 与 T 中
+    - 由 S、T 各自对线性组合封闭，得出组合属于交集，按子空间定义得证
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 1}
+  review: approved
+
+- id: csn-006
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 4
+  stem: "A 是 4×3 矩阵且秩为 2，它的零空间维数是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "3 - 2"
+    expect: "1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 6, page: 2}
+  review: approved

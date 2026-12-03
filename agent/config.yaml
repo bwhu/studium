@@ -1,0 +1,33 @@
+server:
+  host: 127.0.0.1
+  port: 8000
+proxy:
+  host: 127.0.0.1
+  port: 8000
+llm:
+  base_url: https://api.deepseek.com
+  # 密钥保存在 settings 表，可在前端设置面板填写，或用 DEEPSEEK_API_KEY 环境变量提供
+  model: deepseek-chat
+  price:
+    in: 0.0
+    out: 0.0
+database:
+  host: 127.0.0.1
+  port: 3306
+  user: linalg
+  # 密码写在 config.local.yaml（已被 .gitignore 忽略），或用 MYSQL_PASSWORD 环境变量覆盖
+  password: ""
+  database: learning_agent
+  charset: utf8mb4
+  pool_size: 5
+  pool_timeout: 5.0
+  connect_timeout: 5
+core:
+  command: [python, -m, core.main]
+  max_steps: 40
+  timeout_s: 300
+context:
+  budget_tokens: 48000
+  tool_result_chars: 12000
+courses_dir: courses
+data_dir: data

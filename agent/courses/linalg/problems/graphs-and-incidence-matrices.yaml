@@ -1,0 +1,87 @@
+- id: gim-001
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 3
+  stem: "一个连通图有 4 个节点、5 条边，它的关联矩阵的秩是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "4 - 1"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
+  review: approved
+
+- id: gim-002
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 3
+  stem: "承接上题，该关联矩阵零空间的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "4 - 3"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
+  review: approved
+
+- id: gim-003
+  concept: graphs-and-incidence-matrices
+  type: judge
+  difficulty: 3
+  stem: "连通图的关联矩阵的零空间由全 1 向量张成，对应所有节点取相同电位。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
+  review: approved
+
+- id: gim-004
+  concept: graphs-and-incidence-matrices
+  type: judge
+  difficulty: 2
+  stem: "任何连通图的关联矩阵都是可逆矩阵。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
+  review: approved
+
+- id: gim-005
+  concept: graphs-and-incidence-matrices
+  type: proof
+  difficulty: 5
+  stem: "证明连通图的关联矩阵的零空间恰好是所有分量相等的向量构成的集合。"
+  rubric:
+    - 说明 Ax = 0 表示每条边两端电位相等，沿路径传递得到所有节点电位相同
+    - 由连通性，任意两个节点之间存在路径，逐边相等累乘得到全图电位一致
+    - 反过来验证全 1 向量满足 Ax = 0
+    - 由此零空间恰为一维，由全 1 向量张成
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
+  review: approved
+
+- id: gim-006
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 4
+  stem: "一棵树有 5 个节点，它的关联矩阵的秩是多少？"
+  answer_kind: scalar
+  answer_expr: "4"
+  answer: "4"
+  verify:
+    kind: sympy
+    expr: "5 - 1"
+    expect: "4"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 12, page: 3}
+  review: approved

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "course-pack-builder"
+dynamic = ["version"]
+description = "Build and validate course packs for the Studium learning agent"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2",
+  "pyyaml",
+  "python-frontmatter",
+  "sympy",
+  "httpx",
+  "beautifulsoup4",
+  "pypdf",
+]
+
+[project.scripts]
+course-pack = "course_pack.cli:main"
+
+[tool.setuptools]
+packages = ["course_pack"]
+
+[tool.setuptools.dynamic]
+version = { attr = "course_pack.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

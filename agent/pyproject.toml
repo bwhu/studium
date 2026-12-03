@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studium"
+dynamic = ["version"]
+description = "Course-pack driven learning agent with a replaceable core"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic>=2",
+  "pyyaml",
+  "python-frontmatter",
+  "openai",
+  "sympy",
+  "httpx",
+  "pymysql",
+]
+
+[project.scripts]
+studium = "server.main:run"
+
+[tool.setuptools.packages.find]
+include = ["core*", "server*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "server.__version__" }
+
+[tool.setuptools.package-data]
+server = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

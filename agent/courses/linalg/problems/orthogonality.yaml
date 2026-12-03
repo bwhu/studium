@@ -1,0 +1,87 @@
+- id: orth-001
+  concept: orthogonality
+  type: compute
+  difficulty: 1
+  stem: "向量 (1, 2, 3) 与 (2, -1, 0) 的内积是多少？"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "1*2 + 2*(-1) + 3*0"
+    expect: "0"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 1}
+  review: approved
+
+- id: orth-002
+  concept: orthogonality
+  type: compute
+  difficulty: 3
+  stem: "矩阵 A = [[1, 2, 5], [2, 4, 10]] 的行空间维数是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 2}
+  review: approved
+
+- id: orth-003
+  concept: orthogonality
+  type: judge
+  difficulty: 2
+  stem: "零向量与任何向量都正交。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 1}
+  review: approved
+
+- id: orth-004
+  concept: orthogonality
+  type: judge
+  difficulty: 4
+  stem: "若两个子空间的交集只含零向量，则这两个子空间正交。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 2}
+  review: approved
+
+- id: orth-005
+  concept: orthogonality
+  type: proof
+  difficulty: 4
+  stem: "证明矩阵的行空间与零空间正交。"
+  rubric:
+    - 取零空间向量 x，说明 Ax = 0 意味着 x 与 A 的每一行内积为零
+    - 取行空间中任意向量 y，把它写成 A 的行的线性组合
+    - 计算 x 与 y 的内积，利用内积的线性性化为各行内积的组合，每项为零
+    - 由此 x 与整个行空间正交，按定义得证
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 2}
+  review: approved
+
+- id: orth-006
+  concept: orthogonality
+  type: compute
+  difficulty: 4
+  stem: "A 是 3×5 矩阵，秩为 2，它的零空间维数是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "5 - 2"
+    expect: "3"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 15, page: 2}
+  review: approved

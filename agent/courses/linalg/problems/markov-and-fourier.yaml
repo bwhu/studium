@@ -1,0 +1,87 @@
+- id: mkf-001
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 3
+  stem: "马尔可夫矩阵 A = [[0.5, 0.2], [0.5, 0.8]] 的一个特征值是 1，另一个特征值是多少？"
+  answer_kind: scalar
+  answer_expr: "3/10"
+  answer: "3/10"
+  verify:
+    kind: sympy
+    expr: "(5/10 + 8/10) - 1"
+    expect: "3/10"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 2}
+  review: approved
+
+- id: mkf-002
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 2
+  stem: "对同一个矩阵，计算第一列两个元素之和。"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1/2 + 1/2"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 1}
+  review: approved
+
+- id: mkf-003
+  concept: markov-and-fourier
+  type: judge
+  difficulty: 3
+  stem: "若方阵每一列的元素之和都等于 1，则 1 必然是它的一个特征值。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 1}
+  review: approved
+
+- id: mkf-004
+  concept: markov-and-fourier
+  type: judge
+  difficulty: 3
+  stem: "马尔可夫矩阵的所有特征值都等于 1。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 2}
+  review: approved
+
+- id: mkf-005
+  concept: markov-and-fourier
+  type: proof
+  difficulty: 5
+  stem: "证明若 n 阶方阵 A 的每一列元素之和都等于 1，则 1 是 A 的特征值。"
+  rubric:
+    - 考察矩阵 A - I，它的每一列元素之和为零
+    - 把 A - I 的各行相加，得到全零行，说明行向量线性相关
+    - 行相关意味着 A - I 奇异，即行列式为零
+    - 由 det(A - λI) = 0 在 λ = 1 时成立，得 1 是特征值
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 2}
+  review: approved
+
+- id: mkf-006
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 4
+  stem: "A = [[0, 1], [1, 0]] 与它的转置有相同的特征值，计算这两个特征值之积。"
+  answer_kind: scalar
+  answer_expr: "-1"
+  answer: "-1"
+  verify:
+    kind: sympy
+    expr: "0*0 - 1*1"
+    expect: "-1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 25, page: 1}
+  review: approved

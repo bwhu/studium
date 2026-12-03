@@ -1,0 +1,87 @@
+- id: ibd-001
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 3
+  stem: "矩阵 A = [[1, 1, 2], [2, 2, 5], [3, 3, 8]] 的秩是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 2}
+  review: approved
+
+- id: ibd-002
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 3
+  stem: "承接上题，该矩阵零空间的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "3 - 2"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 2}
+  review: approved
+
+- id: ibd-003
+  concept: independence-basis-dimension
+  type: judge
+  difficulty: 3
+  stem: "n 个 n 维向量构成 R^n 的基，当且仅当它们作为一个矩阵的列时该矩阵可逆。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 2}
+  review: approved
+
+- id: ibd-004
+  concept: independence-basis-dimension
+  type: judge
+  difficulty: 2
+  stem: "任何能够张成 R^3 的三个向量都必然线性无关。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 2}
+  review: approved
+
+- id: ibd-005
+  concept: independence-basis-dimension
+  type: proof
+  difficulty: 5
+  stem: "设 v1 到 vd 是向量空间 S 的一组基，证明 S 中任意 d+1 个向量都线性相关。"
+  rubric:
+    - 把 d+1 个向量每个都用基展开，得到 d+1 个含 d 个系数的列向量
+    - 把这些列向量组成一个 d×(d+1) 矩阵，其列数大于行数，必有非零的零空间向量
+    - 该零空间向量给出这 d+1 个向量的一组不全为零的系数组合为零
+    - 按线性相关的定义得证
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 3}
+  review: approved
+
+- id: ibd-006
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 4
+  stem: "R^3 中任意一组向量最多能含有多少个线性无关的向量？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "3"
+    expect: "3"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 9, page: 3}
+  review: approved

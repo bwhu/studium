@@ -1,0 +1,87 @@
+- id: ffs-001
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 3
+  stem: "A 是 3×4 矩阵，秩为 2。左零空间 N(A^T) 的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "3 - 2"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 2}
+  review: approved
+
+- id: ffs-002
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 3
+  stem: "A 是 3×4 矩阵，秩为 2。零空间 N(A) 的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "4 - 2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 1}
+  review: approved
+
+- id: ffs-003
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 3
+  stem: "零空间 N(A) 中的每个向量都与 A 的行空间正交。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 2}
+  review: approved
+
+- id: ffs-004
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 3
+  stem: "对任意矩阵 A，列空间 C(A) 与行空间 C(A^T) 是同一个空间。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 1}
+  review: approved
+
+- id: ffs-005
+  concept: four-fundamental-subspaces
+  type: proof
+  difficulty: 4
+  stem: "证明零空间 N(A) 与行空间 C(A^T) 正交，即两者中任意两个向量的内积为零。"
+  rubric:
+    - 取 x 属于 N(A)，取 y 属于行空间，把 y 写成 A^T z 的形式
+    - 计算 x 与 y 的内积 y^T x = (A^T z)^T x = z^T A x
+    - 由 Ax = 0 得 z^T 0 = 0，内积为零
+    - 由此说明两个子空间互相正交，且维数之和为 n，互为正交补
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 2}
+  review: approved
+
+- id: ffs-006
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 4
+  stem: "A 是 5×3 矩阵，秩为 3。左零空间 N(A^T) 的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "5 - 3"
+    expect: "2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 2}
+  review: approved

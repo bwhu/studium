@@ -1,0 +1,93 @@
+- id: ax0-001
+  concept: solving-ax-0
+  type: compute
+  difficulty: 2
+  stem: "对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]]，秩为 2，列数为 4。自由变量的个数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "4 - 2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 1}
+  review: approved
+
+- id: ax0-002
+  concept: solving-ax-0
+  type: compute
+  difficulty: 3
+  stem: "承接上题，取自由变量 x2 = 1、x4 = 0，所得特解中 x1 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "-2*1"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 2}
+  review: approved
+
+- id: ax0-003
+  concept: solving-ax-0
+  type: compute
+  difficulty: 3
+  stem: "取自由变量 x2 = 0、x4 = 1，所得特解中 x3 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "-2*1"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 2}
+  review: approved
+
+- id: ax0-004
+  concept: solving-ax-0
+  type: judge
+  difficulty: 2
+  stem: "对矩阵做初等行变换会改变它的零空间。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 1}
+  review: approved
+
+- id: ax0-005
+  concept: solving-ax-0
+  type: proof
+  difficulty: 4
+  stem: "设 E 是可逆矩阵，证明 Ex = 0 与 x = 0 的解集相同，并据此说明初等行变换不改变零空间。"
+  rubric:
+    - 若 x 满足 Ex = 0，两边左乘 E^{-1} 得到 x = 0
+    - 若 x = 0，直接代入得 E·0 = 0
+    - 说明消元每一步都是左乘初等矩阵，初等矩阵可逆，连乘仍可逆
+    - 由此原始方程组与消元后方程组的解集一致，零空间不变
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 1}
+  review: approved
+
+- id: ax0-006
+  concept: solving-ax-0
+  type: compute
+  difficulty: 4
+  stem: "某矩阵有 4 列，秩为 2，它的零空间维数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "4 - 2"
+    expect: "2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 7, page: 3}
+  review: approved

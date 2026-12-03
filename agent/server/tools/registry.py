@@ -1,0 +1,505 @@
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any, Awaitable, Callable
+
+from ..db import Database
+from ..db.clock import iso
+from ..llm_proxy import LlmProxy
+from ..models import MASTERY_ORDER, CourseIndex, Problem
+from .grading import ComputeError, compare_values
+
+
+class ToolError(RuntimeError):
+    def __init__(self, code: str, message: str):
+        self.code = code
+        self.message = message
+        super().__init__(message)
+
+
+def _schema(name: str, description: str, properties: dict, required: list[str]) -> dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": required,
+                "additionalProperties": False,
+            },
+        },
+    }
+
+
+COURSE_ID = {"type": "string", "description": "课程 id"}
+
+
+class ToolBox:
+    def __init__(
+        self,
+        indexes: dict[str, CourseIndex],
+        db: Database,
+        llm: LlmProxy,
+        max_result_chars: int = 12000,
+        rubric_prompt_path: Path | None = None,
+    ):
+        self.indexes = indexes
+        self.db = db
+        self.llm = llm
+        self.max_result_chars = max_result_chars
+        prompt_path = rubric_prompt_path or Path(__file__).resolve().parent.parent / "prompts" / "rubric.md"
+        self.rubric_prompt = prompt_path.read_text(encoding="utf-8")
+
+    def schemas(self) -> list[dict]:
+        return [
+            _schema("course_list", "列出可用课程。", {}, []),
+            _schema(
+                "course_outline",
+                "返回课程模块、概念与当前掌握状态。",
+                {"course_id": COURSE_ID},
+                ["course_id"],
+            ),
+            _schema(
+                "concept_get",
+                "读取概念正文、前置概念与来源。",
+                {"course_id": COURSE_ID, "concept_id": {"type": "string"}},
+                ["course_id", "concept_id"],
+            ),
+            _schema(
+                "concept_prereq_chain",
+                "返回概念前置闭包的拓扑序，教学前先检查。",
+                {"course_id": COURSE_ID, "concept_id": {"type": "string"}},
+                ["course_id", "concept_id"],
+            ),
+            _schema(
+                "concept_search",
+                "按子串搜索概念标题与正文。",
+                {
+                    "course_id": COURSE_ID,
+                    "query": {"type": "string"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 10},
+                },
+                ["course_id", "query"],
+            ),
+            _schema(
+                "source_locate",
+                "返回概念的原始资料位置。",
+                {"course_id": COURSE_ID, "concept_id": {"type": "string"}},
+                ["course_id", "concept_id"],
+            ),
+            _schema(
+                "problem_pick",
+                "按概念、题型和难度取题，默认优先未做过的题。",
+                {
+                    "course_id": COURSE_ID,
+                    "concept_id": {"type": "string"},
+                    "type": {"type": "string", "enum": ["compute", "choice", "judge", "proof", "freeform"]},
+                    "difficulty": {"type": "integer", "minimum": 1, "maximum": 5},
+                    "n": {"type": "integer", "minimum": 1, "maximum": 5},
+                    "exclude_seen": {"type": "boolean"},
+                },
+                ["course_id", "concept_id"],
+            ),
+            _schema(
+                "problem_grade",
+                "提交答案并判分。compute 提交 expr，choice 提交 index，judge 提交 value，proof 与 freeform 提交 text。",
+                {
+                    "course_id": COURSE_ID,
+                    "problem_id": {"type": "string"},
+                    "answer": {"type": "object", "additionalProperties": True},
+                },
+                ["course_id", "problem_id", "answer"],
+            ),
+            _schema(
+                "verify_compute",
+                "验证讲解中的具体算例。expr 与 expect 都写 SymPy 表达式：矩阵写成 [[1,2],[3,4]]，矩阵乘法用 * 或 @，指数用 **，数值用分数。",
+                {
+                    "course_id": COURSE_ID,
+                    "expr": {"type": "string"},
+                    "expect": {"type": "string"},
+                    "kind": {"type": "string", "enum": ["scalar", "vector", "matrix"]},
+                },
+                ["course_id", "expr", "expect"],
+            ),
+            _schema("progress_get", "返回课程全部概念的掌握状态。", {"course_id": COURSE_ID}, ["course_id"]),
+            _schema(
+                "progress_update",
+                "申请修改掌握状态。宿主会从作答记录重新核验升级条件。",
+                {
+                    "course_id": COURSE_ID,
+                    "concept_id": {"type": "string"},
+                    "state": {"type": "string", "enum": ["heard", "solve", "prove", "transfer"]},
+                    "evidence": {"type": "object", "additionalProperties": True},
+                },
+                ["course_id", "concept_id", "state"],
+            ),
+            _schema(
+                "session_note",
+                "记录一条学习备注。",
+                {"course_id": COURSE_ID, "note": {"type": "string"}},
+                ["course_id", "note"],
+            ),
+            _schema(
+                "study_notes_get",
+                "读取最近的学习备注。",
+                {"course_id": COURSE_ID, "limit": {"type": "integer", "minimum": 1, "maximum": 50}},
+                ["course_id"],
+            ),
+            _schema(
+                "attempts_recent",
+                "读取最近作答记录，可按概念过滤。",
+                {
+                    "course_id": COURSE_ID,
+                    "concept_id": {"type": "string"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                },
+                ["course_id"],
+            ),
+        ]
+
+    def _index(self, course_id: str) -> CourseIndex:
+        if course_id not in self.indexes:
+            raise ToolError("COURSE_NOT_FOUND", f"unknown course: {course_id}")
+        return self.indexes[course_id]
+
+    def _trim(self, payload: dict) -> dict:
+        encoded = json.dumps(payload, ensure_ascii=False)
+        if len(encoded) <= self.max_result_chars:
+            return payload
+        return {
+            "truncated": True,
+            "message": f"result exceeded {self.max_result_chars} characters",
+            "preview": encoded[: self.max_result_chars],
+        }
+
+    async def dispatch(self, name: str, args: dict, session_id: str) -> dict:
+        handlers: dict[str, Callable[..., Any]] = {
+            "course_list": self._course_list,
+            "course_outline": self._course_outline,
+            "concept_get": self._concept_get,
+            "concept_prereq_chain": self._concept_prereq_chain,
+            "concept_search": self._concept_search,
+            "source_locate": self._source_locate,
+            "problem_pick": lambda **kw: self._problem_pick(session_id=session_id, **kw),
+            "problem_grade": lambda **kw: self._problem_grade(session_id=session_id, **kw),
+            "verify_compute": self._verify_compute,
+            "progress_get": self._progress_get,
+            "progress_update": self._progress_update,
+            "session_note": lambda **kw: self._session_note(session_id=session_id, **kw),
+            "study_notes_get": self._study_notes_get,
+            "attempts_recent": self._attempts_recent,
+        }
+        handler = handlers.get(name)
+        if not handler:
+            raise ToolError("TOOL_NOT_FOUND", f"unknown tool: {name}")
+        result = handler(**args)
+        if isinstance(result, Awaitable):
+            result = await result
+        return self._trim(result)
+
+    def _course_list(self) -> dict:
+        return {
+            "courses": [
+                {
+                    "id": index.meta.id,
+                    "title": index.meta.title,
+                    "status": index.meta.status,
+                    "domain": index.meta.domain,
+                }
+                for index in self.indexes.values()
+            ]
+        }
+
+    def _course_outline(self, course_id: str) -> dict:
+        index = self._index(course_id)
+        mastery = self.db.progress.mastery_map(course_id)
+        modules = []
+        for module in index.modules:
+            modules.append(
+                {
+                    "id": module.id,
+                    "title": module.title,
+                    "entry_check": [
+                        {"concept_id": item.concept_id, "required_state": item.required_state}
+                        for item in module.entry_check
+                    ],
+                    "exit_criteria": list(module.exit_criteria),
+                    "concepts": [
+                        {
+                            "id": concept_id,
+                            "name": index.concepts[concept_id].name,
+                            "state": mastery[concept_id].state if concept_id in mastery else "untouched",
+                        }
+                        for concept_id in module.concepts
+                    ],
+                }
+            )
+        return {"course_id": course_id, "title": index.meta.title, "status": index.meta.status, "modules": modules}
+
+    def _concept_get(self, course_id: str, concept_id: str) -> dict:
+        index = self._index(course_id)
+        concept = index.concepts.get(concept_id)
+        if not concept:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        body, truncated, omitted = concept.section_text(self.max_result_chars)
+        return {
+            "id": concept.id,
+            "name": concept.name,
+            "name_en": concept.name_en,
+            "module": concept.module,
+            "prereq": list(concept.prereq),
+            "sources": [source.to_dict() for source in concept.sources],
+            "difficulty": concept.difficulty,
+            "body": body,
+            "truncated": truncated,
+            "omitted_sections": omitted,
+        }
+
+    def _concept_prereq_chain(self, course_id: str, concept_id: str) -> dict:
+        index = self._index(course_id)
+        if concept_id not in index.concepts:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        seen: set[str] = set()
+        ordered: list[str] = []
+
+        def visit(node: str) -> None:
+            for prereq in index.concepts[node].prereq:
+                if prereq not in seen:
+                    visit(prereq)
+            if node not in seen:
+                seen.add(node)
+                ordered.append(node)
+
+        visit(concept_id)
+        ordered.remove(concept_id)
+        return {"concept_id": concept_id, "chain": ordered}
+
+    def _concept_search(self, course_id: str, query: str, limit: int = 5) -> dict:
+        index = self._index(course_id)
+        needle = query.casefold()
+        title_hits = []
+        body_hits = []
+        for concept_id, text in index.search_corpus:
+            concept = index.concepts[concept_id]
+            if needle in (concept.name + " " + (concept.name_en or "")).casefold():
+                title_hits.append({"concept_id": concept_id, "name": concept.name, "snippet": concept.name})
+            elif needle in text.casefold():
+                position = text.casefold().find(needle)
+                snippet = text[max(0, position - 40) : position + 80]
+                body_hits.append({"concept_id": concept_id, "name": concept.name, "snippet": snippet})
+        return {"hits": (title_hits + body_hits)[: min(max(limit, 1), 10)]}
+
+    def _source_locate(self, course_id: str, concept_id: str) -> dict:
+        index = self._index(course_id)
+        concept = index.concepts.get(concept_id)
+        if not concept:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        sources = []
+        for source in concept.sources:
+            item = source.to_dict()
+            lecture = index.lectures.get(source.lecture) if source.lecture is not None else None
+            if lecture is not None:
+                item["lecture_detail"] = lecture.to_dict()
+            sources.append(item)
+        return {"concept_id": concept_id, "sources": sources}
+
+    def _problem_pick(
+        self,
+        session_id: str,
+        course_id: str,
+        concept_id: str,
+        type: str | None = None,
+        difficulty: int | None = None,
+        n: int = 3,
+        exclude_seen: bool = True,
+    ) -> dict:
+        self._index(course_id)
+        problems = [item for item in self.indexes[course_id].problems.values() if item.concept_id == concept_id]
+        if type:
+            problems = [item for item in problems if item.type == type]
+        if difficulty:
+            problems = [item for item in problems if item.difficulty == difficulty]
+        seen = self.db.progress.seen_problems(session_id, course_id) if exclude_seen else set()
+        unseen = [item for item in problems if item.id not in seen]
+        chosen = (unseen or problems)[: min(max(n, 1), 5)]
+        return {"problems": [item.public() for item in chosen]}
+
+    def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
+        if problem.type == "compute":
+            if answer.get("type") != "compute" or not isinstance(answer.get("expr"), str):
+                raise ToolError("INVALID_SUBMISSION", "compute submission requires type=compute and expr")
+            result = compare_values(answer["expr"], problem.answer_expr or "", problem.answer_kind or "scalar", problem.tolerance)
+            return result.equal, [], [], result.detail
+        if problem.type == "choice":
+            if answer.get("type") != "choice" or not isinstance(answer.get("index"), int):
+                raise ToolError("INVALID_SUBMISSION", "choice submission requires type=choice and index")
+            return answer["index"] == problem.answer, [], [], "choice index compared"
+        if problem.type == "judge":
+            if answer.get("type") != "judge" or not isinstance(answer.get("value"), bool):
+                raise ToolError("INVALID_SUBMISSION", "judge submission requires type=judge and value")
+            return answer["value"] == problem.answer, [], [], "boolean compared"
+        raise ToolError("INVALID_SUBMISSION", "proof and freeform are graded asynchronously")
+
+    async def _problem_grade(self, session_id: str, course_id: str, problem_id: str, answer: dict) -> dict:
+        index = self._index(course_id)
+        problem = index.problems.get(problem_id)
+        if not problem:
+            raise ToolError("PROBLEM_NOT_FOUND", f"unknown problem: {problem_id}")
+        if problem.type in {"proof", "freeform"}:
+            if answer.get("type") != problem.type or not isinstance(answer.get("text"), str):
+                raise ToolError("INVALID_SUBMISSION", f"{problem.type} submission requires type and text")
+            passed, failed = await self._rubric_check(problem, answer["text"], session_id)
+            correct = len(passed) >= math.ceil(len(problem.rubric) * 2 / 3)
+            detail = f"rubric covered {len(passed)} of {len(problem.rubric)}"
+        else:
+            try:
+                correct, passed, failed, detail = self._grade_answer(problem, answer)
+            except ComputeError as exc:
+                raise ToolError("COMPUTE_ERROR", str(exc)) from exc
+        attempt = self.db.progress.record_attempt(session_id, course_id, problem.id, answer, correct, passed, failed)
+        return {
+            "attempt_id": attempt.id,
+            "correct": correct,
+            "passed": passed,
+            "failed": failed,
+            "detail": detail,
+        }
+
+    async def _rubric_check(self, problem: Problem, answer: str, session_id: str) -> tuple[list[str], list[str]]:
+        user = json.dumps(
+            {"rubric": list(problem.rubric), "student_answer": answer},
+            ensure_ascii=False,
+        )
+        raw = await self.llm.complete(
+            [{"role": "system", "content": self.rubric_prompt}, {"role": "user", "content": user}],
+            purpose="rubric",
+            session_id=session_id,
+        )
+        try:
+            data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
+            covered = data["covered"]
+            if not isinstance(covered, list) or not all(isinstance(item, int) for item in covered):
+                raise ValueError("covered must be a list of indexes")
+        except Exception as exc:
+            raise ToolError("RUBRIC_FORMAT", f"rubric response is not valid JSON: {exc}") from exc
+        passed = [item for i, item in enumerate(problem.rubric) if i in covered]
+        failed = [item for i, item in enumerate(problem.rubric) if i not in covered]
+        return passed, failed
+
+    def _verify_compute(self, course_id: str, expr: str, expect: str, kind: str = "scalar") -> dict:
+        self._index(course_id)
+        try:
+            result = compare_values(expr, expect, kind)
+        except ComputeError as exc:
+            raise ToolError("COMPUTE_ERROR", str(exc)) from exc
+        return {"equal": result.equal, "detail": result.detail}
+
+    def _progress_get(self, course_id: str) -> dict:
+        index = self._index(course_id)
+        records = self.db.progress.mastery_map(course_id)
+        return {
+            "concepts": {
+                concept_id: (
+                    {"state": records[concept_id].state, "evidence": records[concept_id].evidence}
+                    if concept_id in records
+                    else {"state": "untouched", "evidence": None}
+                )
+                for concept_id in index.concepts
+            }
+        }
+
+    def _progress_update(self, course_id: str, concept_id: str, state: str, evidence: dict | None = None) -> dict:
+        index = self._index(course_id)
+        concept = index.concepts.get(concept_id)
+        if not concept:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        if state not in MASTERY_ORDER[1:]:
+            raise ToolError("INVALID_STATE", f"invalid target state: {state}")
+        current = self.db.progress.mastery_state(course_id, concept_id)
+        if MASTERY_ORDER.index(state) <= MASTERY_ORDER.index(current):
+            return {"state": current, "changed": False}
+        if index.meta.status == "draft" and state != "heard":
+            raise ToolError("DRAFT_COURSE", "draft courses allow heard only")
+        if state == "heard" and index.meta.sources_required and not concept.sources:
+            raise ToolError("SOURCE_REQUIRED", "concept has no source")
+        if not self._upgrade_allowed(course_id, concept_id, state):
+            raise ToolError("UPGRADE_NOT_EARNED", f"attempts do not support upgrade to {state}")
+        record = self.db.progress.set_mastery(course_id, concept_id, state, evidence or {})
+        return {"state": record.state, "changed": True, "updated_at": iso(record.updated_at)}
+
+    def _upgrade_allowed(self, course_id: str, concept_id: str, state: str) -> bool:
+        index = self._index(course_id)
+        attempts = [
+            item
+            for item in self.db.progress.recent_attempts(course_id, 200)
+            if index.problems[item.problem_id].concept_id == concept_id
+        ]
+        if state == "solve":
+            distinct: dict[str, Any] = {}
+            for attempt in attempts:
+                problem = index.problems[attempt.problem_id]
+                if problem.type in {"compute", "judge"} and attempt.problem_id not in distinct:
+                    distinct[attempt.problem_id] = attempt
+                if len(distinct) >= 3:
+                    break
+            return len(distinct) >= 3 and all(item.correct is True for item in distinct.values())
+        if state == "prove":
+            for attempt in attempts:
+                problem = index.problems[attempt.problem_id]
+                if problem.type not in {"proof", "freeform"}:
+                    continue
+                if len(attempt.passed or []) >= math.ceil(len(problem.rubric) * 2 / 3):
+                    return True
+            return False
+        if state == "transfer":
+            for attempt in attempts:
+                problem = index.problems[attempt.problem_id]
+                if not problem.transfer:
+                    continue
+                if attempt.correct is True:
+                    return True
+                if problem.type in {"proof", "freeform"}:
+                    if len(attempt.passed or []) >= math.ceil(len(problem.rubric) * 2 / 3):
+                        return True
+            return False
+        return state == "heard"
+
+    def _session_note(self, session_id: str, course_id: str, note: str) -> dict:
+        self._index(course_id)
+        self.db.progress.add_note(session_id, course_id, note)
+        return {"saved": True}
+
+    def _study_notes_get(self, course_id: str, limit: int = 20) -> dict:
+        self._index(course_id)
+        notes = self.db.progress.recent_notes(course_id, min(max(limit, 1), 50))
+        return {
+            "notes": [
+                {"id": item.id, "note": item.note, "created_at": iso(item.created_at)}
+                for item in notes
+            ]
+        }
+
+    def _attempts_recent(self, course_id: str, concept_id: str | None = None, limit: int = 20) -> dict:
+        index = self._index(course_id)
+        items = []
+        for attempt in self.db.progress.recent_attempts(course_id, 200):
+            problem = index.problems.get(attempt.problem_id)
+            if not problem or (concept_id and problem.concept_id != concept_id):
+                continue
+            items.append(
+                {
+                    "problem_id": attempt.problem_id,
+                    "concept_id": problem.concept_id,
+                    "correct": attempt.correct,
+                    "passed": attempt.passed or [],
+                    "failed": attempt.failed or [],
+                    "created_at": iso(attempt.created_at),
+                }
+            )
+            if len(items) >= min(max(limit, 1), 50):
+                break
+        return {"attempts": items}

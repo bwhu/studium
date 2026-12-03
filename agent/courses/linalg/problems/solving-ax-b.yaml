@@ -1,0 +1,86 @@
+- id: axb-001
+  concept: solving-ax-b
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 6)，取自由变量全为零，特解中 x1 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "1 - 2*(3/2)"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 1}
+  review: approved
+
+- id: axb-002
+  concept: solving-ax-b
+  type: compute
+  difficulty: 3
+  stem: "承接上题，特解中 x3 的值是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "3/2"
+  answer: "3/2"
+  verify:
+    kind: sympy
+    expr: "3/2"
+    expect: "3/2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 1}
+  review: approved
+
+- id: axb-003
+  concept: solving-ax-b
+  type: judge
+  difficulty: 3
+  stem: "若 A 的行之间存在非平凡的线性关系，则存在向量 b 使 Ax = b 无解。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 1}
+  review: approved
+
+- id: axb-004
+  concept: solving-ax-b
+  type: judge
+  difficulty: 2
+  stem: "Ax = b 的通解可以写成一个特解与零空间中任意向量之和。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 2}
+  review: approved
+
+- id: axb-005
+  concept: solving-ax-b
+  type: proof
+  difficulty: 4
+  stem: "设 xp 是 Ax = b 的一个解，证明 Ax = b 的全部解恰好是 xp + xn 的形式，其中 xn 取遍 N(A)。"
+  rubric:
+    - 先证充分性：把 xp + xn 代入，利用 A xn = 0 得到 A(xp + xn) = b
+    - 再证必要性：任取解 x，令 xn = x - xp，验证 A xn = b - b = 0
+    - 由此 xn 属于零空间，x 必可写成 xp 加一个零空间向量
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 2}
+  review: approved
+
+- id: axb-006
+  concept: solving-ax-b
+  type: compute
+  difficulty: 4
+  stem: "对同一个 A，取 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "7 - 5 - 1"
+    expect: "1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 8, page: 1}
+  review: approved

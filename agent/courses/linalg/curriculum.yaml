@@ -1,0 +1,93 @@
+course: linalg
+modules:
+- id: m1
+  title: 消元与四个子空间
+  lectures:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  concepts:
+  - vectors-and-linear-equations
+  - elimination
+  - matrix-multiplication
+  - lu-factorization
+  - transposes-and-vector-spaces
+  - column-space-and-nullspace
+  - solving-ax-0
+  - solving-ax-b
+  - independence-basis-dimension
+  - four-fundamental-subspaces
+  - matrix-spaces-rank-one
+  - graphs-and-incidence-matrices
+  - key-ideas-overview
+  entry_check: []
+  exit_criteria:
+  - 能对任意 3×3 可逆矩阵手算消元，写出主元与乘数，并指出矩阵是否奇异
+  - 能用列空间、零空间、行空间、左零空间说明 Ax=b 是否有解
+  - 能判断一组向量的线性无关性并给出基与维数
+- id: m2
+  title: 最小二乘、行列式与特征值
+  lectures:
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  concepts:
+  - orthogonality
+  - projections-onto-subspaces
+  - least-squares
+  - gram-schmidt
+  - determinant-properties
+  - determinant-formulas
+  - cramers-rule
+  - eigenvalues-and-eigenvectors
+  - diagonalization
+  - differential-equations-exp
+  - markov-and-fourier
+  entry_check: []
+  exit_criteria:
+  - 能对给定矩阵求正交投影矩阵与最小二乘解
+  - 能用消元与余子式两种方式计算行列式并判断可逆性
+  - 能求特征值与特征向量，判断可对角化，解一阶线性微分方程组
+- id: m3
+  title: 正定矩阵与应用
+  lectures:
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  concepts:
+  - symmetric-positive-definite
+  - complex-matrices-fft
+  - positive-definite-minima
+  - similar-matrices-jordan
+  - svd
+  - linear-transformations
+  - change-of-basis
+  - pseudoinverse
+  entry_check: []
+  exit_criteria:
+  - 能判断对称矩阵的正定性并给出二次型的极小值
+  - 能对矩阵做奇异值分解并用它解释伪逆与最小二乘
+  - 能写出线性变换在给定基下的矩阵，并在两组基之间换算

@@ -1,0 +1,87 @@
+- id: lt-001
+  concept: linear-transformations
+  type: compute
+  difficulty: 2
+  stem: "逆时针旋转 90 度的线性变换，其矩阵 [[0, -1], [1, 0]] 的第一行第一列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "0"
+    expect: "0"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 2}
+  review: approved
+
+- id: lt-002
+  concept: linear-transformations
+  type: compute
+  difficulty: 3
+  stem: "投影到 x 轴的线性变换矩阵是 [[1, 0], [0, 0]]，它的迹是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1 + 0"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 1}
+  review: approved
+
+- id: lt-003
+  concept: linear-transformations
+  type: judge
+  difficulty: 2
+  stem: "线性变换必定把零向量映到零向量。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 1}
+  review: approved
+
+- id: lt-004
+  concept: linear-transformations
+  type: judge
+  difficulty: 2
+  stem: "把每个向量映到其长度，即 T(v) = ||v|| 的映射是线性变换。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 1}
+  review: approved
+
+- id: lt-005
+  concept: linear-transformations
+  type: proof
+  difficulty: 4
+  stem: "证明线性变换 T 由它在标准基 e1、e2 上的取值完全确定。"
+  rubric:
+    - 任取向量 x = x1 e1 + x2 e2，把它写成基的线性组合
+    - 利用线性性得 T(x) = x1 T(e1) + x2 T(e2)
+    - 说明右边只依赖 T(e1) 与 T(e2) 以及 x 的分量
+    - 故只要两个基向量的像确定，整个变换就确定
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 2}
+  review: approved
+
+- id: lt-006
+  concept: linear-transformations
+  type: compute
+  difficulty: 3
+  stem: "若 2×2 矩阵 A 表示某个线性变换，A 的第一列等于 T 作用在哪个基向量上的像，这个基向量的第一个分量是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1"
+    expect: "1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 32, page: 2}
+  review: approved

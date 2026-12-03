@@ -1,0 +1,9 @@
+course: linalg
+modules:
+  - id: m1
+    title: 消元与矩阵运算
+    lectures: [1, 2, 3, 4]
+    concepts: [vectors-and-linear-equations, elimination, matrix-multiplication]
+    entry_check: []
+    exit_criteria:
+      - 能手算 3×3 矩阵的消元过程并写出 L 与 U

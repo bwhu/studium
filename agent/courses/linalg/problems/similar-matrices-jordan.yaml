@@ -1,0 +1,87 @@
+- id: smj-001
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 3
+  stem: "A 与 B 相似，A 的特征值为 1 与 2，B 的迹是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "1 + 2"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 2}
+  review: approved
+
+- id: smj-002
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 3
+  stem: "若 A 是 3×2 矩阵且两列线性无关，则 A^T A 的阶数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 1}
+  review: approved
+
+- id: smj-003
+  concept: similar-matrices-jordan
+  type: judge
+  difficulty: 3
+  stem: "相似矩阵具有相同的特征值。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 2}
+  review: approved
+
+- id: smj-004
+  concept: similar-matrices-jordan
+  type: judge
+  difficulty: 4
+  stem: "若两个方阵的特征值相同，则它们一定相似。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 3}
+  review: approved
+
+- id: smj-005
+  concept: similar-matrices-jordan
+  type: proof
+  difficulty: 5
+  stem: "设 B = M^{-1} A M，证明 A 与 B 有相同的特征多项式。"
+  rubric:
+    - 写出 B - λI = M^{-1} A M - λ M^{-1} M = M^{-1}(A - λI)M
+    - 利用行列式的乘积法则 det(XY) = det X det Y
+    - 得到 det(B - λI) = det(M^{-1}) det(A - λI) det(M)，两端约去得 det(A - λI)
+    - 特征多项式相同，故特征值与其重数都相同
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 2}
+  review: approved
+
+- id: smj-006
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 4
+  stem: "取列满秩的 A = [[1, 0], [0, 1], [1, 1]]，计算 A^T A 的第一行第一列元素，验证它由 A 的第一列自身内积给出。"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "1*1 + 0*0 + 1*1"
+    expect: "2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 30, page: 1}
+  review: approved

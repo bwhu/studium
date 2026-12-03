@@ -1,0 +1,87 @@
+- id: dp-001
+  concept: determinant-properties
+  type: compute
+  difficulty: 2
+  stem: "计算矩阵 [[2, 1], [8, 7]] 的行列式。"
+  answer_kind: scalar
+  answer_expr: "6"
+  answer: "6"
+  verify:
+    kind: sympy
+    expr: "2*7 - 1*8"
+    expect: "6"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 1}
+  review: approved
+
+- id: dp-002
+  concept: determinant-properties
+  type: compute
+  difficulty: 2
+  stem: "计算上三角矩阵 [[2, 1, 3], [0, 5, 4], [0, 0, 7]] 的行列式。"
+  answer_kind: scalar
+  answer_expr: "70"
+  answer: "70"
+  verify:
+    kind: sympy
+    expr: "2*5*7"
+    expect: "70"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 2}
+  review: approved
+
+- id: dp-003
+  concept: determinant-properties
+  type: judge
+  difficulty: 2
+  stem: "交换方阵的两行会使行列式改变符号。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 1}
+  review: approved
+
+- id: dp-004
+  concept: determinant-properties
+  type: judge
+  difficulty: 3
+  stem: "对任意两个同阶方阵 A 与 B，都有 det(A + B) = det A + det B。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 2}
+  review: approved
+
+- id: dp-005
+  concept: determinant-properties
+  type: proof
+  difficulty: 4
+  stem: "证明若方阵的两行完全相同，则它的行列式为零。"
+  rubric:
+    - 交换这两行，矩阵本身不变，所以行列式也不变
+    - 但交换两行按性质 2 会使行列式变号
+    - 一个数等于它的相反数，只能为零
+    - 由此行列式为零，矩阵不可逆
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 1}
+  review: approved
+
+- id: dp-006
+  concept: determinant-properties
+  type: compute
+  difficulty: 3
+  stem: "利用 det(A^T) = det(A)，计算 [[1, 2], [3, 4]] 的转置的行列式。"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "1*4 - 2*3"
+    expect: "-2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 19, page: 2}
+  review: approved

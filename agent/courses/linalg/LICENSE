@@ -1,0 +1,37 @@
+Course content license
+======================
+
+This directory is a course pack. Its content is licensed under the Creative
+Commons Attribution-NonCommercial-ShareAlike 4.0 International license
+(CC BY-NC-SA 4.0). It is not covered by the MIT license that applies to the
+Studium source code one level up.
+
+License deed:   https://creativecommons.org/licenses/by-nc-sa/4.0/
+Legal code:     https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Attribution
+-----------
+
+  Title:       Linear Algebra, 18.06SC, Fall 2011
+  Author:      MIT OpenCourseWare, Massachusetts Institute of Technology
+  Instructor:  Prof. Gilbert Strang
+  Source:      https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+  License:     CC BY-NC-SA 4.0
+
+  Changes:     Rewritten in Chinese as 32 concepts across three modules, with
+               192 problems composed for this pack and checked with SymPy.
+               Mathematics converted to LaTeX. Lecture text was not copied
+               verbatim. Details in ATTRIBUTION.md.
+
+What the license requires
+-------------------------
+
+  1. Credit the source as shown above, link to the license, and state that
+     changes were made.
+  2. Do not use this pack for commercial purposes. Selling access to it, or
+     building a paid product on top of it, is not permitted.
+  3. If you redistribute a modified version, release it under CC BY-NC-SA 4.0
+     or a compatible license.
+
+The machine-readable declaration lives in course.yaml as
+`license: CC-BY-NC-SA-4.0`.

@@ -1,0 +1,87 @@
+- id: cr-001
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, 2], [3, 4]]，用余子式公式计算 A^{-1} 的第一行第一列元素。"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "4/(1*4 - 2*3)"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 1}
+  review: approved
+
+- id: cr-002
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, 2], [3, 4]]，A^{-1} 的第一行第二列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "-2/(1*4 - 2*3)"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 1}
+  review: approved
+
+- id: cr-003
+  concept: cramers-rule
+  type: judge
+  difficulty: 3
+  stem: "逆矩阵公式 A^{-1} = C^T / det A 中的 C 是代数余子式矩阵，并且需要转置。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 1}
+  review: approved
+
+- id: cr-004
+  concept: cramers-rule
+  type: judge
+  difficulty: 3
+  stem: "当 det A = 0 时，克拉默法则仍然给出 Ax = b 的唯一解。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 2}
+  review: approved
+
+- id: cr-005
+  concept: cramers-rule
+  type: proof
+  difficulty: 5
+  stem: "证明 A C^T = (det A) I，其中 C 是 A 的代数余子式矩阵。"
+  rubric:
+    - 计算 A C^T 的对角线元素，展开后正好是沿某一行的余子式展开式，等于 det A
+    - 计算非对角线元素，它等于某个两行相同的矩阵的行列式
+    - 由两行相同则行列式为零，非对角线元素全为零
+    - 由此 A C^T 是对角线为 det A 的对角矩阵，即 (det A) I
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 1}
+  review: approved
+
+- id: cr-006
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: "矩阵 [[2, 1], [8, 7]] 的列向量张成的平行四边形面积是多少？"
+  answer_kind: scalar
+  answer_expr: "6"
+  answer: "6"
+  verify:
+    kind: sympy
+    expr: "2*7 - 1*8"
+    expect: "6"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 3}
+  review: approved

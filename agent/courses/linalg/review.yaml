@@ -1,0 +1,2199 @@
+course: linalg
+generated_at: '2026-11-30T16:13:06.866295+00:00'
+summary:
+  concepts: 32
+  problems: 192
+  min_problems_per_concept: 6
+  concepts_below_minimum: []
+  pending: 0
+concepts:
+- id: change-of-basis
+  name: 基变换与图像压缩
+  module: m3
+  file: concepts/change-of-basis.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: column-space-and-nullspace
+  name: 列空间与零空间
+  module: m1
+  file: concepts/column-space-and-nullspace.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: complex-matrices-fft
+  name: 复矩阵与快速傅里叶变换
+  module: m3
+  file: concepts/complex-matrices-fft.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: cramers-rule
+  name: 克拉默法则与体积
+  module: m2
+  file: concepts/cramers-rule.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: determinant-formulas
+  name: 行列式公式与余子式
+  module: m2
+  file: concepts/determinant-formulas.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: determinant-properties
+  name: 行列式的性质
+  module: m2
+  file: concepts/determinant-properties.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: diagonalization
+  name: 对角化与矩阵幂
+  module: m2
+  file: concepts/diagonalization.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: differential-equations-exp
+  name: 微分方程与矩阵指数
+  module: m2
+  file: concepts/differential-equations-exp.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: eigenvalues-and-eigenvectors
+  name: 特征值与特征向量
+  module: m2
+  file: concepts/eigenvalues-and-eigenvectors.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: elimination
+  name: 消元
+  module: m1
+  file: concepts/elimination.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: four-fundamental-subspaces
+  name: 四个基本子空间
+  module: m1
+  file: concepts/four-fundamental-subspaces.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: gram-schmidt
+  name: 正交矩阵与 Gram-Schmidt
+  module: m2
+  file: concepts/gram-schmidt.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: graphs-and-incidence-matrices
+  name: 图、网络与关联矩阵
+  module: m1
+  file: concepts/graphs-and-incidence-matrices.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: independence-basis-dimension
+  name: 线性无关、基与维数
+  module: m1
+  file: concepts/independence-basis-dimension.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: key-ideas-overview
+  name: 第一单元总览
+  module: m1
+  file: concepts/key-ideas-overview.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: least-squares
+  name: 最小二乘
+  module: m2
+  file: concepts/least-squares.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: linear-transformations
+  name: 线性变换与变换矩阵
+  module: m3
+  file: concepts/linear-transformations.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: lu-factorization
+  name: LU 分解
+  module: m1
+  file: concepts/lu-factorization.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: markov-and-fourier
+  name: 马尔可夫矩阵与傅里叶级数
+  module: m2
+  file: concepts/markov-and-fourier.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: matrix-multiplication
+  name: 矩阵乘法
+  module: m1
+  file: concepts/matrix-multiplication.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: matrix-spaces-rank-one
+  name: 矩阵空间与秩一矩阵
+  module: m1
+  file: concepts/matrix-spaces-rank-one.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: orthogonality
+  name: 正交向量与子空间
+  module: m2
+  file: concepts/orthogonality.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: positive-definite-minima
+  name: 正定矩阵与极小值
+  module: m3
+  file: concepts/positive-definite-minima.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: projections-onto-subspaces
+  name: 向子空间的投影
+  module: m2
+  file: concepts/projections-onto-subspaces.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: pseudoinverse
+  name: 左逆、右逆与伪逆
+  module: m3
+  file: concepts/pseudoinverse.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: similar-matrices-jordan
+  name: 相似矩阵与若尔当形
+  module: m3
+  file: concepts/similar-matrices-jordan.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: solving-ax-0
+  name: 求解 Ax=0
+  module: m1
+  file: concepts/solving-ax-0.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: solving-ax-b
+  name: 求解 Ax=b
+  module: m1
+  file: concepts/solving-ax-b.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: svd
+  name: 奇异值分解
+  module: m3
+  file: concepts/svd.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: symmetric-positive-definite
+  name: 对称矩阵与正定性
+  module: m3
+  file: concepts/symmetric-positive-definite.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: transposes-and-vector-spaces
+  name: 转置、置换与向量空间
+  module: m1
+  file: concepts/transposes-and-vector-spaces.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+- id: vectors-and-linear-equations
+  name: 向量与线性方程组
+  module: m1
+  file: concepts/vectors-and-linear-equations.md
+  checks:
+  - 五段齐全
+  - 来源 2 条
+  status: approved
+  approved_by: model-self-check
+problems:
+- id: cob-001
+  concept: change-of-basis
+  type: compute
+  difficulty: 3
+  stem: 新基向量 (1, 1) 与 (1, -1) 组成矩阵 S = [[1, 1], [1, -1]]，计算 S 的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cob-002
+  concept: change-of-basis
+  type: compute
+  difficulty: 4
+  stem: A = [[0, 1], [1, 0]] 在由特征向量组成的新基下变成对角矩阵 [[1, 0], [0, -1]]，这两个对角元素之积是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cob-003
+  concept: change-of-basis
+  type: judge
+  difficulty: 3
+  stem: 换基不改变线性变换的特征值。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cob-004
+  concept: change-of-basis
+  type: judge
+  difficulty: 3
+  stem: 换基之后，线性变换对应的矩阵与原矩阵完全相同。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cob-005
+  concept: change-of-basis
+  type: proof
+  difficulty: 5
+  stem: 设 B = S^{-1} A S，证明 A 与 B 有相同的特征值。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: cob-006
+  concept: change-of-basis
+  type: compute
+  difficulty: 3
+  stem: 一张 512×512 的灰度图，用标准基表示时向量的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: csn-001
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 2
+  stem: 矩阵 A = [[1, 2], [2, 4]] 的秩是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: csn-002
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 2
+  stem: 对 A = [[1, 2], [2, 4]]，零空间中的向量满足 x1 = -2 x2。取 x2 = 1 时 x1 的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: csn-003
+  concept: column-space-and-nullspace
+  type: judge
+  difficulty: 3
+  stem: 对 m 行的矩阵 A，方程 Ax = b 对每个 b 都有解，当且仅当 A 的列空间等于 R^m。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: csn-004
+  concept: column-space-and-nullspace
+  type: judge
+  difficulty: 3
+  stem: 同一向量空间的两个子空间的并集一定是该向量空间的子空间。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: csn-005
+  concept: column-space-and-nullspace
+  type: proof
+  difficulty: 4
+  stem: 设 S 与 T 都是向量空间 V 的子空间，证明 S 与 T 的交集也是 V 的子空间。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: csn-006
+  concept: column-space-and-nullspace
+  type: compute
+  difficulty: 4
+  stem: A 是 4×3 矩阵且秩为 2，它的零空间维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: cmf-001
+  concept: complex-matrices-fft
+  type: compute
+  difficulty: 2
+  stem: 复向量 z = (1, i) 的长度平方 z^H z 是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cmf-002
+  concept: complex-matrices-fft
+  type: compute
+  difficulty: 3
+  stem: 四阶傅里叶矩阵用到的本原单位根 w = e^{iπ/2}，计算 w 的四次方。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cmf-003
+  concept: complex-matrices-fft
+  type: judge
+  difficulty: 3
+  stem: 酉矩阵的特征值的模都等于 1。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cmf-004
+  concept: complex-matrices-fft
+  type: judge
+  difficulty: 3
+  stem: 对复向量继续用 z^T z 定义长度平方，结果总是正数。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cmf-005
+  concept: complex-matrices-fft
+  type: proof
+  difficulty: 5
+  stem: 设 U 是酉矩阵，证明对任意复向量 x 都有 ||U x|| = ||x||。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: cmf-006
+  concept: complex-matrices-fft
+  type: compute
+  difficulty: 4
+  stem: 当 n = 1024 时，快速傅里叶变换的乘法次数约为 n log₂ n，计算这个值。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: cr-001
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，用余子式公式计算 A^{-1} 的第一行第一列元素。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cr-002
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，A^{-1} 的第一行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cr-003
+  concept: cramers-rule
+  type: judge
+  difficulty: 3
+  stem: 逆矩阵公式 A^{-1} = C^T / det A 中的 C 是代数余子式矩阵，并且需要转置。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cr-004
+  concept: cramers-rule
+  type: judge
+  difficulty: 3
+  stem: 当 det A = 0 时，克拉默法则仍然给出 Ax = b 的唯一解。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: cr-005
+  concept: cramers-rule
+  type: proof
+  difficulty: 5
+  stem: 证明 A C^T = (det A) I，其中 C 是 A 的代数余子式矩阵。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: cr-006
+  concept: cramers-rule
+  type: compute
+  difficulty: 3
+  stem: 矩阵 [[2, 1], [8, 7]] 的列向量张成的平行四边形面积是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: df-001
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: 沿第一行展开计算 A = [[1, 2, 3], [0, 4, 5], [1, 0, 6]] 的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: df-002
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，去掉第一行第二列后剩下的子矩阵的行列式（即余子式 M12）是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: df-003
+  concept: determinant-formulas
+  type: judge
+  difficulty: 2
+  stem: n 阶行列式的大公式中共有 n! 个项。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: df-004
+  concept: determinant-formulas
+  type: judge
+  difficulty: 3
+  stem: 代数余子式 C_ij 前面的符号 (-1)^{i+j} 对所有位置都是正的。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: df-005
+  concept: determinant-formulas
+  type: proof
+  difficulty: 4
+  stem: 证明上三角矩阵的行列式等于其对角元素之积。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: df-006
+  concept: determinant-formulas
+  type: compute
+  difficulty: 4
+  stem: 四阶行列式的大公式中一共有多少个项？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: dp-001
+  concept: determinant-properties
+  type: compute
+  difficulty: 2
+  stem: 计算矩阵 [[2, 1], [8, 7]] 的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: dp-002
+  concept: determinant-properties
+  type: compute
+  difficulty: 2
+  stem: 计算上三角矩阵 [[2, 1, 3], [0, 5, 4], [0, 0, 7]] 的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: dp-003
+  concept: determinant-properties
+  type: judge
+  difficulty: 2
+  stem: 交换方阵的两行会使行列式改变符号。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: dp-004
+  concept: determinant-properties
+  type: judge
+  difficulty: 3
+  stem: 对任意两个同阶方阵 A 与 B，都有 det(A + B) = det A + det B。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: dp-005
+  concept: determinant-properties
+  type: proof
+  difficulty: 4
+  stem: 证明若方阵的两行完全相同，则它的行列式为零。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: dp-006
+  concept: determinant-properties
+  type: compute
+  difficulty: 3
+  stem: 利用 det(A^T) = det(A)，计算 [[1, 2], [3, 4]] 的转置的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: diag-001
+  concept: diagonalization
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[0, 1], [1, 0]] 做对角化 A = S Λ S^{-1}，Λ 的两个对角元素之积是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: diag-002
+  concept: diagonalization
+  type: compute
+  difficulty: 3
+  stem: 承接上题，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: diag-003
+  concept: diagonalization
+  type: judge
+  difficulty: 3
+  stem: 若 n 阶矩阵的 n 个特征值互不相同，则它一定可以对角化。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: diag-004
+  concept: diagonalization
+  type: judge
+  difficulty: 3
+  stem: 任何方阵都可以对角化。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: diag-005
+  concept: diagonalization
+  type: proof
+  difficulty: 5
+  stem: 设 A = S Λ S^{-1}，证明对任意正整数 k 都有 A^k = S Λ^k S^{-1}。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: diag-006
+  concept: diagonalization
+  type: compute
+  difficulty: 4
+  stem: 对角矩阵 [[1/2, 0], [0, 3]] 的所有特征值中，绝对值最大的是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: de-001
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 3
+  stem: 矩阵 A = [[-1, 2], [1, -2]] 的迹是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: de-002
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 3
+  stem: 对同一个矩阵，计算它的行列式，用这个值说明它是否奇异。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: de-003
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 3
+  stem: 微分方程组 du/dt = A u 中，特征值 0 对应不随时间衰减的稳态解。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: de-004
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 4
+  stem: 若 A 的所有特征值实部都为负，则 du/dt = A u 的解随时间趋于零向量。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: de-005
+  concept: differential-equations-exp
+  type: proof
+  difficulty: 4
+  stem: 设 A x = λ x 且 x 非零，证明 u(t) = e^{λ t} x 满足 du/dt = A u。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: de-006
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 4
+  stem: 矩阵 A = [[1, 2], [1, 2]] 的两个特征值为 0 与 3，其中较大的特征值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: eig-001
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 2
+  stem: 上三角矩阵 [[3, 1], [0, 2]] 的两个特征值中较大的一个是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: eig-002
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 3
+  stem: 矩阵 [[0, 1], [1, 0]] 的两个特征值之积是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: eig-003
+  concept: eigenvalues-and-eigenvectors
+  type: judge
+  difficulty: 3
+  stem: 矩阵的特征值之和等于它的迹，即对角线元素之和。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: eig-004
+  concept: eigenvalues-and-eigenvectors
+  type: judge
+  difficulty: 4
+  stem: 任何实方阵都一定有实的特征值。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: eig-005
+  concept: eigenvalues-and-eigenvectors
+  type: proof
+  difficulty: 5
+  stem: 对 2×2 矩阵 A = [[a, b], [c, d]]，用特征方程证明两个特征值之和等于 a + d。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: eig-006
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 4
+  stem: 投影到某个真子空间的投影矩阵，除了 0 以外唯一的特征值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: elimination-001
+  concept: elimination
+  type: compute
+  difficulty: 1
+  stem: 对矩阵 [[2, 4], [1, 3]] 用第一行消去第二行第一列，乘数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: elimination-002
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: 承接上一题，消元后上三角矩阵的第二行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: elimination-003
+  concept: elimination
+  type: judge
+  difficulty: 1
+  stem: 交换增广矩阵的两行会改变方程组的解集。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: elimination-004
+  concept: elimination
+  type: proof
+  difficulty: 3
+  stem: 证明把一行的倍数加到另一行不会改变线性方程组的解集。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: elimination-005
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: 对 A = [[1, 2, 1], [3, 8, 1], [0, 4, 1]] 做消元，消去第二行第一列的 3 之后，得到的矩阵第二行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: elimination-006
+  concept: elimination
+  type: compute
+  difficulty: 3
+  stem: 承接上一题，继续消元得到上三角矩阵 U，把 U 的三个主元相乘，结果是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: ffs-001
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 3
+  stem: A 是 3×4 矩阵，秩为 2。左零空间 N(A^T) 的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ffs-002
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 3
+  stem: A 是 3×4 矩阵，秩为 2。零空间 N(A) 的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ffs-003
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 3
+  stem: 零空间 N(A) 中的每个向量都与 A 的行空间正交。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ffs-004
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 3
+  stem: 对任意矩阵 A，列空间 C(A) 与行空间 C(A^T) 是同一个空间。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ffs-005
+  concept: four-fundamental-subspaces
+  type: proof
+  difficulty: 4
+  stem: 证明零空间 N(A) 与行空间 C(A^T) 正交，即两者中任意两个向量的内积为零。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: ffs-006
+  concept: four-fundamental-subspaces
+  type: compute
+  difficulty: 4
+  stem: A 是 5×3 矩阵，秩为 3。左零空间 N(A^T) 的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: gs-001
+  concept: gram-schmidt
+  type: compute
+  difficulty: 3
+  stem: 取 Q = (1/√2) [[1, 1], [1, -1]]，计算 Q^T Q 的第一行第一列元素。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: gs-002
+  concept: gram-schmidt
+  type: compute
+  difficulty: 3
+  stem: 对 a1 = (1, 1, 0) 归一化得到 q1，q1 的第一个分量是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: gs-003
+  concept: gram-schmidt
+  type: judge
+  difficulty: 2
+  stem: 一组标准正交向量必然线性无关。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: gs-004
+  concept: gram-schmidt
+  type: judge
+  difficulty: 4
+  stem: 若长方形矩阵 Q 的列标准正交，则 Q Q^T 等于单位矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: gs-005
+  concept: gram-schmidt
+  type: proof
+  difficulty: 4
+  stem: 证明一组标准正交向量 q1 到 qn 必然线性无关。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: gs-006
+  concept: gram-schmidt
+  type: compute
+  difficulty: 4
+  stem: 正交方阵 Q 的行列式的绝对值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: gim-001
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 3
+  stem: 一个连通图有 4 个节点、5 条边，它的关联矩阵的秩是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: gim-002
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 3
+  stem: 承接上题，该关联矩阵零空间的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: gim-003
+  concept: graphs-and-incidence-matrices
+  type: judge
+  difficulty: 3
+  stem: 连通图的关联矩阵的零空间由全 1 向量张成，对应所有节点取相同电位。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: gim-004
+  concept: graphs-and-incidence-matrices
+  type: judge
+  difficulty: 2
+  stem: 任何连通图的关联矩阵都是可逆矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: gim-005
+  concept: graphs-and-incidence-matrices
+  type: proof
+  difficulty: 5
+  stem: 证明连通图的关联矩阵的零空间恰好是所有分量相等的向量构成的集合。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: gim-006
+  concept: graphs-and-incidence-matrices
+  type: compute
+  difficulty: 4
+  stem: 一棵树有 5 个节点，它的关联矩阵的秩是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: ibd-001
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 3
+  stem: 矩阵 A = [[1, 1, 2], [2, 2, 5], [3, 3, 8]] 的秩是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ibd-002
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 3
+  stem: 承接上题，该矩阵零空间的维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ibd-003
+  concept: independence-basis-dimension
+  type: judge
+  difficulty: 3
+  stem: n 个 n 维向量构成 R^n 的基，当且仅当它们作为一个矩阵的列时该矩阵可逆。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ibd-004
+  concept: independence-basis-dimension
+  type: judge
+  difficulty: 2
+  stem: 任何能够张成 R^3 的三个向量都必然线性无关。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ibd-005
+  concept: independence-basis-dimension
+  type: proof
+  difficulty: 5
+  stem: 设 v1 到 vd 是向量空间 S 的一组基，证明 S 中任意 d+1 个向量都线性相关。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: ibd-006
+  concept: independence-basis-dimension
+  type: compute
+  difficulty: 4
+  stem: R^3 中任意一组向量最多能含有多少个线性无关的向量？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: kio-001
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 3
+  stem: 差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: kio-002
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 3
+  stem: 对同一个差分矩阵，计算 A 乘以 (1, 4, 5) 所得向量的第三个分量。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: kio-003
+  concept: key-ideas-overview
+  type: judge
+  difficulty: 2
+  stem: 差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 是可逆矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: kio-004
+  concept: key-ideas-overview
+  type: judge
+  difficulty: 3
+  stem: 对任意矩阵 A，秩等于 A 的列空间维数，也等于 A 的行空间维数。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: kio-005
+  concept: key-ideas-overview
+  type: proof
+  difficulty: 5
+  stem: 证明对任意 m×n 矩阵 A，行空间的维数等于列空间的维数。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: kio-006
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 4
+  stem: 3×3 可逆矩阵的左零空间维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: ls-001
+  concept: least-squares
+  type: compute
+  difficulty: 4
+  stem: 用直线 C + D t 拟合点 (1, 1)、(2, 2)、(3, 2)，正规方程给出 C 的值是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ls-002
+  concept: least-squares
+  type: compute
+  difficulty: 4
+  stem: 承接上题，正规方程给出的 D 的值是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ls-003
+  concept: least-squares
+  type: judge
+  difficulty: 3
+  stem: 最小二乘解 x 满足正规方程 A^T A x = A^T b。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ls-004
+  concept: least-squares
+  type: judge
+  difficulty: 4
+  stem: 即使 A 的列线性相关，矩阵 A^T A 仍然可逆。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ls-005
+  concept: least-squares
+  type: proof
+  difficulty: 5
+  stem: 证明使 ||b - A x|| 最小的 x 必满足 A^T A x = A^T b。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: ls-006
+  concept: least-squares
+  type: compute
+  difficulty: 5
+  stem: 对拟合直线的例子，x = (2/3, 1/2)，A 的第一行是 (1, 1)。残差 e = b - A x 的第一个分量是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: lt-001
+  concept: linear-transformations
+  type: compute
+  difficulty: 2
+  stem: 逆时针旋转 90 度的线性变换，其矩阵 [[0, -1], [1, 0]] 的第一行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: lt-002
+  concept: linear-transformations
+  type: compute
+  difficulty: 3
+  stem: 投影到 x 轴的线性变换矩阵是 [[1, 0], [0, 0]]，它的迹是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: lt-003
+  concept: linear-transformations
+  type: judge
+  difficulty: 2
+  stem: 线性变换必定把零向量映到零向量。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: lt-004
+  concept: linear-transformations
+  type: judge
+  difficulty: 2
+  stem: 把每个向量映到其长度，即 T(v) = ||v|| 的映射是线性变换。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: lt-005
+  concept: linear-transformations
+  type: proof
+  difficulty: 4
+  stem: 证明线性变换 T 由它在标准基 e1、e2 上的取值完全确定。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: lt-006
+  concept: linear-transformations
+  type: compute
+  difficulty: 3
+  stem: 若 2×2 矩阵 A 表示某个线性变换，A 的第一列等于 T 作用在哪个基向量上的像，这个基向量的第一个分量是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: lu-001
+  concept: lu-factorization
+  type: compute
+  difficulty: 2
+  stem: 对 A = [[2, 1], [8, 7]] 做 LU 分解，L 的第二行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: lu-002
+  concept: lu-factorization
+  type: compute
+  difficulty: 2
+  stem: 承接上一题，U 的第二行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: lu-003
+  concept: lu-factorization
+  type: compute
+  difficulty: 3
+  stem: 三阶消元中 E31 是单位矩阵，E21 的乘数为 2，E32 的乘数为 5。此时 L 的第三行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: lu-004
+  concept: lu-factorization
+  type: judge
+  difficulty: 3
+  stem: 若方阵 A 的某个顺序主子式等于零，则 A 一定不可逆。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: lu-005
+  concept: lu-factorization
+  type: proof
+  difficulty: 4
+  stem: 设 A 的各阶顺序主子式都不为零，证明 A 存在唯一的分解 A = LU，其中 L 是单位下三角矩阵，U 是上三角矩阵。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: lu-006
+  concept: lu-factorization
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[2, 1], [8, 7]]，用 U 的对角线元素之积计算 A 的行列式，结果是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: mkf-001
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 3
+  stem: 马尔可夫矩阵 A = [[0.5, 0.2], [0.5, 0.8]] 的一个特征值是 1，另一个特征值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: mkf-002
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 2
+  stem: 对同一个矩阵，计算第一列两个元素之和。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: mkf-003
+  concept: markov-and-fourier
+  type: judge
+  difficulty: 3
+  stem: 若方阵每一列的元素之和都等于 1，则 1 必然是它的一个特征值。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: mkf-004
+  concept: markov-and-fourier
+  type: judge
+  difficulty: 3
+  stem: 马尔可夫矩阵的所有特征值都等于 1。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: mkf-005
+  concept: markov-and-fourier
+  type: proof
+  difficulty: 5
+  stem: 证明若 n 阶方阵 A 的每一列元素之和都等于 1，则 1 是 A 的特征值。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: mkf-006
+  concept: markov-and-fourier
+  type: compute
+  difficulty: 4
+  stem: A = [[0, 1], [1, 0]] 与它的转置有相同的特征值，计算这两个特征值之积。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: matmul-001
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 2
+  stem: 计算 [[1, 2, 3], [4, 5, 6]] 与 [[1, 2], [0, 1], [1, 0]] 的乘积。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: matmul-002
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 1
+  stem: 对 A = [[1, 2], [3, 4]] 与 B = [[2, 0], [1, 5]]，乘积 AB 的第一行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: matmul-003
+  concept: matrix-multiplication
+  type: judge
+  difficulty: 1
+  stem: 对任意两个同阶方阵 A 与 B，都有 AB = BA。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: matmul-004
+  concept: matrix-multiplication
+  type: proof
+  difficulty: 3
+  stem: 设 A 是 m×n 矩阵，B 是 n×p 矩阵，证明 (AB)^T = B^T A^T。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: matmul-005
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，其逆矩阵 A^{-1} 的第二行第一列元素是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: matmul-006
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，乘积 A^T A 的第一行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: msr-001
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 2
+  stem: 3×3 对称矩阵构成的向量空间，维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: msr-002
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 2
+  stem: 3×3 上三角矩阵构成的向量空间，维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: msr-003
+  concept: matrix-spaces-rank-one
+  type: judge
+  difficulty: 3
+  stem: 每个秩一矩阵都可以写成一个列向量与一个行向量的乘积。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: msr-004
+  concept: matrix-spaces-rank-one
+  type: judge
+  difficulty: 4
+  stem: 3×3 对称矩阵空间与上三角矩阵空间的维数都是 6，所以两者之和的维数是 12。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: msr-005
+  concept: matrix-spaces-rank-one
+  type: proof
+  difficulty: 4
+  stem: 证明秩为 r 的矩阵可以写成 r 个秩一矩阵之和。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: msr-006
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 3
+  stem: 4×4 实矩阵构成的向量空间，维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: orth-001
+  concept: orthogonality
+  type: compute
+  difficulty: 1
+  stem: 向量 (1, 2, 3) 与 (2, -1, 0) 的内积是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: orth-002
+  concept: orthogonality
+  type: compute
+  difficulty: 3
+  stem: 矩阵 A = [[1, 2, 5], [2, 4, 10]] 的行空间维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: orth-003
+  concept: orthogonality
+  type: judge
+  difficulty: 2
+  stem: 零向量与任何向量都正交。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: orth-004
+  concept: orthogonality
+  type: judge
+  difficulty: 4
+  stem: 若两个子空间的交集只含零向量，则这两个子空间正交。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: orth-005
+  concept: orthogonality
+  type: proof
+  difficulty: 4
+  stem: 证明矩阵的行空间与零空间正交。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: orth-006
+  concept: orthogonality
+  type: compute
+  difficulty: 4
+  stem: A 是 3×5 矩阵，秩为 2，它的零空间维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: pdm-001
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 3
+  stem: 二次型对应的矩阵 A = [[2, 6], [6, 20]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: pdm-002
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 3
+  stem: 取 A 为单位矩阵、b = (3, 4)，极小点 x = A^{-1} b 的第一个分量是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: pdm-003
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 3
+  stem: 正定矩阵消元后得到的所有主元都为正。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: pdm-004
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 4
+  stem: 半正定但不正定的矩阵，其对应的二次型一定有唯一的极小点。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: pdm-005
+  concept: positive-definite-minima
+  type: proof
+  difficulty: 4
+  stem: 证明正定矩阵必然可逆。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: pdm-006
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 4
+  stem: 若正定矩阵 A 的特征值为 2 与 5，则 A^{-1} 的两个特征值之积是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: proj-001
+  concept: projections-onto-subspaces
+  type: compute
+  difficulty: 3
+  stem: 把 b 投影到由 a = (1, 1) 张成的直线上，投影矩阵 P = a a^T / (a^T a) 的第一行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: proj-002
+  concept: projections-onto-subspaces
+  type: compute
+  difficulty: 3
+  stem: 取 a = (1, 2)、b = (3, 0)，b 在 a 上的投影 p 的第一个分量是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: proj-003
+  concept: projections-onto-subspaces
+  type: judge
+  difficulty: 3
+  stem: 任意投影矩阵 P 都满足 P 的平方等于 P。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: proj-004
+  concept: projections-onto-subspaces
+  type: judge
+  difficulty: 3
+  stem: 投影到真子空间的投影矩阵一定是可逆矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: proj-005
+  concept: projections-onto-subspaces
+  type: proof
+  difficulty: 4
+  stem: 设 a 是非零向量，证明 P = a a^T / (a^T a) 满足 P^2 = P 且 P^T = P。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: proj-006
+  concept: projections-onto-subspaces
+  type: compute
+  difficulty: 4
+  stem: 若 b 已经落在 A 的列空间内，则 b 与它的投影 p 之差的长度是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: pinv-001
+  concept: pseudoinverse
+  type: compute
+  difficulty: 3
+  stem: A 是 3×2 且列满秩的矩阵，A^T A 的阶数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: pinv-002
+  concept: pseudoinverse
+  type: compute
+  difficulty: 4
+  stem: 对 A = [[1, 0], [0, 1], [1, 1]]，计算 A^T A = [[2, 1], [1, 2]] 的行列式。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: pinv-003
+  concept: pseudoinverse
+  type: judge
+  difficulty: 3
+  stem: 只有方阵且满秩时，矩阵才有两侧逆。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: pinv-004
+  concept: pseudoinverse
+  type: judge
+  difficulty: 4
+  stem: 列不满秩的矩阵仍然存在左逆 (A^T A)^{-1} A^T。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: pinv-005
+  concept: pseudoinverse
+  type: proof
+  difficulty: 5
+  stem: 设 A 列满秩，证明 (A^T A)^{-1} A^T 是 A 的左逆，即它左乘 A 得单位矩阵。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: pinv-006
+  concept: pseudoinverse
+  type: compute
+  difficulty: 4
+  stem: A 是 3×2 矩阵，它的伪逆 A^+ 的行数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: smj-001
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 3
+  stem: A 与 B 相似，A 的特征值为 1 与 2，B 的迹是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: smj-002
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 3
+  stem: 若 A 是 3×2 矩阵且两列线性无关，则 A^T A 的阶数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: smj-003
+  concept: similar-matrices-jordan
+  type: judge
+  difficulty: 3
+  stem: 相似矩阵具有相同的特征值。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: smj-004
+  concept: similar-matrices-jordan
+  type: judge
+  difficulty: 4
+  stem: 若两个方阵的特征值相同，则它们一定相似。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: smj-005
+  concept: similar-matrices-jordan
+  type: proof
+  difficulty: 5
+  stem: 设 B = M^{-1} A M，证明 A 与 B 有相同的特征多项式。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: smj-006
+  concept: similar-matrices-jordan
+  type: compute
+  difficulty: 4
+  stem: 取列满秩的 A = [[1, 0], [0, 1], [1, 1]]，计算 A^T A 的第一行第一列元素，验证它由 A 的第一列自身内积给出。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: ax0-001
+  concept: solving-ax-0
+  type: compute
+  difficulty: 2
+  stem: 对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]]，秩为 2，列数为 4。自由变量的个数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ax0-002
+  concept: solving-ax-0
+  type: compute
+  difficulty: 3
+  stem: 承接上题，取自由变量 x2 = 1、x4 = 0，所得特解中 x1 的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ax0-003
+  concept: solving-ax-0
+  type: compute
+  difficulty: 3
+  stem: 取自由变量 x2 = 0、x4 = 1，所得特解中 x3 的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ax0-004
+  concept: solving-ax-0
+  type: judge
+  difficulty: 2
+  stem: 对矩阵做初等行变换会改变它的零空间。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: ax0-005
+  concept: solving-ax-0
+  type: proof
+  difficulty: 4
+  stem: 设 E 是可逆矩阵，证明 Ex = 0 与 x = 0 的解集相同，并据此说明初等行变换不改变零空间。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: ax0-006
+  concept: solving-ax-0
+  type: compute
+  difficulty: 4
+  stem: 某矩阵有 4 列，秩为 2，它的零空间维数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: axb-001
+  concept: solving-ax-b
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 6)，取自由变量全为零，特解中
+    x1 的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: axb-002
+  concept: solving-ax-b
+  type: compute
+  difficulty: 3
+  stem: 承接上题，特解中 x3 的值是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: axb-003
+  concept: solving-ax-b
+  type: judge
+  difficulty: 3
+  stem: 若 A 的行之间存在非平凡的线性关系，则存在向量 b 使 Ax = b 无解。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: axb-004
+  concept: solving-ax-b
+  type: judge
+  difficulty: 2
+  stem: Ax = b 的通解可以写成一个特解与零空间中任意向量之和。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: axb-005
+  concept: solving-ax-b
+  type: proof
+  difficulty: 4
+  stem: 设 xp 是 Ax = b 的一个解，证明 Ax = b 的全部解恰好是 xp + xn 的形式，其中 xn 取遍 N(A)。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: axb-006
+  concept: solving-ax-b
+  type: compute
+  difficulty: 4
+  stem: 对同一个 A，取 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: svd-001
+  concept: svd
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[4, 0], [3, -5]]，计算 A^T A 的第一行第一列元素。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: svd-002
+  concept: svd
+  type: compute
+  difficulty: 4
+  stem: 承接上题，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: svd-003
+  concept: svd
+  type: judge
+  difficulty: 3
+  stem: 任意 m×n 矩阵都存在奇异值分解。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: svd-004
+  concept: svd
+  type: judge
+  difficulty: 2
+  stem: 奇异值可以是负数。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: svd-005
+  concept: svd
+  type: proof
+  difficulty: 5
+  stem: 证明 A^T A 的特征值都非负。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: svd-006
+  concept: svd
+  type: compute
+  difficulty: 4
+  stem: 一个秩为 2 的 3×3 矩阵，非零奇异值的个数是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: spd-001
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[2, 6], [6, 20]]，计算它的二阶顺序主子式（即行列式）。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: spd-002
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 3
+  stem: A = [[2, 6], [6, 18]] 的两个特征值是 0 与 20，其中较大的那个是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: spd-003
+  concept: symmetric-positive-definite
+  type: judge
+  difficulty: 3
+  stem: 实对称矩阵的所有特征值都是实数。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: spd-004
+  concept: symmetric-positive-definite
+  type: judge
+  difficulty: 3
+  stem: 实对称矩阵一定是正定矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: spd-005
+  concept: symmetric-positive-definite
+  type: proof
+  difficulty: 5
+  stem: 证明实对称矩阵的特征值必为实数。
+  checks:
+  - 来源 1 条
+  - 评分要点 4 条
+  status: approved
+  approved_by: model-self-check
+- id: spd-006
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 4
+  stem: 正定矩阵的行列式必然为正，对 A = [[2, 6], [6, 20]] 验证这个值。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: tvs-001
+  concept: transposes-and-vector-spaces
+  type: compute
+  difficulty: 2
+  stem: 对 R = [[1, 2], [3, 4], [5, 6]]，乘积 R^T R 的第一行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: tvs-002
+  concept: transposes-and-vector-spaces
+  type: compute
+  difficulty: 2
+  stem: 承接上一题，R^T R 的第一行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: tvs-003
+  concept: transposes-and-vector-spaces
+  type: judge
+  difficulty: 2
+  stem: 对任意置换矩阵 P，都有 P^T P 等于单位矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: tvs-004
+  concept: transposes-and-vector-spaces
+  type: judge
+  difficulty: 2
+  stem: R^2 中一条不经过原点的直线构成 R^2 的子空间。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: tvs-005
+  concept: transposes-and-vector-spaces
+  type: proof
+  difficulty: 4
+  stem: 对任意实矩阵 R，证明 R^T R 是对称矩阵。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: tvs-006
+  concept: transposes-and-vector-spaces
+  type: compute
+  difficulty: 3
+  stem: 对 R = [[1, 2], [3, 4], [5, 6]]，按列向量解释 R^T R 的第二行第二列元素，它的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+- id: vectors-001
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 1
+  stem: 计算 2 乘以向量 [1, 2] 再加向量 [3, -1]，把结果写成向量。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: vectors-002
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 1
+  stem: 方程组 2x + y = 5 与 x - y = 1 中，x 的值是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: vectors-003
+  concept: vectors-and-linear-equations
+  type: judge
+  difficulty: 1
+  stem: 两条斜率不同的直线在平面上恰好交于一点。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: vectors-004
+  concept: vectors-and-linear-equations
+  type: proof
+  difficulty: 3
+  stem: 证明：若两条直线的斜率不同，则它们对应的二元一次方程组有唯一解。
+  checks:
+  - 来源 1 条
+  - 评分要点 3 条
+  status: approved
+  approved_by: model-self-check
+- id: vectors-005
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 2
+  stem: 方程组的两个方程是 3x - y = 4 与 x + 2y = 5，x 的值是多少？用分数表示。
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: vectors-006
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 3
+  stem: 把 2x + y = 5 与 x - y = 1 写成 Ax = b 的形式，系数矩阵 A = [[2, 1], [1, -1]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  - 迁移题
+  status: approved
+  approved_by: model-self-check
+approval:
+  by: model-self-check
+  at: '2026-11-30T16:13:06.866454+00:00'
+  note: 判分自洽、来源锚点与题量已核对
+  approved:
+    concepts: 32
+    problems: 192

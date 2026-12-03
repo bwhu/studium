@@ -1,0 +1,87 @@
+- id: kio-001
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 3
+  stem: "差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 的行列式是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1*1*1"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 2}
+  review: approved
+
+- id: kio-002
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 3
+  stem: "对同一个差分矩阵，计算 A 乘以 (1, 4, 5) 所得向量的第三个分量。"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "5 - 4"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 1}
+  review: approved
+
+- id: kio-003
+  concept: key-ideas-overview
+  type: judge
+  difficulty: 2
+  stem: "差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 是可逆矩阵。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 2}
+  review: approved
+
+- id: kio-004
+  concept: key-ideas-overview
+  type: judge
+  difficulty: 3
+  stem: "对任意矩阵 A，秩等于 A 的列空间维数，也等于 A 的行空间维数。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 3}
+  review: approved
+
+- id: kio-005
+  concept: key-ideas-overview
+  type: proof
+  difficulty: 5
+  stem: "证明对任意 m×n 矩阵 A，行空间的维数等于列空间的维数。"
+  rubric:
+    - 用消元把 A 化为行阶梯形 R，说明行变换不改变行空间
+    - 指出 R 的非零行个数为 r，故行空间维数为 r
+    - 说明主元列在 A 与 R 中一一对应，r 个主元列构成列空间的基
+    - 由此两者维数都等于 r，即 rank(A) = rank(A^T)
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 3}
+  review: approved
+
+- id: kio-006
+  concept: key-ideas-overview
+  type: compute
+  difficulty: 4
+  stem: "3×3 可逆矩阵的左零空间维数是多少？"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "3 - 3"
+    expect: "0"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 13, page: 3}
+  review: approved

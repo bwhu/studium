@@ -1,0 +1,87 @@
+- id: spd-001
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[2, 6], [6, 20]]，计算它的二阶顺序主子式（即行列式）。"
+  answer_kind: scalar
+  answer_expr: "4"
+  answer: "4"
+  verify:
+    kind: sympy
+    expr: "2*20 - 6*6"
+    expect: "4"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 2}
+  review: approved
+
+- id: spd-002
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 3
+  stem: "A = [[2, 6], [6, 18]] 的两个特征值是 0 与 20，其中较大的那个是多少？"
+  answer_kind: scalar
+  answer_expr: "20"
+  answer: "20"
+  verify:
+    kind: sympy
+    expr: "2 + 18"
+    expect: "20"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 3}
+  review: approved
+
+- id: spd-003
+  concept: symmetric-positive-definite
+  type: judge
+  difficulty: 3
+  stem: "实对称矩阵的所有特征值都是实数。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 1}
+  review: approved
+
+- id: spd-004
+  concept: symmetric-positive-definite
+  type: judge
+  difficulty: 3
+  stem: "实对称矩阵一定是正定矩阵。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 1}
+  review: approved
+
+- id: spd-005
+  concept: symmetric-positive-definite
+  type: proof
+  difficulty: 5
+  stem: "证明实对称矩阵的特征值必为实数。"
+  rubric:
+    - 设 Ax = λx 且 x 非零，两边左乘 x 的共轭转置得到 x^H A x = λ x^H x
+    - 对等式取共轭转置，利用 A 实对称得 x^H A x = λ 的共轭乘以 x^H x
+    - 两式相减得 (λ - λ 的共轭) x^H x = 0
+    - 由 x 非零知 x^H x 为正实数，故 λ 等于其共轭，即 λ 为实数
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 1}
+  review: approved
+
+- id: spd-006
+  concept: symmetric-positive-definite
+  type: compute
+  difficulty: 4
+  stem: "正定矩阵的行列式必然为正，对 A = [[2, 6], [6, 20]] 验证这个值。"
+  answer_kind: scalar
+  answer_expr: "4"
+  answer: "4"
+  verify:
+    kind: sympy
+    expr: "2*20 - 36"
+    expect: "4"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 27, page: 2}
+  review: approved

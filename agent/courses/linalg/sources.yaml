@@ -1,0 +1,429 @@
+course: linalg
+resources:
+- id: ocw1806
+  type: mit_ocw
+  title: MIT 18.06SC Linear Algebra
+  url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/18.06sc-fall-2011.zip
+  license: CC-BY-NC-SA-4.0
+  retrieved_at: '2026-11-30'
+lectures:
+- resource: ocw1806
+  n: 1
+  title: The Geometry of Linear Equations
+  notes_url: null
+  video_id: My5w4MXWBew
+  section: '1.1'
+  title_zh: 线性方程的几何
+  summary: static_resources/6913aa2f37dada8fdda334168b30339b_MIT18_06SCF11_Ses1.1sum.pdf
+  problem: static_resources/f511d20996159f321b6704f5b2070e04_MIT18_06SCF11_Ses1.1prob.pdf
+  solution: static_resources/290a5d857d2a51bf21d4eebf05905620_MIT18_06SCF11_Ses1.1sol.pdf
+  transcript: static_resources/e8095a8697105b98947071752b206541_My5w4MXWBew.vtt
+  transcript_pdf: static_resources/e9f8e448838a42ea9a9e5dd9ab6628b8_My5w4MXWBew.pdf
+- resource: ocw1806
+  n: 2
+  title: Elimination with Matrices
+  notes_url: null
+  video_id: QVKj3LADCnA
+  section: '1.2'
+  title_zh: 消元
+  summary: static_resources/0903b4b404284cd14b66ecccea103fd4_MIT18_06SCF11_Ses1.2sum.pdf
+  problem: static_resources/2a96d025346d8845829251cb918caddd_MIT18_06SCF11_Ses1.2prob.pdf
+  solution: static_resources/43e6b5f1175983c7220ce471d4a93317_MIT18_06SCF11_Ses1.2sol.pdf
+  transcript: static_resources/ea557f2ff4605f13b857c2aff8866c54_QVKj3LADCnA.vtt
+  transcript_pdf: static_resources/454334e7d4fcc0b38df4085e9b7e83e3_QVKj3LADCnA.pdf
+- resource: ocw1806
+  n: 3
+  title: Multiplication and Inverse Matrices
+  notes_url: null
+  video_id: zWxhmBCdvFs
+  section: '1.3'
+  title_zh: 矩阵乘法与逆
+  summary: static_resources/1963da71c4d96e5d14e7939780f79bcc_MIT18_06SCF11_Ses1.3sum.pdf
+  problem: static_resources/8e9ccbcc13300a9bda7f24a684bd16b6_MIT18_06SCF11_Ses1.3prob.pdf
+  solution: static_resources/d2dc903ca48f3d1ffa1528abde719c94_MIT18_06SCF11_Ses1.3sol.pdf
+  transcript: static_resources/a551d5c30fd056f88a0ce84042e9c7f4_zWxhmBCdvFs.vtt
+  transcript_pdf: static_resources/f9354bd85c6f923d33f8e8129e30c094_zWxhmBCdvFs.pdf
+- resource: ocw1806
+  n: 4
+  title: Factorization into A = LU
+  notes_url: null
+  video_id: MsIvs_6vC38
+  section: '1.4'
+  title_zh: LU 分解
+  summary: static_resources/c5961452fbb31f8a0b34ecd0ffc5cdc4_MIT18_06SCF11_Ses1.4sum.pdf
+  problem: static_resources/0ea3c333ad8f83379b45efd8ffe88729_MIT18_06SCF11_Ses1.4prob.pdf
+  solution: static_resources/c0a61f86b1cb7c8bcb9d140b4e94bdae_MIT18_06SCF11_Ses1.4sol.pdf
+  transcript: null
+  transcript_pdf: null
+- resource: ocw1806
+  n: 5
+  title: Transposes, Permutations, Vector Spaces
+  notes_url: null
+  video_id: JibVXBElKL0
+  section: '1.5'
+  title_zh: 转置、置换与向量空间
+  summary: static_resources/33b21afab62ea8df6c7bd241240df60d_MIT18_06SCF11_Ses1.5sum.pdf
+  problem: static_resources/32b9793a7998e09296cd6234fe7e9017_MIT18_06SCF11_Ses1.5prob.pdf
+  solution: static_resources/76bdb83fe7ac8f76eccd5c7c1849c50b_MIT18_06SCF11_Ses1.5sol.pdf
+  transcript: static_resources/e889536c6f0c51d49f8b3106a0f6cf70_JibVXBElKL0.vtt
+  transcript_pdf: static_resources/e8776251d7b3c71d9fc1dc8f66a1b048_JibVXBElKL0.pdf
+- resource: ocw1806
+  n: 6
+  title: Column Space and Nullspace
+  notes_url: null
+  video_id: 8o5Cmfpeo6g
+  section: '1.6'
+  title_zh: 列空间与零空间
+  summary: static_resources/a9361fe289da445a7ca1fe2f88b55ca7_MIT18_06SCF11_Ses1.6sum.pdf
+  problem: static_resources/255ec48e518355a8ef94b086e3a5a247_MIT18_06SCF11_Ses1.6prob.pdf
+  solution: static_resources/f4ae8cc2b4f36574983dd4c313f106eb_MIT18_06SCF11_Ses1.6sol.pdf
+  transcript: static_resources/e0b3bc76b4a756e6bfbda226c878ca71_8o5Cmfpeo6g.vtt
+  transcript_pdf: static_resources/7c283d19f8bf10f3c33671c420bd1908_8o5Cmfpeo6g.pdf
+- resource: ocw1806
+  n: 7
+  title: 'Solving Ax = 0: Pivot Variables, Special Solutions'
+  notes_url: null
+  video_id: 3cMyj8EKFGo
+  section: '1.7'
+  title_zh: 求解 Ax=0
+  summary: static_resources/dddb31dfe72d2e2e2fd09e74713b7775_MIT18_06SCF11_Ses1.7sum.pdf
+  problem: static_resources/67a97b58e4ee19bfe2ac57ab94cddff8_MIT18_06SCF11_Ses1.7prob.pdf
+  solution: static_resources/d5e9b3dac09bd41988d0cba7ed021efc_MIT18_06SCF11_Ses1.7sol.pdf
+  transcript: static_resources/96f9523f6c725d459f0d839963c9ff1f_3cMyj8EKFGo.vtt
+  transcript_pdf: static_resources/e48cdbd12025cad3a61600319f38f19e_3cMyj8EKFGo.pdf
+- resource: ocw1806
+  n: 8
+  title: 'Solving Ax = b: Row Reduced Form R'
+  notes_url: null
+  video_id: fjsPjh0B2tU
+  section: '1.8'
+  title_zh: 求解 Ax=b
+  summary: static_resources/f5a74578196a8afc2fd2ba8581acb17f_MIT18_06SCF11_Ses1.8sum.pdf
+  problem: static_resources/78fb9d04e3b75be152197bb83fea3d13_MIT18_06SCF11_Ses1.8prob.pdf
+  solution: static_resources/d85abdc57e0c75fbb35cb9e25263294f_MIT18_06SCF11_Ses1.8sol.pdf
+  transcript: static_resources/ab4673a534455eb1a588d6ff0485c033_fjsPjh0B2tU.vtt
+  transcript_pdf: static_resources/8080e0a1cd5d6d144eb363675ff2ce1e_fjsPjh0B2tU.pdf
+- resource: ocw1806
+  n: 9
+  title: Independence, Basis and Dimension
+  notes_url: null
+  video_id: MMWqGD4Urso
+  section: '1.9'
+  title_zh: 线性无关、基与维数
+  summary: static_resources/0bbc30e3f1d7933ea07a2d2e9ab050d9_MIT18_06SCF11_Ses1.9sum.pdf
+  problem: static_resources/562c31026033b44a05491b57834a5a0e_MIT18_06SCF11_Ses1.9prob.pdf
+  solution: static_resources/793cbea8c118cf3b30ba2944a5c61dee_MIT18_06SCF11_Ses1.9sol.pdf
+  transcript: static_resources/d458540879f45dc6812513b79cc0ab25_MMWqGD4Urso.vtt
+  transcript_pdf: static_resources/e74ce06b1d1161001a180c18c9d5a060_MMWqGD4Urso.pdf
+- resource: ocw1806
+  n: 10
+  title: The Four Fundamental Subspaces
+  notes_url: null
+  video_id: D8u1LV9CnCk
+  section: '1.10'
+  title_zh: 四个基本子空间
+  summary: static_resources/62a9db9eeab190694d40afe4734068ca_MIT18_06SCF11_Ses1.10sum.pdf
+  problem: static_resources/1036f9ef2f53425811d3ab8176b4b4d7_MIT18_06SCF11_Ses1.10prob.pdf
+  solution: static_resources/68f4777bbcac272c9184347a9849333a_MIT18_06SCF11_Ses1.10sol.pdf
+  transcript: static_resources/d3b548d2c86e5f599f6917b90bb95225_D8u1LV9CnCk.vtt
+  transcript_pdf: static_resources/ab46153965f8be2aeb393f4dc4cd6c5d_D8u1LV9CnCk.pdf
+- resource: ocw1806
+  n: 11
+  title: Matrix Spaces; Rank 1; Small World Graphs
+  notes_url: null
+  video_id: BaBoztM9Q1w
+  section: '1.11'
+  title_zh: 矩阵空间与秩一矩阵
+  summary: static_resources/732789d4b5c1247ccab5faf13b6f29d2_MIT18_06SCF11_Ses1.11sum.pdf
+  problem: static_resources/8bcdd1d9795d55865119bb010765a021_MIT18_06SCF11_Ses1.11prob.pdf
+  solution: static_resources/f203b1ebf66c210c62e5730a4b9f9f6d_MIT18_06SCF11_Ses1.11sol.pdf
+  transcript: static_resources/bd859a9f2d8f508a87dc2f7950e1784b_BaBoztM9Q1w.vtt
+  transcript_pdf: static_resources/c13e72ac62b1fd01f2f00503d3b6ac1f_BaBoztM9Q1w.pdf
+- resource: ocw1806
+  n: 12
+  title: Graphs, Networks, Incidence Matrices
+  notes_url: null
+  video_id: h0m2tsmSPTI
+  section: '1.12'
+  title_zh: 图、网络与关联矩阵
+  summary: static_resources/d71b25b942dd3dec0ede49d712deb4b0_MIT18_06SCF11_Ses1.12sum.pdf
+  problem: static_resources/13115844908c991f11d52f44f29ecc11_MIT18_06SCF11_Ses1.12prob.pdf
+  solution: static_resources/1bbfcb718126a0a8ef8755b84922c536_MIT18_06SCF11_Ses1.12sol.pdf
+  transcript: static_resources/d975809080255021a562fe1eb39b5c12_h0m2tsmSPTI.vtt
+  transcript_pdf: static_resources/e607212bd8744684c99da2d595635010_h0m2tsmSPTI.pdf
+- resource: ocw1806
+  n: 13
+  title: An Overview of Key Ideas
+  notes_url: null
+  video_id: OZxzHcW663g
+  section: '1.13'
+  title_zh: 第一单元总览
+  summary: static_resources/ca8b2f24428c3ab6c74757ae5ff5056b_MIT18_06SCF11_Ses1.13sum.pdf
+  problem: null
+  solution: null
+  transcript: static_resources/7ad65525e6765c619cfa303fc24cab3d_OZxzHcW663g.vtt
+  transcript_pdf: static_resources/450f85bb4e265275a188eaae2939167c_OZxzHcW663g.pdf
+- resource: ocw1806
+  n: 14
+  title: Exam 1 Review
+  notes_url: null
+  video_id: l88D4r74gtM
+  section: '1.14'
+  title_zh: ''
+  summary: static_resources/b547dd4153ccc350860df8f43085c2d6_MIT18_06SCF11_Ses1.14sum.pdf
+  problem: null
+  solution: null
+  transcript: static_resources/f0576b8d51ce5f46abe6b64890c1c749_l88D4r74gtM.vtt
+  transcript_pdf: static_resources/ae051c7b15bd20481cbab408d5fca486_l88D4r74gtM.pdf
+- resource: ocw1806
+  n: 15
+  title: Orthogonal Vectors and Subspaces
+  notes_url: null
+  video_id: YzZUIYRCE38
+  section: '2.1'
+  title_zh: 正交向量与子空间
+  summary: static_resources/fdce42d9c8d8dc4eac7a9db3c1978e18_MIT18_06SCF11_Ses2.1sum.pdf
+  problem: static_resources/31faf1ce3bab94b78feccf05107b9f93_MIT18_06SCF11_Ses2.1prob.pdf
+  solution: static_resources/05fd63b14b76d5ad7ce9cee1ee16186c_MIT18_06SCF11_Ses2.1sol.pdf
+  transcript: static_resources/f4203b27ebfb5efd8afa10204ee44ac6_YzZUIYRCE38.vtt
+  transcript_pdf: static_resources/835b7ef3b33aee6338e61b89b3f10c7b_YzZUIYRCE38.pdf
+- resource: ocw1806
+  n: 16
+  title: Projections onto Subspaces
+  notes_url: null
+  video_id: t-n4a18AW08
+  section: '2.2'
+  title_zh: 向子空间的投影
+  summary: static_resources/00e9c8f0eafedeab21a3d079a17ed3d8_MIT18_06SCF11_Ses2.2sum.pdf
+  problem: static_resources/0f9710135b3fbcb08477ed8534c07229_MIT18_06SCF11_Ses2.2prob.pdf
+  solution: static_resources/6b76996d7b439496fa84345340096418_MIT18_06SCF11_Ses2.2sol.pdf
+  transcript: static_resources/9dc7b19c30515c7a81f0ceea3938a738_t-n4a18AW08.vtt
+  transcript_pdf: static_resources/4df51fb0fea8c14941e59ccf240e4a63_t-n4a18AW08.pdf
+- resource: ocw1806
+  n: 17
+  title: Projection Matrices and Least Squares
+  notes_url: null
+  video_id: AmQcoopBUTk
+  section: '2.3'
+  title_zh: 最小二乘
+  summary: static_resources/198bde3a6536b62989b6cc09495575c1_MIT18_06SCF11_Ses2.3sum.pdf
+  problem: static_resources/33fdb9f7b7787e26752169e249def994_MIT18_06SCF11_Ses2.3prob.pdf
+  solution: static_resources/815ad23f78e11c1a7d282022fc2db3a9_MIT18_06SCF11_Ses2.3sol.pdf
+  transcript: static_resources/9866809538895b639a4c5f52008c03b6_AmQcoopBUTk.vtt
+  transcript_pdf: static_resources/f0931a3768f4b043970be18650568e41_AmQcoopBUTk.pdf
+- resource: ocw1806
+  n: 18
+  title: Orthogonal Matrices and Gram-Schmidt
+  notes_url: null
+  video_id: 0MtwqhIwdrI
+  section: '2.4'
+  title_zh: 正交矩阵与 Gram-Schmidt
+  summary: static_resources/7ac32be444c25e48590f47573833ccc6_MIT18_06SCF11_Ses2.4sum.pdf
+  problem: static_resources/b0aca3af754666dff0ab394cf36afaec_MIT18_06SCF11_Ses2.4prob.pdf
+  solution: static_resources/e1f9595692038807071733916a514cbd_MIT18_06SCF11_Ses2.4sol.pdf
+  transcript: static_resources/f5191014d23e5202a52ec90a52423685_0MtwqhIwdrI.vtt
+  transcript_pdf: static_resources/a04e75f730f0e3e6758d5a61e83cbd59_0MtwqhIwdrI.pdf
+- resource: ocw1806
+  n: 19
+  title: Properties of Determinants
+  notes_url: null
+  video_id: srxexLishgY
+  section: '2.5'
+  title_zh: 行列式的性质
+  summary: static_resources/5dd3f8ec0a398fd74264fef3fd591f81_MIT18_06SCF11_Ses2.5sum.pdf
+  problem: static_resources/49d4fb1121ae389543b03fbb446a6012_MIT18_06SCF11_Ses2.5prob.pdf
+  solution: static_resources/4898a00edcd5ddfa9a545446ff6c2e88_MIT18_06SCF11_Ses2.5sol.pdf
+  transcript: static_resources/be2b1576e95e561aa993d17aafd2df4c_srxexLishgY.vtt
+  transcript_pdf: static_resources/e004880d8554094799e4c0945f2c5fa8_srxexLishgY.pdf
+- resource: ocw1806
+  n: 20
+  title: Determinant Formulas and Cofactors
+  notes_url: null
+  video_id: 23LLB9mNJvc
+  section: '2.6'
+  title_zh: 行列式公式与余子式
+  summary: static_resources/cc79f04d92ee282758780bac2ec5e403_MIT18_06SCF11_Ses2.6sum.pdf
+  problem: static_resources/d4004842b468da7628c422e2e403ba2c_MIT18_06SCF11_Ses2.6prob.pdf
+  solution: static_resources/022524a65ff095097fdce7857c87bedf_MIT18_06SCF11_Ses2.6sol.pdf
+  transcript: static_resources/c2274531c7865da19fadf7b4562aed7f_23LLB9mNJvc.vtt
+  transcript_pdf: static_resources/9b2324e23193d05afe3a6f1a555f60f5_23LLB9mNJvc.pdf
+- resource: ocw1806
+  n: 21
+  title: Cramer's Rule, Inverse Matrix and Volume
+  notes_url: null
+  video_id: QNpj-gOXW9M
+  section: '2.7'
+  title_zh: 克拉默法则与体积
+  summary: static_resources/f6e46da0d783d8f9c0a25c407c76166a_MIT18_06SCF11_Ses2.7sum.pdf
+  problem: static_resources/d91543439c69ed9a21cf24981ab4ba98_MIT18_06SCF11_Ses2.7prob.pdf
+  solution: static_resources/3a6198ee2541298bec4f5810f996bf42_MIT18_06SCF11_Ses2.7sol.pdf
+  transcript: static_resources/6ca21e0d5d5853159f0a062deea4f9ec_QNpj-gOXW9M.vtt
+  transcript_pdf: static_resources/fb1488040869b7b3359e17ebcb3139e3_QNpj-gOXW9M.pdf
+- resource: ocw1806
+  n: 22
+  title: Eigenvalues and Eigenvectors
+  notes_url: null
+  video_id: cdZnhQjJu4I
+  section: '2.8'
+  title_zh: 特征值与特征向量
+  summary: static_resources/1999c9f4accdbef05571a1014438f8dd_MIT18_06SCF11_Ses2.8sum.pdf
+  problem: static_resources/45bdf363c6f1a564a61fdf61aa86748c_MIT18_06SCF11_Ses2.8prob.pdf
+  solution: static_resources/a5b090d92c330788febc5b2092906af9_MIT18_06SCF11_Ses2.8sol.pdf
+  transcript: static_resources/88c9d0198d5a5b3b81e6d41fbfa26552_cdZnhQjJu4I.vtt
+  transcript_pdf: static_resources/e55ee86450e5eeff8c331750e8d46448_cdZnhQjJu4I.pdf
+- resource: ocw1806
+  n: 23
+  title: Diagonalization and Powers of A
+  notes_url: null
+  video_id: 13r9QY6cmjc
+  section: '2.9'
+  title_zh: 对角化与矩阵幂
+  summary: static_resources/d05795355f5cbe35356a4a1b39658336_MIT18_06SCF11_Ses2.9sum.pdf
+  problem: static_resources/dde9fec9ef59ca07608a98c8cfdf47e3_MIT18_06SCF11_Ses2.9prob.pdf
+  solution: static_resources/b7f1b40a20430a1fa7222bdfa8daa126_MIT18_06SCF11_Ses2.9sol.pdf
+  transcript: static_resources/c496537d5739582a99288b4b3b92c33f_13r9QY6cmjc.vtt
+  transcript_pdf: static_resources/f4413747eac747af40856ef3e3f24d4e_13r9QY6cmjc.pdf
+- resource: ocw1806
+  n: 24
+  title: Differential Equations and exp(At)
+  notes_url: null
+  video_id: IZqwi0wJovM
+  section: '2.10'
+  title_zh: 微分方程与矩阵指数
+  summary: static_resources/9dc6bf7f9d4bba51bc9f5c9091bd8d52_MIT18_06SCF11_Ses2.10sum.pdf
+  problem: static_resources/be691a8976e7e7b946834654669c24d7_MIT18_06SCF11_Ses2.10prob.pdf
+  solution: static_resources/c055bbb4ebda19fceecf04c9c3f05cc4_MIT18_06SCF11_Ses2.10sol.pdf
+  transcript: static_resources/fb7032917aec525cbc2021aa6ddab43d_IZqwi0wJovM.vtt
+  transcript_pdf: static_resources/96bf84be7938dc3b2385a4b7991c27c2_IZqwi0wJovM.pdf
+- resource: ocw1806
+  n: 25
+  title: Markov Matrices; Fourier Series
+  notes_url: null
+  video_id: lGGDIGizcQ0
+  section: '2.11'
+  title_zh: 马尔可夫矩阵与傅里叶级数
+  summary: static_resources/c8a22883b5e0cc402b3df9c1d754ef5b_MIT18_06SCF11_Ses2.11sum.pdf
+  problem: static_resources/bba3c75ae696682ccadae215474141b5_MIT18_06SCF11_Ses2.11prob.pdf
+  solution: static_resources/2d5daa1e2d4014040f317ebb8d92d1c0_MIT18_06SCF11_Ses2.11sol.pdf
+  transcript: static_resources/dd72d7f78da15401b904eb697b4cf274_lGGDIGizcQ0.vtt
+  transcript_pdf: static_resources/6909acdb679901099918889d01b7d66d_lGGDIGizcQ0.pdf
+- resource: ocw1806
+  n: 26
+  title: Exam 2 Review
+  notes_url: null
+  video_id: pz3zyUO2gpM
+  section: '2.12'
+  title_zh: ''
+  summary: static_resources/5500c16aff18ebcc312df763e8f85992_MIT18_06SCF11_Ses2.12sum.pdf
+  problem: null
+  solution: null
+  transcript: static_resources/67a71bb469055af18ddd510d052fd63d_pz3zyUO2gpM.vtt
+  transcript_pdf: static_resources/5f06b9f8e7abd36c1e160e881635d904_pz3zyUO2gpM.pdf
+- resource: ocw1806
+  n: 27
+  title: Symmetric Matrices and Positive Definiteness
+  notes_url: null
+  video_id: lpnY5QVjU5w
+  section: '3.1'
+  title_zh: 对称矩阵与正定性
+  summary: static_resources/804ab1e53134741d2044d241b50a285e_MIT18_06SCF11_Ses3.1sum.pdf
+  problem: static_resources/29d9e3260562a0125d27537cb6baf3d0_MIT18_06SCF11_Ses3.1prob.pdf
+  solution: static_resources/0b82b456a287d080f8f390727287105e_MIT18_06SCF11_Ses3.1sol.pdf
+  transcript: static_resources/6ac0e17f69005b57bfc247b9c49f2685_lpnY5QVjU5w.vtt
+  transcript_pdf: static_resources/b383d7a883d770987459b09e9c7976a8_lpnY5QVjU5w.pdf
+- resource: ocw1806
+  n: 28
+  title: Complex Matrices; Fast Fourier Transform (FFT)
+  notes_url: null
+  video_id: M0Sa8fLOajA
+  section: '3.2'
+  title_zh: 复矩阵与快速傅里叶变换
+  summary: static_resources/53f17d47bf99d26fdc472b3177c256a8_MIT18_06SCF11_Ses3.2sum.pdf
+  problem: static_resources/ca8938713de08907994e9be8b7c8630a_MIT18_06SCF11_Ses3.2prob.pdf
+  solution: static_resources/37617dbf24875b2dfaac3e46e6305773_MIT18_06SCF11_Ses3.2sol.pdf
+  transcript: static_resources/cb4684aaf8a55beeb066aefd226b796c_M0Sa8fLOajA.vtt
+  transcript_pdf: static_resources/77dc5025246268ae934fbee182e5c568_M0Sa8fLOajA.pdf
+- resource: ocw1806
+  n: 29
+  title: Positive Definite Matrices and Minima
+  notes_url: null
+  video_id: vF7eyJ2g3kU
+  section: '3.3'
+  title_zh: 正定矩阵与极小值
+  summary: static_resources/d163e012754258d3b374548504d8a18a_MIT18_06SCF11_Ses3.3sum.pdf
+  problem: static_resources/fdeb589c9d29a1f60e306667dd886dba_MIT18_06SCF11_Ses3.3prob.pdf
+  solution: static_resources/a034549dadd99fe2c7278d6412ddc39f_MIT18_06SCF11_Ses3.3sol.pdf
+  transcript: static_resources/c672fa052ba155cab26721352d3ca2ba_vF7eyJ2g3kU.vtt
+  transcript_pdf: static_resources/91bc2a7ba124f1c84236e056732a8d89_vF7eyJ2g3kU.pdf
+- resource: ocw1806
+  n: 30
+  title: Similar Matrices and Jordan Form
+  notes_url: null
+  video_id: TSdXJw83kyA
+  section: '3.4'
+  title_zh: 相似矩阵与若尔当形
+  summary: static_resources/6e1f793f6c25fd39e002c100e278bf1b_MIT18_06SCF11_Ses3.4sum.pdf
+  problem: static_resources/dd8682e0d4a5df4ce8b5d65095a63592_MIT18_06SCF11_Ses3.4prob.pdf
+  solution: static_resources/d3ee9566462755a67ad9d3af243cd17a_MIT18_06SCF11_Ses3.4sol.pdf
+  transcript: static_resources/e81db3a127065d5ea2ce9419ac77fce9_TSdXJw83kyA.vtt
+  transcript_pdf: static_resources/8bf47bec44825fe09c0b314bfbd4d84c_TSdXJw83kyA.pdf
+- resource: ocw1806
+  n: 31
+  title: Singular Value Decomposition
+  notes_url: null
+  video_id: pSbafxDHdgE
+  section: '3.5'
+  title_zh: 奇异值分解
+  summary: static_resources/d273f75ee2552a5c3c35ccab37e5edce_MIT18_06SCF11_Ses3.5sum.pdf
+  problem: static_resources/bcb9475b6b6b0e5a600daf900aa8ead0_MIT18_06SCF11_Ses3.5prob.pdf
+  solution: static_resources/6c64bb0a0ede9ba88977078db4563ea0_MIT18_06SCF11_Ses3.5sol.pdf
+  transcript: static_resources/21f571f105755ef0b79896192aec9c7c_pSbafxDHdgE.vtt
+  transcript_pdf: static_resources/cec032acc79ca5be56485a2e0c09d571_pSbafxDHdgE.pdf
+- resource: ocw1806
+  n: 32
+  title: Linear Transformations and their Matrices
+  notes_url: null
+  video_id: 2uDvRUowBzg
+  section: '3.6'
+  title_zh: 线性变换与变换矩阵
+  summary: static_resources/cc829145eee5220b2024424bcb14c263_MIT18_06SCF11_Ses3.6sum.pdf
+  problem: static_resources/8e710a09fcfdfd7994083468222efea9_MIT18_06SCF11_Ses3.6prob.pdf
+  solution: static_resources/7fef2f26857398d5a96029f416f07261_MIT18_06SCF11_Ses3.6sol.pdf
+  transcript: static_resources/e8ae27f71be554e3ab8050465f4f7ac9_2uDvRUowBzg.vtt
+  transcript_pdf: static_resources/e70c3934dc6123a02195e95efe70cffa_2uDvRUowBzg.pdf
+- resource: ocw1806
+  n: 33
+  title: Change of Basis; Image Compression
+  notes_url: null
+  video_id: 0h43aV4aH7I
+  section: '3.7'
+  title_zh: 基变换与图像压缩
+  summary: static_resources/7ce6815ffe9ec37129e581485494acde_MIT18_06SCF11_Ses3.7sum.pdf
+  problem: static_resources/253f93ba4904c5d757f6be7e16b9aeea_MIT18_06SCF11_Ses3.7prob.pdf
+  solution: static_resources/59b81b79eaab5acab8135f0dbe502955_MIT18_06SCF11_Ses3.7sol.pdf
+  transcript: static_resources/cd3adee54ac954a380b21ea51036c8ca_0h43aV4aH7I.vtt
+  transcript_pdf: static_resources/3e84bc4f1e846a65a875ee001c25efd0_0h43aV4aH7I.pdf
+- resource: ocw1806
+  n: 34
+  title: Left and Right Inverses; Pseudoinverse
+  notes_url: null
+  video_id: Go2aLo7ZOlU
+  section: '3.8'
+  title_zh: 左逆、右逆与伪逆
+  summary: static_resources/0550c89b69c99e97dcbf52074e293308_MIT18_06SCF11_Ses3.8sum.pdf
+  problem: static_resources/41c162f1f1c6d4f61e42a556a56b77bf_MIT18_06SCF11_Ses3.8prob.pdf
+  solution: static_resources/65f6a7ea1da9932a2939085151ca23a0_MIT18_06SCF11_Ses3.8sol.pdf
+  transcript: static_resources/560e50df01915456b93cd6bc809601aa_Go2aLo7ZOlU.vtt
+  transcript_pdf: static_resources/ef47fdd70952bd981a883c20138e03c4_Go2aLo7ZOlU.pdf
+- resource: ocw1806
+  n: 35
+  title: Exam 3 Review
+  notes_url: null
+  video_id: OsHY7ycgbaE
+  section: '3.9'
+  title_zh: ''
+  summary: static_resources/7285f40986020f97ebe138acc914c66c_MIT18_06SCF11_Ses3.9sum.pdf
+  problem: null
+  solution: null
+  transcript: static_resources/bb0bb32a8bfa5e6a9d6d53331a846cad_OsHY7ycgbaE.vtt
+  transcript_pdf: static_resources/a1eca5b46b973dc4f212e7d1a57dc60a_OsHY7ycgbaE.pdf

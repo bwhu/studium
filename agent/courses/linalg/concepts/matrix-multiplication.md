@@ -1,0 +1,55 @@
+---
+id: matrix-multiplication
+name: 矩阵乘法
+name_en: Matrix Multiplication
+module: m1
+prereq: [elimination]
+sources:
+  - {kind: notes, resource: ocw1806, lecture: 3, page: 1}
+  - {kind: video, resource: ocw1806, lecture: 3, start: "00:00"}
+difficulty: 2
+review: approved
+---
+
+## definition
+
+设 $A$ 是 $m\times n$ 矩阵，$B$ 是 $n\times p$ 矩阵。乘积 $AB$ 是 $m\times p$ 矩阵，其第 $i$ 行第 $j$ 列元素等于 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列对应分量乘积之和：
+
+$$(AB)_{ij}=\sum_{k=1}^{n}A_{ik}B_{kj}.$$
+
+矩阵乘法要求左矩阵的列数等于右矩阵的行数。
+
+## intuition
+
+把 $B$ 的每一列看成 $\mathbb{R}^n$ 中的向量，$AB$ 的第 $j$ 列就是 $A$ 作用在 $B$ 第 $j$ 列上的结果。矩阵乘法因此表示两个线性变换的复合：先做 $B$ 表示的变换，再做 $A$ 表示的变换。
+
+从行的角度看，$AB$ 的第 $i$ 行是 $A$ 的第 $i$ 行对 $B$ 的各行做线性组合。
+
+## example
+
+$$A=\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}$$
+
+是 $2\times 3$ 矩阵，
+
+$$B=\begin{bmatrix}1&2\\0&1\\1&0\end{bmatrix}$$
+
+是 $3\times 2$ 矩阵。乘积是 $2\times 2$ 矩阵。
+
+第一行第一列：$1\cdot 1+2\cdot 0+3\cdot 1=4$。
+第一行第二列：$1\cdot 2+2\cdot 1+3\cdot 0=4$。
+第二行第一列：$4\cdot 1+5\cdot 0+6\cdot 1=10$。
+第二行第二列：$4\cdot 2+5\cdot 1+6\cdot 0=13$。
+
+所以
+
+$$AB=\begin{bmatrix}4&4\\10&13\end{bmatrix}.$$
+
+## counterexample
+
+$\begin{bmatrix}1&2\end{bmatrix}$ 与 $\begin{bmatrix}3&4\end{bmatrix}$ 都是 $1\times 2$ 矩阵。把这两个矩阵按顺序相乘没有定义，因为左矩阵有 $2$ 列，右矩阵只有 $1$ 行。矩阵乘法要求左矩阵的列数等于右矩阵的行数，这两个维度不匹配。
+
+## misconception
+
+常见错误是假设 $AB=BA$。矩阵乘法一般不交换。即使两个乘积都有定义，$AB$ 与 $BA$ 的维度也可能不同；维度相同时，元素也通常不相等。例如
+
+$$\begin{bmatrix}0&1\\0&0\end{bmatrix}\begin{bmatrix}0&0\\1&0\end{bmatrix}=\begin{bmatrix}1&0\\0&0\end{bmatrix},\qquad \begin{bmatrix}0&0\\1&0\end{bmatrix}\begin{bmatrix}0&1\\0&0\end{bmatrix}=\begin{bmatrix}0&0\\0&1\end{bmatrix}.$$

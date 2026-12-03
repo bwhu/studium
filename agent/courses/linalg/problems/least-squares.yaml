@@ -1,0 +1,87 @@
+- id: ls-001
+  concept: least-squares
+  type: compute
+  difficulty: 4
+  stem: "用直线 C + D t 拟合点 (1, 1)、(2, 2)、(3, 2)，正规方程给出 C 的值是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "2/3"
+  answer: "2/3"
+  verify:
+    kind: sympy
+    expr: "(5*14 - 6*11)/(3*14 - 6*6)"
+    expect: "2/3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 2}
+  review: approved
+
+- id: ls-002
+  concept: least-squares
+  type: compute
+  difficulty: 4
+  stem: "承接上题，正规方程给出的 D 的值是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "1/2"
+  answer: "1/2"
+  verify:
+    kind: sympy
+    expr: "(3*11 - 6*5)/(3*14 - 6*6)"
+    expect: "1/2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 2}
+  review: approved
+
+- id: ls-003
+  concept: least-squares
+  type: judge
+  difficulty: 3
+  stem: "最小二乘解 x 满足正规方程 A^T A x = A^T b。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 1}
+  review: approved
+
+- id: ls-004
+  concept: least-squares
+  type: judge
+  difficulty: 4
+  stem: "即使 A 的列线性相关，矩阵 A^T A 仍然可逆。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 1}
+  review: approved
+
+- id: ls-005
+  concept: least-squares
+  type: proof
+  difficulty: 5
+  stem: "证明使 ||b - A x|| 最小的 x 必满足 A^T A x = A^T b。"
+  rubric:
+    - 令 e = b - A x，说明最小化等价于要求 e 与 A 的每一列正交
+    - 把正交条件写成 A^T e = 0，得到一个方程
+    - 展开 A^T (b - A x) = 0 即得正规方程 A^T A x = A^T b
+    - 补充说明若 A 的列满秩，A^T A 可逆，解唯一
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 3}
+  review: approved
+
+- id: ls-006
+  concept: least-squares
+  type: compute
+  difficulty: 5
+  stem: "对拟合直线的例子，x = (2/3, 1/2)，A 的第一行是 (1, 1)。残差 e = b - A x 的第一个分量是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "-1/6"
+  answer: "-1/6"
+  verify:
+    kind: sympy
+    expr: "1 - (2/3 + 1/2)"
+    expect: "-1/6"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 17, page: 3}
+  review: approved

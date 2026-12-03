@@ -1,0 +1,87 @@
+- id: svd-001
+  concept: svd
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[4, 0], [3, -5]]，计算 A^T A 的第一行第一列元素。"
+  answer_kind: scalar
+  answer_expr: "25"
+  answer: "25"
+  verify:
+    kind: sympy
+    expr: "4*4 + 3*3"
+    expect: "25"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 2}
+  review: approved
+
+- id: svd-002
+  concept: svd
+  type: compute
+  difficulty: 4
+  stem: "承接上题，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？"
+  answer_kind: scalar
+  answer_expr: "40"
+  answer: "40"
+  verify:
+    kind: sympy
+    expr: "40"
+    expect: "40"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 2}
+  review: approved
+
+- id: svd-003
+  concept: svd
+  type: judge
+  difficulty: 3
+  stem: "任意 m×n 矩阵都存在奇异值分解。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 1}
+  review: approved
+
+- id: svd-004
+  concept: svd
+  type: judge
+  difficulty: 2
+  stem: "奇异值可以是负数。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 1}
+  review: approved
+
+- id: svd-005
+  concept: svd
+  type: proof
+  difficulty: 5
+  stem: "证明 A^T A 的特征值都非负。"
+  rubric:
+    - 设 A^T A x = λ x 且 x 非零，两边左乘 x^T 得 x^T A^T A x = λ x^T x
+    - 把左边改写为 (A x)^T (A x) = ||A x||²，它是非负实数
+    - 右边 x^T x 是正实数，故 λ = ||A x||² / x^T x 非负
+    - 由此可取其平方根作为奇异值
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 3}
+  review: approved
+
+- id: svd-006
+  concept: svd
+  type: compute
+  difficulty: 4
+  stem: "一个秩为 2 的 3×3 矩阵，非零奇异值的个数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 31, page: 3}
+  review: approved

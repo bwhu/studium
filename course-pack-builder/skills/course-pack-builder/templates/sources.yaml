@@ -1,0 +1,11 @@
+course: linalg
+resources:
+  - id: ocw1806
+    type: mit_ocw
+    title: MIT 18.06SC Linear Algebra
+    url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+    license: CC-BY-NC-SA-4.0
+    retrieved_at: "2026-11-30"
+lectures:
+  - {resource: ocw1806, n: 1, title: The Geometry of Linear Equations}
+  - {resource: ocw1806, n: 2, title: Elimination with Matrices}

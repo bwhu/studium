@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studium 研读台</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta name="theme-color" content="#0f1216">
+  <link rel="stylesheet" href="/assets/katex/katex.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="/assets/icon.svg" alt="Studium" width="34" height="34">
+        <div>
+          <h1>Studium</h1>
+          <p id="course-status">载入中</p>
+        </div>
+      </div>
+      <div class="section-head">
+        <span>历史会话</span>
+        <button id="new-session" class="ghost" title="新建会话">新建</button>
+      </div>
+      <div id="session-list" class="session-list"></div>
+      <div class="section-head"><span>课程结构</span></div>
+      <div id="outline" class="outline"></div>
+    </aside>
+
+    <div class="splitter splitter-left" role="separator" aria-orientation="vertical" aria-label="调整左侧栏宽度" tabindex="0"></div>
+
+    <main class="chat">
+      <header class="chat-head">
+        <div>
+          <h2 id="session-title">未选择会话</h2>
+          <p id="session-meta">创建会话后开始学习</p>
+        </div>
+        <div class="head-actions">
+          <button id="stop-turn" class="ghost">停止</button>
+          <button id="toggle-detail" class="ghost">概念</button>
+          <button id="open-settings" class="ghost">设置</button>
+        </div>
+      </header>
+      <div id="messages" class="messages">
+        <div class="empty-state">
+          <h3>从一个概念开始</h3>
+          <p>选择左侧概念，或者直接告诉教师你想学什么。</p>
+        </div>
+      </div>
+      <form id="composer" class="composer">
+        <textarea id="input" rows="3" placeholder="输入问题或答案。Enter 发送，Shift+Enter 换行。"></textarea>
+        <div class="composer-foot">
+          <span id="stream-state">就绪</span>
+          <button type="submit" id="send">发送</button>
+        </div>
+      </form>
+    </main>
+
+    <div class="splitter splitter-right" role="separator" aria-orientation="vertical" aria-label="调整右侧课本宽度" tabindex="0"></div>
+
+    <aside id="detail" class="detail">
+      <div class="detail-tabs">
+        <button class="tab active" data-tab="concept">概念</button>
+        <button class="tab" data-tab="cost">费用</button>
+      </div>
+      <div id="concept-panel" class="detail-panel">
+        <p class="muted">选择左侧概念查看正文与来源。</p>
+      </div>
+      <div id="cost-panel" class="detail-panel hidden">
+        <div class="cost-grid">
+          <div><span>今日</span><strong id="cost-today">¥0.0000</strong></div>
+          <div><span>本月</span><strong id="cost-month">¥0.0000</strong></div>
+          <div><span>累计</span><strong id="cost-total">¥0.0000</strong></div>
+        </div>
+        <p class="muted" id="cost-calls">0 次调用</p>
+      </div>
+    </aside>
+  </div>
+
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3>模型设置 <span id="app-version" class="version"></span></h3>
+        <button id="close-settings" class="ghost">关闭</button>
+      </header>
+      <p id="settings-state" class="muted">载入中</p>
+      <label class="field">
+        <span>API Key</span>
+        <input id="set-api-key" type="password" autocomplete="off" placeholder="留空表示不修改">
+      </label>
+      <label class="field">
+        <span>模型</span>
+        <input id="set-model" type="text">
+      </label>
+      <label class="field">
+        <span>接口地址</span>
+        <input id="set-base-url" type="text">
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>输入单价</span>
+          <input id="set-price-in" type="number" min="0" step="0.0001">
+        </label>
+        <label class="field">
+          <span>输出单价</span>
+          <input id="set-price-out" type="number" min="0" step="0.0001">
+        </label>
+      </div>
+      <p class="muted">单价按每百万 token 计。密钥保存在本机数据库的 settings 表，不写入配置文件，也不会回传到页面。</p>
+      <footer class="modal-foot">
+        <button id="clear-key" class="ghost">清除密钥</button>
+        <button id="save-settings">保存</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/assets/katex/katex.min.js"></script>
+  <script src="/assets/vendor/markdown-it.min.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

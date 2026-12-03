@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from server.main import SYSTEM_FILES, _system_prompt
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_language_rules_close_the_system_prompt() -> None:
+    assert SYSTEM_FILES[-1] == "language.md"
+    assert SYSTEM_FILES == ("role.md", "teaching.md", "grading.md", "guards.md", "language.md")
+
+
+def test_system_prompt_carries_every_file_in_order() -> None:
+    prompt = _system_prompt(ROOT / "web")
+    positions = [prompt.index((ROOT / "server" / "prompts" / name).read_text(encoding="utf-8").strip()[:40]) for name in SYSTEM_FILES]
+    assert positions == sorted(positions)
+
+
+def test_language_prompt_states_the_core_rules() -> None:
+    text = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    for phrase in ("禁止电报体", "第一句就回答这个问题", "教学提问与结尾钩子的分界", "禁止用 ASCII 字符拼出矩阵框线与箭头"):
+        assert phrase in text
+
+
+def test_prompt_files_are_not_empty() -> None:
+    for name in SYSTEM_FILES:
+        text = (ROOT / "server" / "prompts" / name).read_text(encoding="utf-8")
+        assert len(text.strip()) > 200
+
+
+def test_teaching_prompt_pauses_before_problems() -> None:
+    text = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
+    pause = text.index("把话交给学生")
+    problems = text.index("用 `problem_pick` 取一至三道题")
+    assert pause < problems
+    assert "出题必须发生在学生回应之后" in text
+    guards = (ROOT / "server" / "prompts" / "guards.md").read_text(encoding="utf-8")
+    assert "第 7 步" in guards

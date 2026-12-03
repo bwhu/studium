@@ -1,0 +1,253 @@
+course: linalg
+title: 线性代数
+title_en: Linear Algebra
+domain: math
+language: zh
+license: CC-BY-NC-SA-4.0
+source_course: MIT 18.06SC
+modules:
+  - id: m1
+    title: 消元与四个子空间
+    exit_criteria:
+      - 能对任意 3×3 可逆矩阵手算消元，写出主元与乘数，并指出矩阵是否奇异
+      - 能用列空间、零空间、行空间、左零空间说明 Ax=b 是否有解
+      - 能判断一组向量的线性无关性并给出基与维数
+    concepts:
+      - id: vectors-and-linear-equations
+        name: 向量与线性方程组
+        name_en: The Geometry of Linear Equations
+        section: "1.1"
+        lecture: 1
+        difficulty: 2
+        prereq: []
+      - id: elimination
+        name: 消元
+        name_en: Elimination with Matrices
+        section: "1.2"
+        lecture: 2
+        difficulty: 2
+        prereq: [vectors-and-linear-equations]
+      - id: matrix-multiplication
+        name: 矩阵乘法
+        name_en: Multiplication and Inverse Matrices
+        section: "1.3"
+        lecture: 3
+        difficulty: 2
+        prereq: [elimination]
+      - id: lu-factorization
+        name: LU 分解
+        name_en: Factorization into A = LU
+        section: "1.4"
+        lecture: 4
+        difficulty: 3
+        prereq: [matrix-multiplication]
+      - id: transposes-and-vector-spaces
+        name: 转置、置换与向量空间
+        name_en: Transposes, Permutations, Vector Spaces
+        section: "1.5"
+        lecture: 5
+        difficulty: 3
+        prereq: [lu-factorization]
+      - id: column-space-and-nullspace
+        name: 列空间与零空间
+        name_en: Column Space and Nullspace
+        section: "1.6"
+        lecture: 6
+        difficulty: 3
+        prereq: [transposes-and-vector-spaces]
+      - id: solving-ax-0
+        name: 求解 Ax=0
+        name_en: Solving Ax = 0, Pivot Variables, Special Solutions
+        section: "1.7"
+        lecture: 7
+        difficulty: 3
+        prereq: [column-space-and-nullspace]
+      - id: solving-ax-b
+        name: 求解 Ax=b
+        name_en: Solving Ax = b, Row Reduced Form R
+        section: "1.8"
+        lecture: 8
+        difficulty: 3
+        prereq: [solving-ax-0]
+      - id: independence-basis-dimension
+        name: 线性无关、基与维数
+        name_en: Independence, Basis and Dimension
+        section: "1.9"
+        lecture: 9
+        difficulty: 3
+        prereq: [solving-ax-b]
+      - id: four-fundamental-subspaces
+        name: 四个基本子空间
+        name_en: The Four Fundamental Subspaces
+        section: "1.10"
+        lecture: 10
+        difficulty: 4
+        prereq: [independence-basis-dimension]
+      - id: matrix-spaces-rank-one
+        name: 矩阵空间与秩一矩阵
+        name_en: Matrix Spaces, Rank 1, Small World Graphs
+        section: "1.11"
+        lecture: 11
+        difficulty: 4
+        prereq: [four-fundamental-subspaces]
+      - id: graphs-and-incidence-matrices
+        name: 图、网络与关联矩阵
+        name_en: Graphs, Networks, Incidence Matrices
+        section: "1.12"
+        lecture: 12
+        difficulty: 4
+        prereq: [matrix-spaces-rank-one]
+      - id: key-ideas-overview
+        name: 第一单元总览
+        name_en: An Overview of Key Ideas
+        section: "1.13"
+        lecture: 13
+        difficulty: 3
+        prereq: [graphs-and-incidence-matrices]
+  - id: m2
+    title: 最小二乘、行列式与特征值
+    exit_criteria:
+      - 能对给定矩阵求正交投影矩阵与最小二乘解
+      - 能用消元与余子式两种方式计算行列式并判断可逆性
+      - 能求特征值与特征向量，判断可对角化，解一阶线性微分方程组
+    concepts:
+      - id: orthogonality
+        name: 正交向量与子空间
+        name_en: Orthogonal Vectors and Subspaces
+        section: "2.1"
+        lecture: 15
+        difficulty: 3
+        prereq: [key-ideas-overview]
+      - id: projections-onto-subspaces
+        name: 向子空间的投影
+        name_en: Projections onto Subspaces
+        section: "2.2"
+        lecture: 16
+        difficulty: 4
+        prereq: [orthogonality]
+      - id: least-squares
+        name: 最小二乘
+        name_en: Projection Matrices and Least Squares
+        section: "2.3"
+        lecture: 17
+        difficulty: 4
+        prereq: [projections-onto-subspaces]
+      - id: gram-schmidt
+        name: 正交矩阵与 Gram-Schmidt
+        name_en: Orthogonal Matrices and Gram-Schmidt
+        section: "2.4"
+        lecture: 18
+        difficulty: 4
+        prereq: [least-squares]
+      - id: determinant-properties
+        name: 行列式的性质
+        name_en: Properties of Determinants
+        section: "2.5"
+        lecture: 19
+        difficulty: 3
+        prereq: [gram-schmidt]
+      - id: determinant-formulas
+        name: 行列式公式与余子式
+        name_en: Determinant Formulas and Cofactors
+        section: "2.6"
+        lecture: 20
+        difficulty: 4
+        prereq: [determinant-properties]
+      - id: cramers-rule
+        name: 克拉默法则与体积
+        name_en: Cramer's Rule, Inverse Matrix and Volume
+        section: "2.7"
+        lecture: 21
+        difficulty: 4
+        prereq: [determinant-formulas]
+      - id: eigenvalues-and-eigenvectors
+        name: 特征值与特征向量
+        name_en: Eigenvalues and Eigenvectors
+        section: "2.8"
+        lecture: 22
+        difficulty: 4
+        prereq: [cramers-rule]
+      - id: diagonalization
+        name: 对角化与矩阵幂
+        name_en: Diagonalization and Powers of A
+        section: "2.9"
+        lecture: 23
+        difficulty: 4
+        prereq: [eigenvalues-and-eigenvectors]
+      - id: differential-equations-exp
+        name: 微分方程与矩阵指数
+        name_en: Differential Equations and exp(At)
+        section: "2.10"
+        lecture: 24
+        difficulty: 5
+        prereq: [diagonalization]
+      - id: markov-and-fourier
+        name: 马尔可夫矩阵与傅里叶级数
+        name_en: Markov Matrices, Fourier Series
+        section: "2.11"
+        lecture: 25
+        difficulty: 5
+        prereq: [differential-equations-exp]
+  - id: m3
+    title: 正定矩阵与应用
+    exit_criteria:
+      - 能判断对称矩阵的正定性并给出二次型的极小值
+      - 能对矩阵做奇异值分解并用它解释伪逆与最小二乘
+      - 能写出线性变换在给定基下的矩阵，并在两组基之间换算
+    concepts:
+      - id: symmetric-positive-definite
+        name: 对称矩阵与正定性
+        name_en: Symmetric Matrices and Positive Definiteness
+        section: "3.1"
+        lecture: 27
+        difficulty: 4
+        prereq: [markov-and-fourier]
+      - id: complex-matrices-fft
+        name: 复矩阵与快速傅里叶变换
+        name_en: Complex Matrices, Fast Fourier Transform
+        section: "3.2"
+        lecture: 28
+        difficulty: 5
+        prereq: [symmetric-positive-definite]
+      - id: positive-definite-minima
+        name: 正定矩阵与极小值
+        name_en: Positive Definite Matrices and Minima
+        section: "3.3"
+        lecture: 29
+        difficulty: 4
+        prereq: [complex-matrices-fft]
+      - id: similar-matrices-jordan
+        name: 相似矩阵与若尔当形
+        name_en: Similar Matrices and Jordan Form
+        section: "3.4"
+        lecture: 30
+        difficulty: 5
+        prereq: [positive-definite-minima]
+      - id: svd
+        name: 奇异值分解
+        name_en: Singular Value Decomposition
+        section: "3.5"
+        lecture: 31
+        difficulty: 5
+        prereq: [similar-matrices-jordan]
+      - id: linear-transformations
+        name: 线性变换与变换矩阵
+        name_en: Linear Transformations and their Matrices
+        section: "3.6"
+        lecture: 32
+        difficulty: 4
+        prereq: [svd]
+      - id: change-of-basis
+        name: 基变换与图像压缩
+        name_en: Change of Basis, Image Compression
+        section: "3.7"
+        lecture: 33
+        difficulty: 4
+        prereq: [linear-transformations]
+      - id: pseudoinverse
+        name: 左逆、右逆与伪逆
+        name_en: Left and Right Inverses, Pseudoinverse
+        section: "3.8"
+        lecture: 34
+        difficulty: 5
+        prereq: [change-of-basis]

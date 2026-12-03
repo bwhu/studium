@@ -1,0 +1,87 @@
+- id: cob-001
+  concept: change-of-basis
+  type: compute
+  difficulty: 3
+  stem: "新基向量 (1, 1) 与 (1, -1) 组成矩阵 S = [[1, 1], [1, -1]]，计算 S 的行列式。"
+  answer_kind: scalar
+  answer_expr: "-2"
+  answer: "-2"
+  verify:
+    kind: sympy
+    expr: "1*(-1) - 1*1"
+    expect: "-2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 2}
+  review: approved
+
+- id: cob-002
+  concept: change-of-basis
+  type: compute
+  difficulty: 4
+  stem: "A = [[0, 1], [1, 0]] 在由特征向量组成的新基下变成对角矩阵 [[1, 0], [0, -1]]，这两个对角元素之积是多少？"
+  answer_kind: scalar
+  answer_expr: "-1"
+  answer: "-1"
+  verify:
+    kind: sympy
+    expr: "1*(-1)"
+    expect: "-1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 2}
+  review: approved
+
+- id: cob-003
+  concept: change-of-basis
+  type: judge
+  difficulty: 3
+  stem: "换基不改变线性变换的特征值。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 2}
+  review: approved
+
+- id: cob-004
+  concept: change-of-basis
+  type: judge
+  difficulty: 3
+  stem: "换基之后，线性变换对应的矩阵与原矩阵完全相同。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 1}
+  review: approved
+
+- id: cob-005
+  concept: change-of-basis
+  type: proof
+  difficulty: 5
+  stem: "设 B = S^{-1} A S，证明 A 与 B 有相同的特征值。"
+  rubric:
+    - 写出 B 的特征方程 det(B - λI) = 0
+    - 把 B - λI 改写为 S^{-1}(A - λI)S
+    - 利用行列式乘积法则化为 det(A - λI) 乘以 det(S^{-1}) det(S)
+    - 两端乘积为 1，故特征方程与 A 的完全相同
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 2}
+  review: approved
+
+- id: cob-006
+  concept: change-of-basis
+  type: compute
+  difficulty: 3
+  stem: "一张 512×512 的灰度图，用标准基表示时向量的维数是多少？"
+  answer_kind: scalar
+  answer_expr: "262144"
+  answer: "262144"
+  verify:
+    kind: sympy
+    expr: "512*512"
+    expect: "262144"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 33, page: 1}
+  review: approved

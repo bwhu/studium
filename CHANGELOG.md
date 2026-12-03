@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to Studium are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release process is described in [docs/versioning.md](docs/versioning.md).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-04
+
+First public release. The two packages in this repository share one release line.
+
+### Added
+
+- Course pack format: `course.yaml`, `curriculum.yaml`, concept files with frontmatter, problem files with grading metadata, lecture sources, glossary, and review records.
+- Linear algebra course pack adapted from MIT 18.06SC: three modules, 32 concepts, 192 problems (101 compute, 59 judge, 32 proof), status `ready`.
+- FastAPI host with 14 teaching tools covering course outline, concept text, prerequisite chains, source location, problem selection, grading, expression verification, mastery, notes, and attempt history.
+- Replaceable agent core speaking JSON Lines over stdio, with streaming text, reasoning, tool calls, and step events forwarded to the browser as SSE.
+- MySQL 8.4 data layer with entity-generated schema, checksum-based structural sync, and repositories for sessions, messages, mastery, attempts, notes, model calls, and settings.
+- Symbolic grading with SymPy behind an AST whitelist, plus rubric-based proof grading.
+- Mastery states `untouched`, `heard`, `solve`, `prove`, `transfer`, with upgrades verified by the host against stored attempts.
+- Single-page frontend with a resizable three-pane layout, KaTeX and markdown-it rendering, session history, per-turn progress indicator, tool run list, and a cost dashboard.
+- `course-pack-builder` with `intake`, `index`, `extract`, `scaffold`, `review`, `publish`, `validate`, and `report` commands, plus a reusable skill.
+- Strict course validation covering problem counts, objective item coverage, grading self-consistency, review records, and source completeness.
+- Local model proxy recording tokens, unit price, cost, and latency per call, with the key stored in the database.
+- Application icon, version reported by `/health` and shown in the settings panel, and `--version` on the `course-pack` command.
+- Licensing split: source code under MIT in `LICENSE`, the linear algebra pack under CC BY-NC-SA 4.0 in `agent/courses/linalg/LICENSE` with attribution in `ATTRIBUTION.md`, and third-party notices in `NOTICE`. The reasoning is written up in `docs/licensing.md`.
+- Vendored license texts for KaTeX 0.16.11 and markdown-it 14.1.0.
+
+### Changed
+
+- Enter sends a message; Shift+Enter and Ctrl+Enter insert a newline. Enter during IME composition only confirms the candidate.
+- Streaming assistant text stays as plain text until the turn ends, so formula delimiters are never split across chunks.
+- An assistant turn renders as one message card. Text, steps, and tool calls of the same turn are grouped, and the card carries a tool run panel that names every call with its argument hint and status. Session history groups the stored rows the same way, so a reloaded session looks identical to the live turn.
+- The lesson pauses after a concept is taught. The teacher names the two spots most likely to trip a student, asks whether either needs to be taken apart again, and waits for the reply. Problems come only after the student answers.
+- Session rows in the sidebar report turns instead of stored rows, so the count matches the number of cards in the chat.
+- Both READMEs document a MySQL 8.4 instance you provide instead of describing a local install that ships with the working copy, and every setup command is relative to the repository root.

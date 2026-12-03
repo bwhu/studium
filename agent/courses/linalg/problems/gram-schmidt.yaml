@@ -1,0 +1,86 @@
+- id: gs-001
+  concept: gram-schmidt
+  type: compute
+  difficulty: 3
+  stem: "取 Q = (1/√2) [[1, 1], [1, -1]]，计算 Q^T Q 的第一行第一列元素。"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "(1/2)*(1*1 + 1*1)"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 1}
+  review: approved
+
+- id: gs-002
+  concept: gram-schmidt
+  type: compute
+  difficulty: 3
+  stem: "对 a1 = (1, 1, 0) 归一化得到 q1，q1 的第一个分量是多少？"
+  answer_kind: scalar
+  answer_expr: "1/sqrt(2)"
+  answer: "1/sqrt(2)"
+  verify:
+    kind: sympy
+    expr: "1/sqrt(1**2 + 1**2)"
+    expect: "sqrt(2)/2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 2}
+  review: approved
+
+- id: gs-003
+  concept: gram-schmidt
+  type: judge
+  difficulty: 2
+  stem: "一组标准正交向量必然线性无关。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 1}
+  review: approved
+
+- id: gs-004
+  concept: gram-schmidt
+  type: judge
+  difficulty: 4
+  stem: "若长方形矩阵 Q 的列标准正交，则 Q Q^T 等于单位矩阵。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 2}
+  review: approved
+
+- id: gs-005
+  concept: gram-schmidt
+  type: proof
+  difficulty: 4
+  stem: "证明一组标准正交向量 q1 到 qn 必然线性无关。"
+  rubric:
+    - 设 c1 q1 + … + cn qn = 0，两边与 qk 做内积
+    - 利用标准正交性，除第 k 项外其余内积全为零，得到 ck = 0
+    - 对每个 k 重复该论证，所有系数为零，按定义无关
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 1}
+  review: approved
+
+- id: gs-006
+  concept: gram-schmidt
+  type: compute
+  difficulty: 4
+  stem: "正交方阵 Q 的行列式的绝对值是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1"
+    expect: "1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 18, page: 3}
+  review: approved

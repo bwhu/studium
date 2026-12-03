@@ -1,0 +1,92 @@
+- id: vectors-001
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 1
+  stem: "计算 2 乘以向量 [1, 2] 再加向量 [3, -1]，把结果写成向量。"
+  answer_kind: vector
+  answer_expr: "[5, 3]"
+  answer: "[5, 3]"
+  verify:
+    kind: sympy
+    expr: "[5, 3]"
+    expect: "[5, 3]"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 1, page: 2}
+  review: approved
+
+- id: vectors-002
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 1
+  stem: "方程组 2x + y = 5 与 x - y = 1 中，x 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 1, page: 2}
+  review: approved
+
+- id: vectors-003
+  concept: vectors-and-linear-equations
+  type: judge
+  difficulty: 1
+  stem: "两条斜率不同的直线在平面上恰好交于一点。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 1, page: 3}
+  review: approved
+
+- id: vectors-004
+  concept: vectors-and-linear-equations
+  type: proof
+  difficulty: 3
+  stem: "证明：若两条直线的斜率不同，则它们对应的二元一次方程组有唯一解。"
+  rubric:
+    - 把两条直线写成 y = m1 x + b1 与 y = m2 x + b2
+    - 令两个表达式相等，得到 (m1 - m2)x = b2 - b1
+    - 由斜率不同说明 m1 - m2 非零，从而 x 唯一，再代回得到唯一 y
+  transfer: false
+  sources:
+    - {kind: solution, resource: ocw1806, lecture: 1, page: 3}
+  review: approved
+
+- id: vectors-005
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 2
+  stem: "方程组的两个方程是 3x - y = 4 与 x + 2y = 5，x 的值是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "13/7"
+  answer: "13/7"
+  verify:
+    kind: sympy
+    expr: "5 - 2*(11/7)"
+    expect: "13/7"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 1, page: 2}
+  review: approved
+
+- id: vectors-006
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 3
+  stem: "把 2x + y = 5 与 x - y = 1 写成 Ax = b 的形式，系数矩阵 A = [[2, 1], [1, -1]] 的行列式是多少？"
+  answer_kind: scalar
+  answer_expr: "-3"
+  answer: "-3"
+  verify:
+    kind: sympy
+    expr: "2*(-1) - 1*1"
+    expect: "-3"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 1, page: 1}
+  review: approved

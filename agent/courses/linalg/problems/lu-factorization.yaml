@@ -1,0 +1,93 @@
+- id: lu-001
+  concept: lu-factorization
+  type: compute
+  difficulty: 2
+  stem: "对 A = [[2, 1], [8, 7]] 做 LU 分解，L 的第二行第一列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "4"
+  answer: "4"
+  verify:
+    kind: sympy
+    expr: "8/2"
+    expect: "4"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 1}
+  review: approved
+
+- id: lu-002
+  concept: lu-factorization
+  type: compute
+  difficulty: 2
+  stem: "承接上一题，U 的第二行第二列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "7 - 4*1"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 1}
+  review: approved
+
+- id: lu-003
+  concept: lu-factorization
+  type: compute
+  difficulty: 3
+  stem: "三阶消元中 E31 是单位矩阵，E21 的乘数为 2，E32 的乘数为 5。此时 L 的第三行第一列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "0"
+    expect: "0"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 2}
+  review: approved
+
+- id: lu-004
+  concept: lu-factorization
+  type: judge
+  difficulty: 3
+  stem: "若方阵 A 的某个顺序主子式等于零，则 A 一定不可逆。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 2}
+  review: approved
+
+- id: lu-005
+  concept: lu-factorization
+  type: proof
+  difficulty: 4
+  stem: "设 A 的各阶顺序主子式都不为零，证明 A 存在唯一的分解 A = LU，其中 L 是单位下三角矩阵，U 是上三角矩阵。"
+  rubric:
+    - 用消元法构造 L 与 U，说明每步主元非零，因而不需要交换行
+    - 假设存在两组分解 A = L1 U1 = L2 U2，得到 L2^{-1} L1 = U2 U1^{-1}
+    - 说明左边是单位下三角矩阵、右边是上三角矩阵，只有单位矩阵同时满足两种形状
+    - 由此推出 L1 = L2 与 U1 = U2，分解唯一
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 3}
+  review: approved
+
+- id: lu-006
+  concept: lu-factorization
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[2, 1], [8, 7]]，用 U 的对角线元素之积计算 A 的行列式，结果是多少？"
+  answer_kind: scalar
+  answer_expr: "6"
+  answer: "6"
+  verify:
+    kind: sympy
+    expr: "2*3"
+    expect: "6"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 4, page: 2}
+  review: approved

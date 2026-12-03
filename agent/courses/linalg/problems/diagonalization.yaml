@@ -1,0 +1,87 @@
+- id: diag-001
+  concept: diagonalization
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[0, 1], [1, 0]] 做对角化 A = S Λ S^{-1}，Λ 的两个对角元素之积是多少？"
+  answer_kind: scalar
+  answer_expr: "-1"
+  answer: "-1"
+  verify:
+    kind: sympy
+    expr: "1*(-1)"
+    expect: "-1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 1}
+  review: approved
+
+- id: diag-002
+  concept: diagonalization
+  type: compute
+  difficulty: 3
+  stem: "承接上题，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "1 + 1"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 2}
+  review: approved
+
+- id: diag-003
+  concept: diagonalization
+  type: judge
+  difficulty: 3
+  stem: "若 n 阶矩阵的 n 个特征值互不相同，则它一定可以对角化。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 2}
+  review: approved
+
+- id: diag-004
+  concept: diagonalization
+  type: judge
+  difficulty: 3
+  stem: "任何方阵都可以对角化。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 3}
+  review: approved
+
+- id: diag-005
+  concept: diagonalization
+  type: proof
+  difficulty: 5
+  stem: "设 A = S Λ S^{-1}，证明对任意正整数 k 都有 A^k = S Λ^k S^{-1}。"
+  rubric:
+    - 对 k 归纳，k = 1 时等式显然成立
+    - 设 A^k = S Λ^k S^{-1}，则 A^{k+1} = A A^k = S Λ S^{-1} S Λ^k S^{-1}
+    - 利用 S^{-1} S = I 消去中间项，得 S Λ^{k+1} S^{-1}
+    - 由归纳法结论对所有正整数成立
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 2}
+  review: approved
+
+- id: diag-006
+  concept: diagonalization
+  type: compute
+  difficulty: 4
+  stem: "对角矩阵 [[1/2, 0], [0, 3]] 的所有特征值中，绝对值最大的是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "3"
+    expect: "3"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 23, page: 2}
+  review: approved

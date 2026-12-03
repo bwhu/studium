@@ -1,0 +1,92 @@
+- id: elimination-001
+  concept: elimination
+  type: compute
+  difficulty: 1
+  stem: "对矩阵 [[2, 4], [1, 3]] 用第一行消去第二行第一列，乘数是多少？"
+  answer_kind: scalar
+  answer_expr: "1/2"
+  answer: "1/2"
+  verify:
+    kind: sympy
+    expr: "1/2"
+    expect: "1/2"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 2, page: 2}
+  review: approved
+
+- id: elimination-002
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: "承接上一题，消元后上三角矩阵的第二行第二列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "3 - (1/2)*4"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 2, page: 2}
+  review: approved
+
+- id: elimination-003
+  concept: elimination
+  type: judge
+  difficulty: 1
+  stem: "交换增广矩阵的两行会改变方程组的解集。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 2, page: 3}
+  review: approved
+
+- id: elimination-004
+  concept: elimination
+  type: proof
+  difficulty: 3
+  stem: "证明把一行的倍数加到另一行不会改变线性方程组的解集。"
+  rubric:
+    - 说明这种行变换对应左乘一个单位矩阵加上一个非对角元素的初等矩阵
+    - 证明该初等矩阵可逆，并写出它的逆矩阵
+    - 由此说明变换前后的解互相满足，两个方程组同解
+  transfer: false
+  sources:
+    - {kind: solution, resource: ocw1806, lecture: 2, page: 4}
+  review: approved
+
+- id: elimination-005
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: "对 A = [[1, 2, 1], [3, 8, 1], [0, 4, 1]] 做消元，消去第二行第一列的 3 之后，得到的矩阵第二行第二列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "8 - 3*2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 2, page: 1}
+  review: approved
+
+- id: elimination-006
+  concept: elimination
+  type: compute
+  difficulty: 3
+  stem: "承接上一题，继续消元得到上三角矩阵 U，把 U 的三个主元相乘，结果是多少？"
+  answer_kind: scalar
+  answer_expr: "10"
+  answer: "10"
+  verify:
+    kind: sympy
+    expr: "1*2*5"
+    expect: "10"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 2, page: 2}
+  review: approved

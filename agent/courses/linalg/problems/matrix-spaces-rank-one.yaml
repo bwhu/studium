@@ -1,0 +1,87 @@
+- id: msr-001
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 2
+  stem: "3×3 对称矩阵构成的向量空间，维数是多少？"
+  answer_kind: scalar
+  answer_expr: "6"
+  answer: "6"
+  verify:
+    kind: sympy
+    expr: "3 + 3"
+    expect: "6"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 1}
+  review: approved
+
+- id: msr-002
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 2
+  stem: "3×3 上三角矩阵构成的向量空间，维数是多少？"
+  answer_kind: scalar
+  answer_expr: "6"
+  answer: "6"
+  verify:
+    kind: sympy
+    expr: "3 + 2 + 1"
+    expect: "6"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 1}
+  review: approved
+
+- id: msr-003
+  concept: matrix-spaces-rank-one
+  type: judge
+  difficulty: 3
+  stem: "每个秩一矩阵都可以写成一个列向量与一个行向量的乘积。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 2}
+  review: approved
+
+- id: msr-004
+  concept: matrix-spaces-rank-one
+  type: judge
+  difficulty: 4
+  stem: "3×3 对称矩阵空间与上三角矩阵空间的维数都是 6，所以两者之和的维数是 12。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 1}
+  review: approved
+
+- id: msr-005
+  concept: matrix-spaces-rank-one
+  type: proof
+  difficulty: 4
+  stem: "证明秩为 r 的矩阵可以写成 r 个秩一矩阵之和。"
+  rubric:
+    - 利用消元把 A 化为行阶梯形，取 r 个主元列构成 C 与 F 的分解 A = C F
+    - 把 C 按列拆成 r 个列向量，把 F 按行拆成 r 个行向量
+    - 每一项是列向量与行向量的外积，秩为 1
+    - 求和展开后与原矩阵逐元素相等，故 A 是 r 个秩一矩阵之和
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 2}
+  review: approved
+
+- id: msr-006
+  concept: matrix-spaces-rank-one
+  type: compute
+  difficulty: 3
+  stem: "4×4 实矩阵构成的向量空间，维数是多少？"
+  answer_kind: scalar
+  answer_expr: "16"
+  answer: "16"
+  verify:
+    kind: sympy
+    expr: "4*4"
+    expect: "16"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 11, page: 1}
+  review: approved

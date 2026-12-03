@@ -1,0 +1,87 @@
+- id: de-001
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 3
+  stem: "矩阵 A = [[-1, 2], [1, -2]] 的迹是多少？"
+  answer_kind: scalar
+  answer_expr: "-3"
+  answer: "-3"
+  verify:
+    kind: sympy
+    expr: "-1 + (-2)"
+    expect: "-3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 1}
+  review: approved
+
+- id: de-002
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 3
+  stem: "对同一个矩阵，计算它的行列式，用这个值说明它是否奇异。"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "(-1)*(-2) - 2*1"
+    expect: "0"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 1}
+  review: approved
+
+- id: de-003
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 3
+  stem: "微分方程组 du/dt = A u 中，特征值 0 对应不随时间衰减的稳态解。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 1}
+  review: approved
+
+- id: de-004
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 4
+  stem: "若 A 的所有特征值实部都为负，则 du/dt = A u 的解随时间趋于零向量。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 2}
+  review: approved
+
+- id: de-005
+  concept: differential-equations-exp
+  type: proof
+  difficulty: 4
+  stem: "设 A x = λ x 且 x 非零，证明 u(t) = e^{λ t} x 满足 du/dt = A u。"
+  rubric:
+    - 对 u 求导，注意 x 是常向量，得到 du/dt = λ e^{λ t} x
+    - 计算 A u = A (e^{λ t} x) = e^{λ t} A x
+    - 代入 A x = λ x，得到 A u = λ e^{λ t} x
+    - 两边相等，故 u 是解
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 2}
+  review: approved
+
+- id: de-006
+  concept: differential-equations-exp
+  type: compute
+  difficulty: 4
+  stem: "矩阵 A = [[1, 2], [1, 2]] 的两个特征值为 0 与 3，其中较大的特征值是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "1 + 2"
+    expect: "3"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 2}
+  review: approved

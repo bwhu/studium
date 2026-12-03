@@ -1,0 +1,26 @@
+schema_version: 1
+id: linalg
+title: 线性代数
+title_en: Linear Algebra
+domain: math
+language: zh
+status: ready
+concept_sections:
+- definition
+- intuition
+- example
+- counterexample
+- misconception
+problem_types:
+- compute
+- choice
+- judge
+- proof
+- freeform
+verifiers:
+- sympy
+sources_required: true
+min_problems_per_concept: 6
+license: CC-BY-NC-SA-4.0
+source_course: MIT 18.06SC
+strict_exempt: []

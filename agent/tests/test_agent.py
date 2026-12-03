@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from core.loop import CoreLoop
+from server.config import load_config
+from server.db import Database
+from server.loader import load_course
+from server.main import create_app
+from server.tools import ToolBox
+from server.tools.grading import ComputeError, compare_values
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_seed_course_loads() -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+    assert len(index.concepts) == 32
+    assert len(index.problems) == 192
+    assert index.meta.status == "ready"
+    assert len(index.modules) == 3
+    assert len(index.lectures) == 35
+    counted: dict[str, int] = {}
+    for problem in index.problems.values():
+        counted[problem.concept_id] = counted.get(problem.concept_id, 0) + 1
+    assert all(count >= 6 for count in counted.values())
+    assert set(counted) == set(index.concepts)
+    approved = [concept for concept in index.concepts.values() if concept.review == "approved"]
+    assert len(approved) == 32
+    sourced = [concept for concept in index.concepts.values() if concept.sources]
+    assert len(sourced) == 32
+    lecture_two = index.lectures[2]
+    assert lecture_two.section == "1.2"
+    assert lecture_two.summary and lecture_two.summary.endswith("Ses1.2sum.pdf")
+    assert lecture_two.solution and lecture_two.solution.endswith("Ses1.2sol.pdf")
+
+
+def test_grading_types_and_guard() -> None:
+    assert compare_values("[[4, 4], [10, 13]]", "[[4,4],[10,13]]", "matrix").equal
+    assert compare_values("[5,3]", "[5, 3]", "vector").equal
+    assert compare_values("1/2", "0.5", "scalar").equal
+    try:
+        compare_values("__import__('os')", "0", "scalar")
+    except ComputeError:
+        pass
+    else:
+        raise AssertionError("unsafe expression accepted")
+
+
+def test_toolbox_grade_and_attempts(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s1", index.meta.id)
+    result = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-001",
+                "answer": {"type": "compute", "expr": "[5, 3]"},
+            },
+            session.id,
+        )
+    )
+    assert result["correct"] is True
+    attempts = db.progress.recent_attempts("linalg")
+    assert attempts[0].problem_id == "vectors-001"
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "n": 2},
+            session.id,
+        )
+    )
+    assert len(picked["problems"]) == 2
+
+
+def test_api_lifespan_and_outline(db_config, tmp_path: Path) -> None:
+    config = replace(
+        load_config(root=ROOT),
+        database=db_config,
+        data_dir=tmp_path,
+        courses_dir=ROOT / "courses",
+    )
+    app = create_app(config)
+    with TestClient(app) as client:
+        health = client.get("/health")
+        assert health.status_code == 200
+        courses = client.get("/api/courses").json()["courses"]
+        assert courses[0]["id"] == "linalg"
+        outline = client.get("/api/courses/linalg/outline")
+        assert outline.status_code == 200
+        session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
+        assert session["course_id"] == "linalg"
+
+
+def test_core_loop_tool_round(monkeypatch) -> None:
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [
+                {"id": "call-1", "name": "concept_get", "arguments": '{"course_id":"linalg","concept_id":"elimination"}'}
+            ],
+            "prompt_tokens": 10,
+            "completion_tokens": 3,
+        },
+        {"content": "讲解完成", "tool_calls": [], "prompt_tokens": 12, "completion_tokens": 4},
+    ]
+    events = [{"type": "tool_result", "id": "call-1", "content": "{}", "is_error": False}]
+    emitted = []
+    loop = CoreLoop(
+        {
+            "session_id": "s1",
+            "api_key": "local",
+            "base_url": "http://127.0.0.1:1/v1",
+            "tools": [],
+            "max_steps": 4,
+            "model": "fake",
+        },
+        emitted.append,
+        lambda: events.pop(0),
+    )
+    monkeypatch.setattr(loop, "_stream_model", lambda: responses.pop(0))
+    loop._run_turn()
+    types = [event["type"] for event in emitted]
+    assert "tool_call" in types
+    assert emitted[-1]["type"] == "done"
+    assert emitted[-1]["reason"] == "stop"

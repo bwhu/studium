@@ -1,0 +1,87 @@
+- id: pdm-001
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 3
+  stem: "二次型对应的矩阵 A = [[2, 6], [6, 20]] 的行列式是多少？"
+  answer_kind: scalar
+  answer_expr: "4"
+  answer: "4"
+  verify:
+    kind: sympy
+    expr: "2*20 - 6*6"
+    expect: "4"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 2}
+  review: approved
+
+- id: pdm-002
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 3
+  stem: "取 A 为单位矩阵、b = (3, 4)，极小点 x = A^{-1} b 的第一个分量是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "3/1"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 1}
+  review: approved
+
+- id: pdm-003
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 3
+  stem: "正定矩阵消元后得到的所有主元都为正。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 1}
+  review: approved
+
+- id: pdm-004
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 4
+  stem: "半正定但不正定的矩阵，其对应的二次型一定有唯一的极小点。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 2}
+  review: approved
+
+- id: pdm-005
+  concept: positive-definite-minima
+  type: proof
+  difficulty: 4
+  stem: "证明正定矩阵必然可逆。"
+  rubric:
+    - 假设 A 奇异，则存在非零向量 x 使 A x = 0
+    - 两边左乘 x^T 得 x^T A x = 0
+    - 这与正定定义要求对一切非零 x 有 x^T A x > 0 矛盾
+    - 故 A 不奇异，即 A 可逆
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 3}
+  review: approved
+
+- id: pdm-006
+  concept: positive-definite-minima
+  type: compute
+  difficulty: 4
+  stem: "若正定矩阵 A 的特征值为 2 与 5，则 A^{-1} 的两个特征值之积是多少？用分数表示。"
+  answer_kind: scalar
+  answer_expr: "1/10"
+  answer: "1/10"
+  verify:
+    kind: sympy
+    expr: "(1/2)*(1/5)"
+    expect: "1/10"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 2}
+  review: approved

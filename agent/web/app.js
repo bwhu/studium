@@ -1,0 +1,785 @@
+const state = {
+  courseId: null,
+  sessionId: null,
+  outline: null,
+  sessions: [],
+  settings: null,
+  streaming: false,
+  abort: null,
+};
+
+const SOURCE_LABEL = {
+  database: "数据库",
+  environment: "环境变量",
+  config: "程序内注入",
+  none: "未配置",
+};
+
+const $ = (id) => document.getElementById(id);
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || response.statusText);
+  }
+  return response.json();
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+const markdown = window.markdownit({ html: false, linkify: false, breaks: true });
+
+function renderRich(text) {
+  if (!text) return "";
+  const stash = [];
+  const keep = (html) => {
+    const token = `\uE000BLOCK${stash.length}\uE000`;
+    stash.push(html);
+    return token;
+  };
+  const formula = (value, display) => {
+    try {
+      return katex.renderToString(value, { displayMode: display, throwOnError: false, strict: false });
+    } catch {
+      return `<code>${escapeHtml(value)}</code>`;
+    }
+  };
+  let source = text.replace(/\r\n/g, "\n");
+  source = source.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, code) => keep(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`));
+  source = source.replace(/`([^`\n]+)`/g, (_, code) => keep(`<code>${escapeHtml(code)}</code>`));
+  source = source.replace(/\$\$([\s\S]+?)\$\$/g, (_, value) => keep(formula(value, true)));
+  source = source.replace(/\\\[([\s\S]+?)\\\]/g, (_, value) => keep(formula(value, true)));
+  source = source.replace(/\$((?:\\\$|[^$\n])+?)\$/g, (_, value) => keep(formula(value.replace(/\\\$/g, "$"), false)));
+  source = source.replace(/\\\(([\s\S]+?)\\\)/g, (_, value) => keep(formula(value, false)));
+  let html = markdown.render(source);
+  stash.forEach((value, index) => {
+    const token = `\uE000BLOCK${index}\uE000`;
+    const wrapped = `<p>${token}</p>`;
+    html = html.split(wrapped).join(value);
+    html = html.split(token).join(value);
+  });
+  return html;
+}
+
+function setStatus(text) {
+  $("stream-state").textContent = text;
+}
+
+function scrollBottom() {
+  const box = $("messages");
+  box.scrollTop = box.scrollHeight;
+}
+
+const TOOL_LABEL = {
+  course_list: "课程列表",
+  course_outline: "课程大纲",
+  concept_get: "概念正文",
+  concept_prereq_chain: "前置链",
+  concept_search: "概念检索",
+  source_locate: "原文定位",
+  problem_pick: "取题",
+  problem_grade: "判分",
+  verify_compute: "算例核验",
+  progress_get: "读取进度",
+  progress_update: "更新进度",
+  session_note: "记录备注",
+  study_notes_get: "读取备注",
+  attempts_recent: "作答记录",
+};
+
+function appendMessage(role, content = "", options = {}) {
+  const empty = $("messages").querySelector(".empty-state");
+  if (empty) empty.remove();
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+  const label = document.createElement("div");
+  label.className = "role";
+  label.textContent = role === "user" ? "你" : "教师";
+  const body = document.createElement("div");
+  body.className = "content";
+  if (options.raw) body.textContent = content;
+  else body.innerHTML = renderRich(content);
+  wrap.append(label, body);
+  $("messages").append(wrap);
+  scrollBottom();
+  return { wrap, body };
+}
+
+const TOOL_HINT_KEYS = ["concept_id", "problem_id", "query", "note", "state", "name", "expr"];
+
+function toolArgsHint(args) {
+  if (!args || typeof args !== "object") return "";
+  const pick = (value) => {
+    if (typeof value !== "string" || !value.trim()) return "";
+    const text = value.trim();
+    return text.length > 22 ? `${text.slice(0, 22)}…` : text;
+  };
+  for (const key of TOOL_HINT_KEYS) {
+    const text = pick(args[key]);
+    if (text) return text;
+  }
+  for (const [key, value] of Object.entries(args)) {
+    if (key === "course_id") continue;
+    if (typeof value === "number") return String(value);
+    const text = pick(value);
+    if (text) return text;
+  }
+  return "";
+}
+
+function toolLabel(name) {
+  return TOOL_LABEL[name] || name;
+}
+
+function createTurn(options = {}) {
+  const liveTurn = options.live !== false;
+  const empty = $("messages").querySelector(".empty-state");
+  if (empty) empty.remove();
+
+  const wrap = document.createElement("div");
+  wrap.className = "msg assistant turn";
+
+  const role = document.createElement("div");
+  role.className = "role";
+  role.textContent = "教师";
+
+  const trace = document.createElement("div");
+  trace.className = "trace hidden";
+  const head = document.createElement("div");
+  head.className = "trace-head";
+  const title = document.createElement("span");
+  title.className = "trace-title";
+  title.textContent = "工具调用";
+  const timer = document.createElement("span");
+  timer.className = "trace-time";
+  head.append(title, timer);
+  const steps = document.createElement("div");
+  steps.className = "trace-steps";
+  const live = document.createElement("div");
+  live.className = "trace-live hidden";
+  live.innerHTML =
+    '<span class="loop-dots"><i></i><i></i><i></i></span><span class="live-text"></span><span class="live-meta"></span>';
+  steps.append(live);
+  trace.append(head, steps);
+
+  const content = document.createElement("div");
+  content.className = "content";
+  wrap.append(role, trace, content);
+  $("messages").append(wrap);
+
+  const started = Date.now();
+  const chips = new Map();
+  let active = null;
+  let count = 0;
+  let clock = null;
+  let closed = false;
+
+  const stamp = () => {
+    title.textContent = count ? `工具调用 ${count} 次` : "工具调用";
+    if (!liveTurn) return;
+    const seconds = Math.round((Date.now() - started) / 1000);
+    timer.textContent = count ? `${seconds}s` : "";
+  };
+  const reveal = () => {
+    trace.classList.remove("hidden");
+    if (liveTurn && !clock) clock = setInterval(stamp, 1000);
+    stamp();
+  };
+
+  const card = {
+    wrap,
+    status(message) {
+      reveal();
+      live.classList.remove("hidden");
+      live.querySelector(".live-text").textContent = message;
+      live.querySelector(".live-meta").textContent = `${Math.round((Date.now() - started) / 1000)}s`;
+      scrollBottom();
+    },
+    text(delta) {
+      if (!active) {
+        active = { el: document.createElement("div"), raw: "" };
+        active.el.className = "segment streaming";
+        content.append(active.el);
+      }
+      active.raw += delta;
+      active.el.textContent = active.raw;
+      scrollBottom();
+    },
+    flushText() {
+      if (!active) return;
+      active.el.classList.remove("streaming");
+      active.el.innerHTML = renderRich(active.raw);
+      active = null;
+    },
+    toolStart(event) {
+      reveal();
+      card.flushText();
+      count += 1;
+      const row = document.createElement("div");
+      row.className = "trace-step running";
+      row.dataset.callId = event.id;
+      const hint = toolArgsHint(event.args);
+      row.innerHTML =
+        `<span class="step-no">${count}</span>` +
+        `<span class="step-main"><span class="step-label">${escapeHtml(toolLabel(event.name))}</span>` +
+        `<code>${escapeHtml(event.name)}</code>` +
+        (hint ? `<span class="step-hint">${escapeHtml(hint)}</span>` : "") +
+        "</span>" +
+        '<span class="step-note">执行中</span>';      steps.insertBefore(row, live);
+      chips.set(event.id, row);
+      stamp();
+      scrollBottom();
+    },
+    toolEnd(event, isError) {
+      const row = chips.get(event.id);
+      if (!row) return;
+      row.classList.remove("running");
+      row.classList.add(isError ? "error" : "done");
+      row.querySelector(".step-note").textContent = isError ? "失败" : "✓";
+      scrollBottom();
+    },
+    notice(message) {
+      const note = document.createElement("div");
+      note.className = "turn-note";
+      note.textContent = message;
+      content.append(note);
+      scrollBottom();
+    },
+    finish() {
+      if (closed) return;
+      closed = true;
+      card.flushText();
+      if (clock) clearInterval(clock);
+      clock = null;
+      live.remove();
+      for (const row of chips.values()) {
+        if (!row.classList.contains("running")) continue;
+        row.classList.remove("running");
+        row.classList.add("aborted");
+        row.querySelector(".step-note").textContent = "已中断";
+      }
+      if (count) stamp();
+      else trace.classList.add("hidden");
+      scrollBottom();
+    },
+  };
+  return card;
+}
+
+function renderTurn(turn) {
+  const card = createTurn({ live: false });
+  for (const segment of turn.segments || []) {
+    if (segment.type === "text") {
+      card.text(segment.content);
+    } else if (segment.type === "tool") {
+      card.toolStart({ id: segment.id, name: segment.name, args: segment.args });
+      card.toolEnd({ id: segment.id }, segment.status === "error");
+    }
+  }
+  card.finish();
+  return card;
+}
+
+async function loadCourses() {
+  const data = await api("/api/courses");
+  if (!data.courses.length) throw new Error("没有可用课程");
+  state.courseId = data.courses[0].id;
+  $("course-status").textContent = `${data.courses[0].title} · ${data.courses[0].status === "ready" ? "已发布" : "草稿"}`;
+}
+
+async function loadOutline() {
+  state.outline = await api(`/api/courses/${state.courseId}/outline`);
+  const root = $("outline");
+  root.innerHTML = "";
+  for (const module of state.outline.modules) {
+    const wrap = document.createElement("div");
+    wrap.className = "module";
+    const title = document.createElement("div");
+    title.className = "module-title";
+    title.textContent = module.title;
+    wrap.append(title);
+    for (const concept of module.concepts) {
+      const item = document.createElement("div");
+      item.className = "concept-item";
+      item.dataset.id = concept.id;
+      const dot = document.createElement("span");
+      dot.className = `dot ${concept.state}`;
+      const name = document.createElement("span");
+      name.textContent = concept.name;
+      item.append(dot, name);
+      item.addEventListener("click", () => loadConcept(concept.id));
+      wrap.append(item);
+    }
+    root.append(wrap);
+  }
+}
+
+function formatSessionTime(value) {
+  if (!value) return "";
+  const time = new Date(value);
+  if (Number.isNaN(time.getTime())) return "";
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const clock = `${pad(time.getHours())}:${pad(time.getMinutes())}`;
+  const sameDay =
+    time.getFullYear() === now.getFullYear() &&
+    time.getMonth() === now.getMonth() &&
+    time.getDate() === now.getDate();
+  if (sameDay) return `今天 ${clock}`;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday =
+    time.getFullYear() === yesterday.getFullYear() &&
+    time.getMonth() === yesterday.getMonth() &&
+    time.getDate() === yesterday.getDate();
+  if (isYesterday) return `昨天 ${clock}`;
+  return `${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${clock}`;
+}
+
+function sessionMeta(session) {
+  const parts = [formatSessionTime(session.started_at)];
+  const count = Number(session.turn_count ?? session.message_count ?? 0);
+  parts.push(count ? `${count} 轮` : "空会话");
+  return parts.filter(Boolean).join(" · ");
+}
+
+async function loadSessions() {
+  const data = await api(`/api/sessions?course_id=${encodeURIComponent(state.courseId)}`);
+  state.sessions = data.sessions;
+  const root = $("session-list");
+  root.innerHTML = "";
+  if (!state.sessions.length) {
+    root.innerHTML = '<p class="empty-hint">还没有会话，点「新建」开始一段学习。</p>';
+    return state.sessions;
+  }
+  for (const session of state.sessions) {
+    const button = document.createElement("button");
+    button.className = `session-item${session.id === state.sessionId ? " active" : ""}`;
+    button.dataset.sessionId = session.id;
+    button.title = session.title || session.id;
+    const name = document.createElement("span");
+    name.className = "session-name";
+    name.textContent = session.title || session.id;
+    const meta = document.createElement("span");
+    meta.className = "session-meta";
+    meta.textContent = sessionMeta(session);
+    button.append(name, meta);
+    button.addEventListener("click", () => selectSession(session.id));
+    root.append(button);
+  }
+  return state.sessions;
+}
+
+function markActiveSession() {
+  document.querySelectorAll(".session-item").forEach((item) => {
+    const active = item.dataset.sessionId === state.sessionId;
+    item.classList.toggle("active", active);
+    if (active) item.scrollIntoView({ block: "nearest" });
+  });
+}
+
+async function createSession() {
+  const empty = state.sessions.find((item) => !Number(item.message_count || 0));
+  if (empty) {
+    await selectSession(empty.id);
+    $("input").focus();
+    return;
+  }
+  const session = await api("/api/sessions", {
+    method: "POST",
+    body: JSON.stringify({ course_id: state.courseId }),
+  });
+  state.sessionId = session.id;
+  await loadSessions();
+  await selectSession(session.id);
+  $("input").focus();
+}
+
+async function selectSession(sessionId) {
+  state.sessionId = sessionId;
+  const data = await api(`/api/sessions/${sessionId}/messages`);
+  $("session-title").textContent = data.session.title || "学习会话";
+  $("session-meta").textContent = `会话 ${sessionId.slice(0, 8)} · ${data.session.started_at.slice(0, 10)}`;
+  $("messages").innerHTML = "";
+  if (!data.messages.length) {
+    $("messages").innerHTML = `<div class="empty-state"><h3>从一个概念开始</h3><p>选择左侧概念，或者直接告诉教师你想学什么。</p></div>`;
+  }
+  for (const message of data.messages) {
+    if (message.role === "assistant") renderTurn(message);
+    else appendMessage(message.role, message.content);
+  }
+  markActiveSession();
+  await loadSessions();
+}
+
+async function loadConcept(conceptId) {
+  const data = await api(`/api/courses/${state.courseId}/concepts/${conceptId}`);
+  const panel = $("concept-panel");
+  const sources = data.sources
+    .map((source) => {
+      const parts = [source.resource];
+      if (source.lecture) parts.push(`讲 ${source.lecture}`);
+      if (source.page) parts.push(`页 ${source.page}`);
+      if (source.start) parts.push(source.start);
+      return `<div class="source">${escapeHtml(parts.join(" · "))}</div>`;
+    })
+    .join("");
+  panel.innerHTML = `<h3>${escapeHtml(data.name)}</h3>
+    <p class="muted">${escapeHtml(data.name_en || "")}</p>
+    <h4>正文</h4>
+    <div class="content">${renderRich(data.body)}</div>
+    <h4>来源</h4>
+    ${sources || '<p class="muted">这个草稿概念还没有来源。</p>'}`;
+  $("detail").classList.remove("hidden");
+  document.querySelector(".app").classList.remove("detail-hidden");
+}
+
+async function loadCost() {
+  const cost = await api("/api/costs");
+  $("cost-today").textContent = `¥${Number(cost.today).toFixed(4)}`;
+  $("cost-month").textContent = `¥${Number(cost.month).toFixed(4)}`;
+  $("cost-total").textContent = `¥${Number(cost.total).toFixed(4)}`;
+  $("cost-calls").textContent = `${cost.calls} 次调用`;
+}
+
+function applySettings(data) {
+  state.settings = data;
+  $("set-model").value = data.model;
+  $("set-base-url").value = data.base_url;
+  $("set-price-in").value = data.price_in;
+  $("set-price-out").value = data.price_out;
+  $("set-api-key").value = "";
+  $("set-api-key").placeholder = data.configured
+    ? `当前 ${data.api_key_masked}，留空表示不修改`
+    : "sk-...";
+  $("settings-state").textContent = data.configured
+    ? `已配置，来源：${SOURCE_LABEL[data.source] || data.source}，当前密钥 ${data.api_key_masked}`
+    : "尚未配置密钥，对话入口不可用";
+}
+
+async function loadSettings() {
+  const data = await api("/api/settings");
+  applySettings(data);
+  return data;
+}
+
+async function saveSettings() {
+  const body = {
+    model: $("set-model").value.trim(),
+    base_url: $("set-base-url").value.trim(),
+    price_in: Number($("set-price-in").value || 0),
+    price_out: Number($("set-price-out").value || 0),
+  };
+  const key = $("set-api-key").value.trim();
+  if (key) body.api_key = key;
+  try {
+    const data = await api("/api/settings", { method: "PUT", body: JSON.stringify(body) });
+    applySettings(data);
+    return true;
+  } catch (error) {
+    $("settings-state").textContent = `保存失败：${error.message}`;
+    return false;
+  }
+}
+
+async function clearKey() {
+  try {
+    const data = await api("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify({ clear_api_key: true }),
+    });
+    applySettings(data);
+  } catch (error) {
+    $("settings-state").textContent = `清除失败：${error.message}`;
+  }
+}
+
+function parseSSEBlock(block) {
+  const line = block.split("\n").find((item) => item.startsWith("data:"));
+  if (!line) return null;
+  try {
+    return JSON.parse(line.slice(5).trim());
+  } catch {
+    return null;
+  }
+}
+
+async function sendMessage(text) {
+  if (state.streaming) return;
+  if (!state.sessionId) await createSession();
+  appendMessage("user", text);
+  const turn = createTurn();
+  turn.status("正在准备");
+  let finished = false;
+  state.streaming = true;
+  $("send").disabled = true;
+  setStatus("教师正在处理");
+  const controller = new AbortController();
+  state.abort = controller;
+  try {
+    const response = await fetch("/api/chat/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: state.sessionId, text }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await response.text());
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split("\n\n");
+      buffer = blocks.pop() || "";
+      for (const block of blocks) {
+        const event = parseSSEBlock(block);
+        if (!event) continue;
+        if (event.type === "text_delta") {
+          turn.text(event.content);
+          setStatus("教师正在讲解");
+        } else if (event.type === "reasoning_delta") {
+          turn.status("正在推理");
+          setStatus("教师正在推理");
+        } else if (event.type === "tool_call") {
+          if (event.phase === "end") {
+            turn.toolEnd(event, Boolean(event.is_error));
+            turn.status(event.is_error ? `${toolLabel(event.name)}失败` : `${toolLabel(event.name)}完成`);
+            setStatus(`已完成 ${event.name}`);
+          } else {
+            turn.toolStart(event);
+            turn.status(`正在调用 ${toolLabel(event.name)}`);
+            setStatus(`调用 ${event.name}`);
+          }
+        } else if (event.type === "step") {
+          turn.flushText();
+          turn.status("继续思考");
+        } else if (event.type === "done") {
+          finished = true;
+          turn.finish();
+          setStatus("就绪");
+        } else if (event.type === "error") {
+          finished = true;
+          turn.finish();
+          turn.notice(`请求失败：${event.message}`);
+          setStatus("出现错误");
+        }
+      }
+    }
+    if (!finished) turn.finish();
+    await Promise.all([loadOutline(), loadSessions(), loadCost()]);
+    const active = state.sessions.find((item) => item.id === state.sessionId);
+    if (active && active.title) $("session-title").textContent = active.title;
+  } catch (error) {
+    turn.finish();
+    if (error.name !== "AbortError") {
+      turn.notice(`请求失败：${error.message}`);
+      setStatus("出现错误");
+    } else {
+      setStatus("已停止");
+    }
+  } finally {
+    turn.finish();
+    state.streaming = false;
+    $("send").disabled = false;
+    state.abort = null;
+  }
+}
+
+async function submit() {
+  const input = $("input");
+  const text = input.value.trim();
+  if (!text || state.streaming) return;
+  input.value = "";
+  await sendMessage(text);
+}
+
+const LAYOUT_KEY = "learning-agent.layout";
+const COLUMN_LIMITS = { left: { min: 170, max: 520 }, right: { min: 260, max: 900 } };
+
+function readLayout() {
+  try {
+    return JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function columnWidth(element) {
+  return Math.round(element.getBoundingClientRect().width);
+}
+
+function applyColumnWidth(app, side, width) {
+  app.style.setProperty(side === "left" ? "--col-left" : "--col-right", `${Math.round(width)}px`);
+}
+
+function clampColumnWidth(side, width) {
+  const limits = COLUMN_LIMITS[side];
+  if (side === "left") return Math.min(Math.max(width, limits.min), limits.max);
+  const left = columnWidth(document.querySelector(".sidebar"));
+  const room = window.innerWidth - left - 12 - 380;
+  return Math.min(Math.max(width, limits.min), Math.max(limits.min, Math.min(limits.max, room)));
+}
+
+function bindSplitters() {
+  const app = document.querySelector(".app");
+  const sidebar = document.querySelector(".sidebar");
+  const detail = $("detail");
+  const saved = readLayout();
+  if (saved.left) applyColumnWidth(app, "left", clampColumnWidth("left", saved.left));
+  if (saved.right) applyColumnWidth(app, "right", clampColumnWidth("right", saved.right));
+
+  const dragging = new Map();
+
+  const persist = () => {
+    const layout = {};
+    const left = columnWidth(sidebar);
+    const right = columnWidth(detail);
+    if (left > 0) layout.left = left;
+    if (right > 0) layout.right = right;
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+  };
+
+  const attach = (element, side) => {
+    const target = side === "left" ? sidebar : detail;
+    element.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragging.set(side, { x: event.clientX, width: columnWidth(target) });
+      element.setPointerCapture(event.pointerId);
+      element.classList.add("dragging");
+      event.preventDefault();
+    });
+    element.addEventListener("pointermove", (event) => {
+      const start = dragging.get(side);
+      if (!start) return;
+      const delta = side === "left" ? event.clientX - start.x : start.x - event.clientX;
+      applyColumnWidth(app, side, clampColumnWidth(side, start.width + delta));
+    });
+    const finish = (event) => {
+      if (!dragging.has(side)) return;
+      dragging.delete(side);
+      element.classList.remove("dragging");
+      if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+      persist();
+    };
+    element.addEventListener("pointerup", finish);
+    element.addEventListener("pointercancel", finish);
+    element.addEventListener("dblclick", () => {
+      app.style.removeProperty(side === "left" ? "--col-left" : "--col-right");
+      const layout = readLayout();
+      delete layout[side];
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    });
+    element.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const step = event.shiftKey ? 40 : 12;
+      const forward = event.key === "ArrowRight" ? step : -step;
+      const next = columnWidth(target) + (side === "left" ? forward : -forward);
+      applyColumnWidth(app, side, clampColumnWidth(side, next));
+      persist();
+      event.preventDefault();
+    });
+  };
+
+  attach(document.querySelector(".splitter-left"), "left");
+  attach(document.querySelector(".splitter-right"), "right");
+
+  window.addEventListener("resize", () => {
+    const left = columnWidth(sidebar);
+    const right = columnWidth(detail);
+    if (left > 0) applyColumnWidth(app, "left", clampColumnWidth("left", left));
+    if (right > 0) applyColumnWidth(app, "right", clampColumnWidth("right", right));
+  });
+}
+
+function bind() {
+  bindSplitters();
+  $("composer").addEventListener("submit", (event) => {
+    event.preventDefault();
+    submit();
+  });
+  const input = $("input");
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.shiftKey || event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.value = `${input.value.slice(0, start)}\n${input.value.slice(end)}`;
+      input.selectionStart = start + 1;
+      input.selectionEnd = start + 1;
+      return;
+    }
+    event.preventDefault();
+    submit();
+  });
+  $("new-session").addEventListener("click", createSession);
+  $("stop-turn").addEventListener("click", async () => {
+    if (state.sessionId) {
+      await api(`/api/sessions/${state.sessionId}/stop`, { method: "POST" });
+      setStatus("已请求停止");
+    }
+  });
+  $("toggle-detail").addEventListener("click", () => {
+    const hidden = $("detail").classList.toggle("hidden");
+    document.querySelector(".app").classList.toggle("detail-hidden", hidden);
+  });
+  $("open-settings").addEventListener("click", async () => {
+    $("settings-modal").classList.remove("hidden");
+    await loadSettings();
+  });
+  $("close-settings").addEventListener("click", () => {
+    $("settings-modal").classList.add("hidden");
+  });
+  $("settings-modal").addEventListener("click", (event) => {
+    if (event.target.id === "settings-modal") $("settings-modal").classList.add("hidden");
+  });
+  $("save-settings").addEventListener("click", async () => {
+    if (await saveSettings()) setStatus("设置已保存");
+  });
+  $("clear-key").addEventListener("click", async () => {
+    await clearKey();
+    setStatus("密钥已清除");
+  });
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+      tab.classList.add("active");
+      $("concept-panel").classList.toggle("hidden", tab.dataset.tab !== "concept");
+      $("cost-panel").classList.toggle("hidden", tab.dataset.tab !== "cost");
+    });
+  });
+}
+
+async function init() {
+  bind();
+  try {
+    await loadCourses();
+    await loadOutline();
+    const sessions = await loadSessions();
+    const recent = sessions.find((item) => Number(item.message_count || 0) > 0) || sessions[0];
+    if (recent) await selectSession(recent.id);
+    await loadCost();
+    const settings = await loadSettings();
+    const health = await (await fetch("/health")).json();
+    $("app-version").textContent = `v${health.version}`;
+    setStatus(settings.configured ? "就绪" : "未配置密钥，点右上角设置填写");
+  } catch (error) {
+    setStatus(`初始化失败：${error.message}`);
+    $("messages").innerHTML = `<div class="empty-state"><h3>无法载入课程</h3><p>${escapeHtml(error.message)}</p></div>`;
+  }
+}
+
+init();

@@ -1,0 +1,10 @@
+course: linalg
+terms:
+  - term: 主元
+    en: pivot
+    aliases: [枢轴]
+    forbidden: [主角]
+  - term: 零空间
+    en: nullspace
+    aliases: [核]
+    forbidden: [零度空间]

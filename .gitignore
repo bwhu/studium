@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 运行时数据：数据库含模型密钥与会话记录，不入版本库
+agent/data/
+
+# 课程原始资料：OCW 整包与抽取文本共约 220MB，靠 manifest 哈希与命令重建
+agent/_sources/
+
+# 本机 MySQL 实例与本地配置：密码与数据目录不入版本库
+.mysql/
+config.local.yaml
+
+# 凭据与私钥：环境变量文件、证书、服务账号
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json

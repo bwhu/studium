@@ -1,0 +1,87 @@
+- id: eig-001
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 2
+  stem: "上三角矩阵 [[3, 1], [0, 2]] 的两个特征值中较大的一个是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "3"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 2}
+  review: approved
+
+- id: eig-002
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 3
+  stem: "矩阵 [[0, 1], [1, 0]] 的两个特征值之积是多少？"
+  answer_kind: scalar
+  answer_expr: "-1"
+  answer: "-1"
+  verify:
+    kind: sympy
+    expr: "0*0 - 1*1"
+    expect: "-1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 2}
+  review: approved
+
+- id: eig-003
+  concept: eigenvalues-and-eigenvectors
+  type: judge
+  difficulty: 3
+  stem: "矩阵的特征值之和等于它的迹，即对角线元素之和。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 2}
+  review: approved
+
+- id: eig-004
+  concept: eigenvalues-and-eigenvectors
+  type: judge
+  difficulty: 4
+  stem: "任何实方阵都一定有实的特征值。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 3}
+  review: approved
+
+- id: eig-005
+  concept: eigenvalues-and-eigenvectors
+  type: proof
+  difficulty: 5
+  stem: "对 2×2 矩阵 A = [[a, b], [c, d]]，用特征方程证明两个特征值之和等于 a + d。"
+  rubric:
+    - 写出特征方程 det(A - λI) = (a - λ)(d - λ) - bc = 0
+    - 展开得到 λ² - (a + d)λ + (ad - bc) = 0
+    - 由韦达定理，两根之和等于一次项系数的相反数，即 a + d
+    - 指出 a + d 正是矩阵的迹
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 2}
+  review: approved
+
+- id: eig-006
+  concept: eigenvalues-and-eigenvectors
+  type: compute
+  difficulty: 4
+  stem: "投影到某个真子空间的投影矩阵，除了 0 以外唯一的特征值是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1"
+    expect: "1"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 22, page: 1}
+  review: approved

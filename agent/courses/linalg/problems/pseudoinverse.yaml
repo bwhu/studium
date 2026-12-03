@@ -1,0 +1,87 @@
+- id: pinv-001
+  concept: pseudoinverse
+  type: compute
+  difficulty: 3
+  stem: "A 是 3×2 且列满秩的矩阵，A^T A 的阶数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 1}
+  review: approved
+
+- id: pinv-002
+  concept: pseudoinverse
+  type: compute
+  difficulty: 4
+  stem: "对 A = [[1, 0], [0, 1], [1, 1]]，计算 A^T A = [[2, 1], [1, 2]] 的行列式。"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "2*2 - 1*1"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 2}
+  review: approved
+
+- id: pinv-003
+  concept: pseudoinverse
+  type: judge
+  difficulty: 3
+  stem: "只有方阵且满秩时，矩阵才有两侧逆。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 1}
+  review: approved
+
+- id: pinv-004
+  concept: pseudoinverse
+  type: judge
+  difficulty: 4
+  stem: "列不满秩的矩阵仍然存在左逆 (A^T A)^{-1} A^T。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 2}
+  review: approved
+
+- id: pinv-005
+  concept: pseudoinverse
+  type: proof
+  difficulty: 5
+  stem: "设 A 列满秩，证明 (A^T A)^{-1} A^T 是 A 的左逆，即它左乘 A 得单位矩阵。"
+  rubric:
+    - 把 (A^T A)^{-1} A^T 左乘 A，得到 (A^T A)^{-1} A^T A
+    - 指出 A 列满秩时 A^T A 可逆
+    - 约去 (A^T A)^{-1} 与 A^T A 得单位矩阵
+    - 说明这只是左逆，右乘得到的是投影矩阵
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 1}
+  review: approved
+
+- id: pinv-006
+  concept: pseudoinverse
+  type: compute
+  difficulty: 4
+  stem: "A 是 3×2 矩阵，它的伪逆 A^+ 的行数是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "2"
+    expect: "2"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 34, page: 3}
+  review: approved

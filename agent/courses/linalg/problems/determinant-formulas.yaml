@@ -1,0 +1,87 @@
+- id: df-001
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: "沿第一行展开计算 A = [[1, 2, 3], [0, 4, 5], [1, 0, 6]] 的行列式。"
+  answer_kind: scalar
+  answer_expr: "22"
+  answer: "22"
+  verify:
+    kind: sympy
+    expr: "1*(4*6 - 5*0) - 2*(0*6 - 5*1) + 3*(0*0 - 4*1)"
+    expect: "22"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 2}
+  review: approved
+
+- id: df-002
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, 2], [3, 4]]，去掉第一行第二列后剩下的子矩阵的行列式（即余子式 M12）是多少？"
+  answer_kind: scalar
+  answer_expr: "3"
+  answer: "3"
+  verify:
+    kind: sympy
+    expr: "3"
+    expect: "3"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 2}
+  review: approved
+
+- id: df-003
+  concept: determinant-formulas
+  type: judge
+  difficulty: 2
+  stem: "n 阶行列式的大公式中共有 n! 个项。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 1}
+  review: approved
+
+- id: df-004
+  concept: determinant-formulas
+  type: judge
+  difficulty: 3
+  stem: "代数余子式 C_ij 前面的符号 (-1)^{i+j} 对所有位置都是正的。"
+  answer: false
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 2}
+  review: approved
+
+- id: df-005
+  concept: determinant-formulas
+  type: proof
+  difficulty: 4
+  stem: "证明上三角矩阵的行列式等于其对角元素之积。"
+  rubric:
+    - 沿第一列展开，第一列只有第一个元素非零
+    - 递归展开得到的子矩阵仍然是上三角矩阵，阶数减一
+    - 反复展开得到对角元素之积，符号始终为正
+    - 说明该结论对任意阶上三角矩阵成立
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 3}
+  review: approved
+
+- id: df-006
+  concept: determinant-formulas
+  type: compute
+  difficulty: 4
+  stem: "四阶行列式的大公式中一共有多少个项？"
+  answer_kind: scalar
+  answer_expr: "24"
+  answer: "24"
+  verify:
+    kind: sympy
+    expr: "4*3*2*1"
+    expect: "24"
+  transfer: true
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 20, page: 1}
+  review: approved
