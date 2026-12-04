@@ -4,6 +4,21 @@ All notable changes to Studium are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- Seven calm palettes — `warm-ink`, `fog-pine`, `clay`, `celadon`, `paper`, `sky`, `jetbrains` — each carrying a light and a dark face. The settings panel gains an appearance switch with system, light, and dark, plus a swatch for every palette showing its four key colours.
+- Palette derivation layer in `web/palette.js`. Each skin declares fourteen base colours; the layer expands them into thirty-two tokens for surfaces, borders, hover, status, buttons, and overlays. Both faces share one derivation, so a new skin means one base block.
+- The `paper` skin overlays a fibre and grain texture generated from SVG turbulence, blended with multiply on the light face and screen on the dark face.
+- Appearance and palette choices persist in `localStorage` and apply from a script in `head`, so a reload paints the chosen colours before the first frame.
+- Contrast validation runs in the test suite through `scripts/palette_check.cjs`. Each palette declares its own band, and the check rejects text, secondary, tertiary, code, accent, and link values outside it.
+
+### Changed
+
+- Every colour in `style.css` now reads a token. Links, blockquotes, scrollbars, the tool trace panel, the composer focus ring, the modal overlay, and the message bubbles no longer fall back to fixed values.
+- Primary buttons use the palette's ink fill instead of a fixed blue, and the send button, save button, tabs, and mastery dots all follow the active skin.
+
 ## [0.1.0] - 2026-12-04
 
 First public release. The two packages in this repository share one release line.

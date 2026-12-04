@@ -6,6 +6,7 @@
   <title>Studium 研读台</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <meta name="theme-color" content="#0f1216">
+  <script src="/assets/palette.js"></script>
   <link rel="stylesheet" href="/assets/katex/katex.min.css">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -81,9 +82,25 @@
   <div id="settings-modal" class="modal hidden">
     <div class="modal-card">
       <header class="modal-head">
-        <h3>模型设置 <span id="app-version" class="version"></span></h3>
+        <h3>设置 <span id="app-version" class="version"></span></h3>
         <button id="close-settings" class="ghost">关闭</button>
       </header>
+      <section class="pref">
+        <div class="pref-head">
+          <span>外观</span>
+          <p>跟随系统时，配色随操作系统的深浅模式自动切换。</p>
+        </div>
+        <div class="seg" role="group" aria-label="外观">
+          <button type="button" class="seg-btn" data-appearance="system">跟随系统</button>
+          <button type="button" class="seg-btn" data-appearance="light">浅色</button>
+          <button type="button" class="seg-btn" data-appearance="dark">深色</button>
+        </div>
+        <div class="pref-head">
+          <span>配色</span>
+          <p>低饱和纸墨配色，收窄正文与底色的对比，长时间阅读不刺眼。</p>
+        </div>
+        <div id="palette-swatches" class="swatches" role="group" aria-label="配色"></div>
+      </section>
       <p id="settings-state" class="muted">载入中</p>
       <label class="field">
         <span>API Key</span>

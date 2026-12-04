@@ -703,6 +703,64 @@ function bindSplitters() {
   });
 }
 
+function renderPaletteSwatches() {
+  const box = $("palette-swatches");
+  if (!box) return;
+  const scheme = window.StudiumPalette;
+  const facing = document.documentElement.dataset.appearance === "light" ? "light" : "dark";
+  box.innerHTML = "";
+  for (const item of scheme.PALETTES) {
+    const spec = item[facing];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "swatch";
+    button.dataset.palette = item.id;
+    button.title = item.note;
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML =
+      '<span class="swatch-chip" aria-hidden="true">' +
+      `<i style="background:${spec.s0}"></i><i style="background:${spec.s1}"></i>` +
+      `<i style="background:${spec.text}"></i><i style="background:${spec.accent}"></i>` +
+      "</span>" +
+      `<span class="swatch-name"><span>${item.name}</span><span class="pick">选中</span></span>`;
+    box.append(button);
+  }
+  syncPaletteSwatches();
+}
+
+function syncAppearanceButtons() {
+  const preference = window.StudiumPalette.current.preference;
+  for (const button of document.querySelectorAll(".seg-btn")) {
+    const active = button.dataset.appearance === preference;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+}
+
+function syncPaletteSwatches() {
+  const activeId = window.StudiumPalette.current.paletteId;
+  const box = $("palette-swatches");
+  if (!box) return;
+  for (const button of box.querySelectorAll(".swatch")) {
+    const active = button.dataset.palette === activeId;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+}
+
+function chooseAppearance(preference) {
+  const scheme = window.StudiumPalette;
+  scheme.apply(preference, scheme.current.paletteId);
+  syncAppearanceButtons();
+  renderPaletteSwatches();
+}
+
+function choosePalette(paletteId) {
+  const scheme = window.StudiumPalette;
+  scheme.apply(scheme.current.preference, paletteId);
+  syncPaletteSwatches();
+}
+
 function bind() {
   bindSplitters();
   $("composer").addEventListener("submit", (event) => {
@@ -738,6 +796,8 @@ function bind() {
   });
   $("open-settings").addEventListener("click", async () => {
     $("settings-modal").classList.remove("hidden");
+    syncAppearanceButtons();
+    renderPaletteSwatches();
     await loadSettings();
   });
   $("close-settings").addEventListener("click", () => {
@@ -753,6 +813,13 @@ function bind() {
     await clearKey();
     setStatus("密钥已清除");
   });
+  document.querySelectorAll(".seg-btn").forEach((button) => {
+    button.addEventListener("click", () => chooseAppearance(button.dataset.appearance));
+  });
+  $("palette-swatches").addEventListener("click", (event) => {
+    const button = event.target.closest(".swatch");
+    if (button) choosePalette(button.dataset.palette);
+  });
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
@@ -765,6 +832,8 @@ function bind() {
 
 async function init() {
   bind();
+  syncAppearanceButtons();
+  renderPaletteSwatches();
   try {
     await loadCourses();
     await loadOutline();

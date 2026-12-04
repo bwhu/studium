@@ -1,0 +1,52 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = ("s0", "s1", "s2", "s3", "sidebar", "text", "dim", "faint", "accent", "link", "code", "add", "del", "warn")
+
+
+def report():
+    node = shutil.which("node")
+    assert node, "配色校验依赖 node，请先安装 Node.js"
+    script = ROOT / "scripts" / "palette_check.cjs"
+    result = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    return json.loads(result.stdout)
+
+
+def test_every_palette_declares_both_faces():
+    data = report()
+    assert data["count"] == 7
+    assert data["missing"] == []
+
+
+def test_tokens_are_complete_and_well_formed():
+    data = report()
+    for row in data["rows"]:
+        assert row["invalid"] == [], f"{row['id']} {row['face']} 存在非法色值"
+        assert row["tokens"] == 32, f"{row['id']} {row['face']} 的 token 数量为 {row['tokens']}"
+
+
+def test_contrast_stays_inside_declared_band():
+    data = report()
+    failures = []
+    for row in data["rows"]:
+        band = row["band"]
+        values = row["values"]
+        for key in ("text", "secondary"):
+            low, high = band[key]
+            if not low <= values[key] <= high:
+                failures.append(f"{row['id']} {row['face']} {key}={values[key]:.2f} 不在 [{low}, {high}]")
+        for key in ("tertiary", "code", "accent"):
+            if values[key] < band[key]:
+                failures.append(f"{row['id']} {row['face']} {key}={values[key]:.2f} 低于 {band[key]}")
+        if values["link"] < 4.5:
+            failures.append(f"{row['id']} {row['face']} link={values['link']:.2f} 低于 4.5")
+    assert failures == []
+
+
+def test_palette_ids_are_unique():
+    data = report()
+    ids = [row["id"] for row in data["rows"]]
+    assert len(ids) == len(set(ids)) * 2

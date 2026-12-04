@@ -26,6 +26,7 @@ Studium 是一个跑在本机的课程学习台。它把一门课程拆成概念
 - 掌握状态追踪：untouched、heard、solve、prove、transfer 五档，升级条件可量化复现。
 - 来源定位：每个概念登记讲义、习题、解答、字幕与视频 id，可以回到 MIT OCW 的原始讲次。
 - 会话与费用：历史会话可以回看，每次模型调用记录 token、单价、费用与延迟。
+- 护眼配色：七套低饱和皮肤，每套带深浅两端，外观可跟随系统，纸白皮肤叠一层纸纹，配色对比度由测试自动校验。
 - 可替换 Core：Agent Core 是独立进程，通过 JSON Lines 协议与宿主通信，换实现不影响资产、工具、存储与前端。
 
 ## 架构
@@ -52,7 +53,7 @@ studium/
 │   ├── courses/linalg/    # 线性代数课程包
 │   └── tests/             # 单元测试与端到端流式测试
 ├── course-pack-builder/   # 课程资产制作与校验，附带可复用 Skill
-├── docs/                  # 实现、数据层、课程包、许可四份设计文档
+├── docs/                  # 实现、数据层、课程包、外观、许可五份设计文档
 ├── LICENSE                # MIT，仅覆盖源代码
 └── NOTICE                 # 第三方组件与课程内容的许可
 ```
@@ -167,7 +168,7 @@ cd ../agent
 python -m pytest -q
 ```
 
-Agent 侧 34 项，资产工具 7 项。Agent 测试连接真实 MySQL，每个测试会话建立临时库 `studium_test_<随机>` 并在结束后删除；端到端流式测试使用本地假模型服务，覆盖 Core 工具调用与结果回灌。
+Agent 侧 38 项，资产工具 7 项。Agent 测试连接真实 MySQL，每个测试会话建立临时库 `studium_test_<随机>` 并在结束后删除；端到端流式测试使用本地假模型服务，覆盖 Core 工具调用与结果回灌。配色相关的四项调用 `scripts/palette_check.cjs`，需要 `PATH` 上有 Node.js。
 
 ## 替换 Core
 
@@ -195,4 +196,4 @@ MIT、Massachusetts Institute of Technology 及校徽是麻省理工学院的商
 
 原始整包、讲次索引与抽取文本保存在 `agent/_sources/`，不进版本库。
 
-设计文档：[实现方案](docs/implementation.md) · [数据层](docs/mysql-data-layer.md) · [课程包工具](docs/course-pack-skill.md) · [许可说明](docs/licensing.md)
+设计文档：[实现方案](docs/implementation.md) · [数据层](docs/mysql-data-layer.md) · [课程包工具](docs/course-pack-skill.md) · [外观配色](docs/appearance.md) · [许可说明](docs/licensing.md)
