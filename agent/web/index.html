@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <meta name="theme-color" content="#0f1216">
   <script src="/assets/palette.js"></script>
+  <script src="/assets/prefs.js"></script>
   <link rel="stylesheet" href="/assets/katex/katex.min.css">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -85,10 +86,16 @@
         <h3>设置 <span id="app-version" class="version"></span></h3>
         <button id="close-settings" class="ghost">关闭</button>
       </header>
-      <section class="pref">
+      <div class="settings-tabs" role="tablist" aria-label="设置分类">
+        <button class="settings-tab active" role="tab" aria-selected="true" data-settings-tab="general">通用</button>
+        <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="model">模型</button>
+        <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="about">关于</button>
+      </div>
+
+      <section id="settings-general" class="settings-panel" role="tabpanel" aria-label="通用">
         <div class="pref-head">
           <span>外观</span>
-          <p>跟随系统时，配色随操作系统的深浅模式自动切换。</p>
+          <p>跟随系统时，深浅随操作系统的模式切换。</p>
         </div>
         <div class="seg" role="group" aria-label="外观">
           <button type="button" class="seg-btn" data-appearance="system">跟随系统</button>
@@ -97,38 +104,90 @@
         </div>
         <div class="pref-head">
           <span>配色</span>
-          <p>低饱和纸墨配色，收窄正文与底色的对比，长时间阅读不刺眼。</p>
+          <p>低饱和纸墨配色，收窄正文与底色的对比。</p>
         </div>
         <div id="palette-swatches" class="swatches" role="group" aria-label="配色"></div>
+        <div class="pref-head">
+          <span>正文字号</span>
+          <p>只影响消息与概念正文，界面框架保持原尺寸。</p>
+        </div>
+        <div class="seg" role="group" aria-label="正文字号">
+          <button type="button" class="seg-btn" data-reading="compact">紧凑</button>
+          <button type="button" class="seg-btn" data-reading="normal">标准</button>
+          <button type="button" class="seg-btn" data-reading="roomy">宽松</button>
+        </div>
+        <div class="pref-head">
+          <span>工具调用记录</span>
+          <p>折叠时只留一行标题，点标题展开步骤。</p>
+        </div>
+        <div class="seg" role="group" aria-label="工具调用记录">
+          <button type="button" class="seg-btn" data-trace-choice="expanded">展开</button>
+          <button type="button" class="seg-btn" data-trace-choice="folded">折叠</button>
+          <button type="button" class="seg-btn" data-trace-choice="hidden">隐藏</button>
+        </div>
+        <div class="pref-head">
+          <span>发送键</span>
+          <p>输入法组词时的回车不会触发发送。</p>
+        </div>
+        <div class="seg" role="group" aria-label="发送键">
+          <button type="button" class="seg-btn" data-sendkey-choice="enter">Enter 发送</button>
+          <button type="button" class="seg-btn" data-sendkey-choice="ctrl-enter">Ctrl+Enter 发送</button>
+        </div>
+        <div class="pref-head">
+          <span>动效</span>
+          <p>减弱后不再播放脉动与过渡动画。</p>
+        </div>
+        <div class="seg" role="group" aria-label="动效">
+          <button type="button" class="seg-btn" data-motion-choice="system">跟随系统</button>
+          <button type="button" class="seg-btn" data-motion-choice="reduced">减弱</button>
+        </div>
+        <footer class="panel-foot">
+          <span class="muted">通用设置保存在本机，不随会话上传。</span>
+          <button id="reset-general" class="ghost">恢复默认</button>
+        </footer>
       </section>
-      <p id="settings-state" class="muted">载入中</p>
-      <label class="field">
-        <span>API Key</span>
-        <input id="set-api-key" type="password" autocomplete="off" placeholder="留空表示不修改">
-      </label>
-      <label class="field">
-        <span>模型</span>
-        <input id="set-model" type="text">
-      </label>
-      <label class="field">
-        <span>接口地址</span>
-        <input id="set-base-url" type="text">
-      </label>
-      <div class="field-row">
+
+      <section id="settings-model" class="settings-panel hidden" role="tabpanel" aria-label="模型">
+        <p id="settings-state" class="muted">载入中</p>
         <label class="field">
-          <span>输入单价</span>
-          <input id="set-price-in" type="number" min="0" step="0.0001">
+          <span>API Key</span>
+          <input id="set-api-key" type="password" autocomplete="off" placeholder="留空表示不修改">
         </label>
         <label class="field">
-          <span>输出单价</span>
-          <input id="set-price-out" type="number" min="0" step="0.0001">
+          <span>模型</span>
+          <input id="set-model" type="text">
         </label>
-      </div>
-      <p class="muted">单价按每百万 token 计。密钥保存在本机数据库的 settings 表，不写入配置文件，也不会回传到页面。</p>
-      <footer class="modal-foot">
-        <button id="clear-key" class="ghost">清除密钥</button>
-        <button id="save-settings">保存</button>
-      </footer>
+        <label class="field">
+          <span>接口地址</span>
+          <input id="set-base-url" type="text">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>输入单价</span>
+            <input id="set-price-in" type="number" min="0" step="0.0001">
+          </label>
+          <label class="field">
+            <span>输出单价</span>
+            <input id="set-price-out" type="number" min="0" step="0.0001">
+          </label>
+        </div>
+        <p class="muted">单价按每百万 token 计。密钥保存在本机数据库的 settings 表，不写入配置文件，也不会回传到页面。</p>
+        <footer class="modal-foot">
+          <button id="clear-key" class="ghost">清除密钥</button>
+          <button id="save-settings">保存</button>
+        </footer>
+      </section>
+
+      <section id="settings-about" class="settings-panel hidden" role="tabpanel" aria-label="关于">
+        <dl class="about-list">
+          <div><dt>版本</dt><dd id="about-version">—</dd></div>
+          <div><dt>课程包</dt><dd id="about-course">—</dd></div>
+          <div><dt>规模</dt><dd id="about-scale">—</dd></div>
+          <div><dt>数据</dt><dd>会话、作答记录与密钥都存在本机 MySQL，密钥只写入 settings 表，不写入配置文件。</dd></div>
+          <div><dt>许可</dt><dd>源代码 MIT；课程内容 CC BY-NC-SA 4.0，改编自 MIT 18.06SC。</dd></div>
+          <div><dt>仓库</dt><dd><a href="https://github.com/bwhu/studium" target="_blank" rel="noreferrer">github.com/bwhu/studium</a></dd></div>
+        </dl>
+      </section>
     </div>
   </div>
 

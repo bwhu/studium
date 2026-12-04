@@ -4,6 +4,25 @@ All notable changes to Studium are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- The settings panel is split into three tabs. General holds display and input habits, model holds the key and pricing, and about reports the version, the course pack, the data location, and the licences. Each tab carries only the fields it owns, so the save button no longer sits under unrelated switches.
+- General preferences beyond appearance: reading size, tool trace display, send key, and motion. They live in `web/prefs.js`, persist in `localStorage`, and are applied from a script in `head`, so a reload draws the chosen size and trace shape in the first frame.
+- The tool trace has three modes. Expanded keeps every call visible, folded keeps a one-line summary that expands on click, and hidden records the calls without showing the panel.
+- The send key can be either Enter or Ctrl+Enter, with the IME composition guard in both.
+- A `stone` palette: neutral grey, no warm or cool cast, in both faces.
+
+### Changed
+
+- The about tab reports the course title, module and concept counts, the database that holds sessions and the key, and the MIT and CC BY-NC-SA split.
+- `docs/settings.md` records the tab split, the preference model, and the four places to touch when adding a general option.
+
+### Removed
+
+- The `jetbrains` palette. A public release should not name a colour scheme after a third-party product, so the neutral slot is now `stone`.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

@@ -26,7 +26,7 @@ A general chat assistant can explain a definition, but its words drift away from
 - Mastery tracking. `untouched`, `heard`, `solve`, `prove`, `transfer`, with upgrade conditions that can be reproduced from the attempt log.
 - Source location. Every concept records its lecture notes, problems, solutions, subtitles, and video id, so you can return to the original MIT OCW session.
 - Sessions and cost. Past sessions can be reopened, and every model call records tokens, unit price, cost, and latency.
-- Calm palettes. Seven low-saturation skins, each with a light and a dark face, an appearance switch that follows the system, an optional paper grain, and a contrast check that runs in the test suite.
+- Calm palettes and settings. Seven low-saturation skins, each with a light and a dark face, an appearance switch that follows the system, an optional paper grain, and a contrast check that runs in the test suite. The settings panel is split into general, model, and about; general also carries reading size, tool trace display, send key, and motion, all stored in the browser.
 - Replaceable core. The agent core is a separate process that speaks JSON Lines over stdio, and swapping it leaves assets, tools, storage, and the frontend untouched.
 
 ## Architecture
@@ -53,7 +53,7 @@ studium/
 │   ├── courses/linalg/    # Linear algebra course pack
 │   └── tests/             # Unit tests and an end-to-end streaming test
 ├── course-pack-builder/   # Course asset production and validation, plus a reusable skill
-├── docs/                  # Design notes: implementation, data layer, appearance, licensing
+├── docs/                  # Design notes: implementation, data layer, appearance, settings, licensing
 ├── LICENSE                # MIT, source code only
 └── NOTICE                 # Third-party components and the course content license
 ```
@@ -168,7 +168,7 @@ cd ../agent
 python -m pytest -q
 ```
 
-The agent suite has 38 tests and the asset tool has 7. Agent tests run against a real MySQL instance: each test session creates `studium_test_<random>` and drops it afterwards. The end-to-end streaming test uses a local fake model service and covers core tool calls with results fed back into the loop. The four palette tests call `scripts/palette_check.cjs`, so they need Node.js on `PATH`.
+The agent suite has 43 tests and the asset tool has 7. Agent tests run against a real MySQL instance: each test session creates `studium_test_<random>` and drops it afterwards. The end-to-end streaming test uses a local fake model service and covers core tool calls with results fed back into the loop. The four palette checks and the five preference checks call `node`, so it has to be on `PATH`.
 
 ## Replacing the core
 
@@ -196,4 +196,4 @@ MIT and Massachusetts Institute of Technology are trademarks of MIT. The name ap
 
 The original archive, lecture index, and extracted text live in `agent/_sources/` and are not committed.
 
-Design notes: [implementation](docs/implementation.md) · [data layer](docs/mysql-data-layer.md) · [course pack tooling](docs/course-pack-skill.md) · [appearance](docs/appearance.md) · [licensing](docs/licensing.md)
+Design notes: [implementation](docs/implementation.md) · [data layer](docs/mysql-data-layer.md) · [course pack tooling](docs/course-pack-skill.md) · [appearance](docs/appearance.md) · [settings](docs/settings.md) · [licensing](docs/licensing.md)

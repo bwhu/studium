@@ -143,6 +143,7 @@ function toolLabel(name) {
 
 function createTurn(options = {}) {
   const liveTurn = options.live !== false;
+  const traceMode = window.StudiumPrefs ? window.StudiumPrefs.current.trace : "expanded";
   const empty = $("messages").querySelector(".empty-state");
   if (empty) empty.remove();
 
@@ -163,6 +164,11 @@ function createTurn(options = {}) {
   const timer = document.createElement("span");
   timer.className = "trace-time";
   head.append(title, timer);
+  head.title = "展开或收起工具调用步骤";
+  head.addEventListener("click", () => {
+    if (document.documentElement.dataset.trace !== "folded") return;
+    trace.classList.toggle("open");
+  });
   const steps = document.createElement("div");
   steps.className = "trace-steps";
   const live = document.createElement("div");
@@ -199,7 +205,7 @@ function createTurn(options = {}) {
   const card = {
     wrap,
     status(message) {
-      reveal();
+      if (traceMode !== "folded" && traceMode !== "hidden") reveal();
       live.classList.remove("hidden");
       live.querySelector(".live-text").textContent = message;
       live.querySelector(".live-meta").textContent = `${Math.round((Date.now() - started) / 1000)}s`;
@@ -730,7 +736,7 @@ function renderPaletteSwatches() {
 
 function syncAppearanceButtons() {
   const preference = window.StudiumPalette.current.preference;
-  for (const button of document.querySelectorAll(".seg-btn")) {
+  for (const button of document.querySelectorAll(".seg-btn[data-appearance]")) {
     const active = button.dataset.appearance === preference;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
@@ -761,8 +767,75 @@ function choosePalette(paletteId) {
   syncPaletteSwatches();
 }
 
+function markSegGroup(selector, key, value) {
+  for (const button of document.querySelectorAll(selector)) {
+    const active = button.dataset[key] === value;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+}
+
+function syncSendHint() {
+  const mode = window.StudiumPrefs.current.sendKey;
+  $("input").placeholder =
+    mode === "enter"
+      ? "输入问题或答案。Enter 发送，Shift+Enter 换行。"
+      : "输入问题或答案。Ctrl+Enter 发送，Enter 换行。";
+}
+
+function syncPrefButtons() {
+  const prefs = window.StudiumPrefs.current;
+  markSegGroup(".seg-btn[data-reading]", "reading", prefs.reading);
+  markSegGroup(".seg-btn[data-motion-choice]", "motionChoice", prefs.motion);
+  markSegGroup(".seg-btn[data-trace-choice]", "traceChoice", prefs.trace);
+  markSegGroup(".seg-btn[data-sendkey-choice]", "sendkeyChoice", prefs.sendKey);
+  syncAppearanceButtons();
+}
+
+function applyPref(patch) {
+  window.StudiumPrefs.update(patch);
+  syncPrefButtons();
+  syncSendHint();
+}
+
+function resetGeneral() {
+  window.StudiumPrefs.update(window.StudiumPrefs.DEFAULTS);
+  const scheme = window.StudiumPalette;
+  scheme.apply("system", scheme.DEFAULT_PALETTE);
+  renderPaletteSwatches();
+  syncPrefButtons();
+  syncSendHint();
+  setStatus("通用设置已恢复默认");
+}
+
+function bindSettingsTabs() {
+  for (const tab of document.querySelectorAll(".settings-tab")) {
+    tab.addEventListener("click", () => {
+      for (const item of document.querySelectorAll(".settings-tab")) {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+      }
+      const target = `settings-${tab.dataset.settingsTab}`;
+      for (const panel of document.querySelectorAll(".settings-panel")) {
+        panel.classList.toggle("hidden", panel.id !== target);
+      }
+    });
+  }
+}
+
+function renderAbout(version) {
+  $("about-version").textContent = version ? `v${version}` : "—";
+  const outline = state.outline;
+  if (!outline) return;
+  $("about-course").textContent = `${outline.title}（${outline.status === "ready" ? "已发布" : "草稿"}）`;
+  const concepts = outline.modules.reduce((sum, module) => sum + module.concepts.length, 0);
+  $("about-scale").textContent = `${outline.modules.length} 个模块 · ${concepts} 个概念`;
+}
+
 function bind() {
   bindSplitters();
+  bindSettingsTabs();
   $("composer").addEventListener("submit", (event) => {
     event.preventDefault();
     submit();
@@ -771,7 +844,13 @@ function bind() {
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     if (event.isComposing || event.keyCode === 229) return;
-    if (event.shiftKey || event.ctrlKey || event.metaKey) {
+    const mode = window.StudiumPrefs.current.sendKey;
+    const modified = event.shiftKey || event.ctrlKey || event.metaKey;
+    const sends =
+      mode === "enter"
+        ? !modified
+        : (event.ctrlKey || event.metaKey) && !event.shiftKey;
+    if (!sends) {
       event.preventDefault();
       const start = input.selectionStart;
       const end = input.selectionEnd;
@@ -798,6 +877,8 @@ function bind() {
     $("settings-modal").classList.remove("hidden");
     syncAppearanceButtons();
     renderPaletteSwatches();
+    syncPrefButtons();
+    syncSendHint();
     await loadSettings();
   });
   $("close-settings").addEventListener("click", () => {
@@ -813,9 +894,22 @@ function bind() {
     await clearKey();
     setStatus("密钥已清除");
   });
-  document.querySelectorAll(".seg-btn").forEach((button) => {
+  for (const button of document.querySelectorAll(".seg-btn[data-appearance]")) {
     button.addEventListener("click", () => chooseAppearance(button.dataset.appearance));
-  });
+  }
+  for (const button of document.querySelectorAll(".seg-btn[data-reading]")) {
+    button.addEventListener("click", () => applyPref({ reading: button.dataset.reading }));
+  }
+  for (const button of document.querySelectorAll(".seg-btn[data-motion-choice]")) {
+    button.addEventListener("click", () => applyPref({ motion: button.dataset.motionChoice }));
+  }
+  for (const button of document.querySelectorAll(".seg-btn[data-trace-choice]")) {
+    button.addEventListener("click", () => applyPref({ trace: button.dataset.traceChoice }));
+  }
+  for (const button of document.querySelectorAll(".seg-btn[data-sendkey-choice]")) {
+    button.addEventListener("click", () => applyPref({ sendKey: button.dataset.sendkeyChoice }));
+  }
+  $("reset-general").addEventListener("click", resetGeneral);
   $("palette-swatches").addEventListener("click", (event) => {
     const button = event.target.closest(".swatch");
     if (button) choosePalette(button.dataset.palette);
@@ -834,6 +928,8 @@ async function init() {
   bind();
   syncAppearanceButtons();
   renderPaletteSwatches();
+  syncPrefButtons();
+  syncSendHint();
   try {
     await loadCourses();
     await loadOutline();
@@ -844,6 +940,7 @@ async function init() {
     const settings = await loadSettings();
     const health = await (await fetch("/health")).json();
     $("app-version").textContent = `v${health.version}`;
+    renderAbout(health.version);
     setStatus(settings.configured ? "就绪" : "未配置密钥，点右上角设置填写");
   } catch (error) {
     setStatus(`初始化失败：${error.message}`);
