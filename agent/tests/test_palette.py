@@ -50,3 +50,10 @@ def test_palette_ids_are_unique():
     data = report()
     ids = [row["id"] for row in data["rows"]]
     assert len(ids) == len(set(ids)) * 2
+
+
+def test_neutral_skin_leads_and_paper_is_the_default():
+    data = report()
+    assert data["order"][0] == "default", "默认皮肤必须排在第一位"
+    assert data["order"][1] == "paper", "纸白必须排在第二位"
+    assert data["default"] == "paper", "首次打开与恢复默认都应落在纸白"

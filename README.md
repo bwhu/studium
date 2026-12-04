@@ -26,7 +26,7 @@ A general chat assistant can explain a definition, but its words drift away from
 - Mastery tracking. `untouched`, `heard`, `solve`, `prove`, `transfer`, with upgrade conditions that can be reproduced from the attempt log.
 - Source location. Every concept records its lecture notes, problems, solutions, subtitles, and video id, so you can return to the original MIT OCW session.
 - Sessions and cost. Past sessions can be reopened, and every model call records tokens, unit price, cost, and latency.
-- Calm palettes and settings. Seven low-saturation skins, each with a light and a dark face, an appearance switch that follows the system, an optional paper grain, and a contrast check that runs in the test suite. The settings panel is split into general, model, and about; general also carries reading size, tool trace display, send key, and motion, all stored in the browser.
+- Calm palettes and settings. Seven low-saturation skins, each with a light and a dark face, and an appearance switch that follows the system. A pure black-and-white skin comes first, and the warm paper skin stands second as the flagship: it carries the paper grain and is what a first visit and a reset land on. A contrast check runs in the test suite. The settings panel is split into general, model, and about; general also carries reading size, tool trace display, send key, and motion, all stored in the browser.
 - Replaceable core. The agent core is a separate process that speaks JSON Lines over stdio, and swapping it leaves assets, tools, storage, and the frontend untouched.
 
 ## Architecture
@@ -168,7 +168,7 @@ cd ../agent
 python -m pytest -q
 ```
 
-The agent suite has 43 tests and the asset tool has 7. Agent tests run against a real MySQL instance: each test session creates `studium_test_<random>` and drops it afterwards. The end-to-end streaming test uses a local fake model service and covers core tool calls with results fed back into the loop. The four palette checks and the five preference checks call `node`, so it has to be on `PATH`.
+The agent suite has 44 tests and the asset tool has 7. Agent tests run against a real MySQL instance: each test session creates `studium_test_<random>` and drops it afterwards. The end-to-end streaming test uses a local fake model service and covers core tool calls with results fed back into the loop. The five palette checks and the five preference checks call `node`, so it has to be on `PATH`.
 
 ## Replacing the core
 

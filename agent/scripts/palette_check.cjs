@@ -35,4 +35,4 @@ const missing = palette.PALETTES.filter((item) => {
   return ["light", "dark"].some((face) => fields.some((field) => !item[face][field]));
 }).map((item) => item.id);
 
-console.log(JSON.stringify({ count: palette.PALETTES.length, missing, rows }, null, 2));
+console.log(JSON.stringify({ count: palette.PALETTES.length, default: palette.DEFAULT_PALETTE, order: palette.PALETTES.map((item) => item.id), missing, rows }, null, 2));

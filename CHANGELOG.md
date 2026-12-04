@@ -4,6 +4,25 @@ All notable changes to Studium are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- A `default` skin: pure black and white, no warm or cool cast. Surfaces, text, accent, and the semantic colours all sit on a grey ramp, so the interface separates layers by lightness alone. It is listed first in the settings panel.
+- `paper` becomes the flagship palette, listed second and pinned as `DEFAULT_PALETTE`, so a first visit and the general reset both land on it. `docs/appearance.md` records the order and the reason `default` is not the boot choice.
+
+### Changed
+
+- The drop shadow on the light face derives from the palette's own ink instead of a fixed warm brown, so a neutral skin no longer casts a tinted shadow.
+
+### Removed
+
+- The `stone` skin. `default` covers the neutral slot with a stricter reading of black and white, and keeping two near-neutral greys in a seven-slot row made the choice harder than it needed to be.
+
+### Fixed
+
+- `scripts/palette_check.cjs` reports the palette order and the boot palette, and `tests/test_palette.py` asserts that `default` leads, `paper` follows, and `paper` is the boot default.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

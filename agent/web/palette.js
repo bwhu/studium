@@ -45,6 +45,40 @@
 
   const PALETTES = [
     {
+      id: "default",
+      name: "默认",
+      note: "纯黑白灰，不带冷暖偏向，界面只用明度分层",
+      paper: false,
+      band: DEFAULT_BAND,
+      light: {
+        s0: "#ffffff", s1: "#fafafa", s2: "#f1f1f1", s3: "#e7e7e7", sidebar: "#f6f6f6",
+        text: "#2b2b2b", dim: "#555555", faint: "#767676", accent: "#1a1a1a", link: "#444444",
+        code: "#f0f0f0", add: "#2b2b2b", del: "#1a1a1a", warn: "#666666",
+      },
+      dark: {
+        s0: "#121212", s1: "#191919", s2: "#202020", s3: "#2a2a2a", sidebar: "#161616",
+        text: "#e0e0e0", dim: "#a4a4a4", faint: "#777777", accent: "#ededed", link: "#c4c4c4",
+        code: "#0b0b0b", add: "#e0e0e0", del: "#ffffff", warn: "#9c9c9c",
+      },
+    },
+    {
+      id: "paper",
+      name: "纸白",
+      note: "偏暖纸白，黄调明确，接近旧书书页，叠一层纸纹",
+      paper: true,
+      band: DEFAULT_BAND,
+      light: {
+        s0: "#f8f2e4", s1: "#fdf8ed", s2: "#f1ead9", s3: "#e8e0ca", sidebar: "#f4eedd",
+        text: "#3a3528", dim: "#66604c", faint: "#7d7660", accent: "#6b6452", link: "#4e5a60",
+        code: "#efe7d5", add: "#506c4b", del: "#905550", warn: "#8a6a2f",
+      },
+      dark: {
+        s0: "#211d15", s1: "#29251a", s2: "#332d20", s3: "#3e3728", sidebar: "#252117",
+        text: "#e6e4dd", dim: "#b7b2a4", faint: "#a09a8b", accent: "#b0a996", link: "#aab5bb",
+        code: "#1a1811", add: "#97b592", del: "#bf8c88", warn: "#dabb81",
+      },
+    },
+    {
       id: "warm-ink",
       name: "暖墨",
       note: "偏暖纸墨，深色端压暗，界面不出现纯白",
@@ -113,23 +147,6 @@
       },
     },
     {
-      id: "paper",
-      name: "纸白",
-      note: "偏暖纸白，黄调明确，接近旧书书页，叠一层纸纹",
-      paper: true,
-      band: DEFAULT_BAND,
-      light: {
-        s0: "#f8f2e4", s1: "#fdf8ed", s2: "#f1ead9", s3: "#e8e0ca", sidebar: "#f4eedd",
-        text: "#3a3528", dim: "#66604c", faint: "#7d7660", accent: "#6b6452", link: "#4e5a60",
-        code: "#efe7d5", add: "#506c4b", del: "#905550", warn: "#8a6a2f",
-      },
-      dark: {
-        s0: "#211d15", s1: "#29251a", s2: "#332d20", s3: "#3e3728", sidebar: "#252117",
-        text: "#e6e4dd", dim: "#b7b2a4", faint: "#a09a8b", accent: "#b0a996", link: "#aab5bb",
-        code: "#1a1811", add: "#97b592", del: "#bf8c88", warn: "#dabb81",
-      },
-    },
-    {
       id: "sky",
       name: "天青",
       note: "淡蓝底，冷色但不刺眼",
@@ -144,23 +161,6 @@
         s0: "#151b21", s1: "#1a2229", s2: "#202a33", s3: "#28343e", sidebar: "#171f25",
         text: "#dde1e6", dim: "#a4adb7", faint: "#8b95a0", accent: "#7ea5c9", link: "#90b6d5",
         code: "#11161a", add: "#8fb89d", del: "#bd8d89", warn: "#d1c08a",
-      },
-    },
-    {
-      id: "stone",
-      name: "素灰",
-      note: "中性灰，不带冷暖偏向，长时间看公式最省力",
-      paper: false,
-      band: DEFAULT_BAND,
-      light: {
-        s0: "#f1f0ed", s1: "#f8f7f4", s2: "#e8e7e3", s3: "#dedcd7", sidebar: "#ecebe7",
-        text: "#2e2e2c", dim: "#5f5f5c", faint: "#7b7b77", accent: "#55636b", link: "#46586a",
-        code: "#e6e5e1", add: "#4f6a52", del: "#8b5450", warn: "#7c6a35",
-      },
-      dark: {
-        s0: "#1c1c1b", s1: "#232322", s2: "#2b2b2a", s3: "#353533", sidebar: "#1f1f1e",
-        text: "#e2e1dd", dim: "#adaaa5", faint: "#93918d", accent: "#a3b0b8", link: "#a8bcc9",
-        code: "#161615", add: "#93b494", del: "#c08d88", warn: "#d2bf88",
       },
     },
   ];
@@ -200,14 +200,14 @@
       "--focus": alpha(s.link, 0.62),
       "--scroll": alpha(s.text, isDark ? 0.16 : 0.14),
       "--scroll-hover": alpha(s.text, isDark ? 0.26 : 0.22),
-      "--shadow": isDark ? alpha("#000000", 0.45) : alpha("#3a3226", 0.16),
+      "--shadow": isDark ? alpha("#000000", 0.45) : alpha(s.text, 0.16),
       "--overlay": isDark ? alpha(s.s0, 0.72) : alpha(s.s0, 0.66),
     };
   }
 
   const STORAGE = { appearance: "studium.appearance", palette: "studium.palette" };
   const APPEARANCES = ["system", "light", "dark"];
-  const DEFAULT_PALETTE = "warm-ink";
+  const DEFAULT_PALETTE = "paper";
 
   const PAPER_FIBER = `url("data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">' +
