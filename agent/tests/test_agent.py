@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from server.db import Database
 from server.loader import load_course
 from server.main import _close_open_calls, create_app
 from server.tools import ToolBox
-from server.tools.grading import ComputeError, compare_values
+from server.tools.grading import ComputeError, ComputeTimeout, compare_values
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,6 +53,47 @@ def test_grading_types_and_guard() -> None:
         pass
     else:
         raise AssertionError("unsafe expression accepted")
+
+
+def test_async_compare_times_out_without_blocking_loop(monkeypatch) -> None:
+    import server.tools.grading as grading
+
+    def slow_compare(left, right, kind, tolerance):
+        time.sleep(0.3)
+        return grading.CompareResult(True, "slow")
+
+    monkeypatch.setattr(grading, "_compare", slow_compare)
+
+    async def scenario() -> tuple[int, float]:
+        ticks = 0
+
+        async def ticker() -> None:
+            nonlocal ticks
+            while True:
+                await asyncio.sleep(0.01)
+                ticks += 1
+
+        task = asyncio.create_task(ticker())
+        started = time.monotonic()
+        try:
+            result = await grading.compare_values_async("1", "1", "scalar", timeout=5.0)
+        finally:
+            task.cancel()
+        return ticks, time.monotonic() - started
+
+    ticks, elapsed = asyncio.run(scenario())
+    assert ticks >= 5
+    assert elapsed >= 0.3
+
+    async def slow() -> None:
+        await grading.compare_values_async("1", "1", "scalar", timeout=0.05)
+
+    try:
+        asyncio.run(slow())
+    except ComputeTimeout:
+        pass
+    else:
+        raise AssertionError("timeout was not enforced")
 
 
 def test_toolbox_grade_and_attempts(db: Database) -> None:

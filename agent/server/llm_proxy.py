@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 from typing import AsyncIterator
@@ -34,6 +35,12 @@ class LlmProxy:
 
     def resolve(self) -> LlmSettings:
         current = self.settings.resolve()
+        if not current.configured:
+            raise LlmNotConfigured("模型密钥未配置")
+        return current
+
+    async def resolve_async(self) -> LlmSettings:
+        current = await asyncio.to_thread(self.settings.resolve)
         if not current.configured:
             raise LlmNotConfigured("模型密钥未配置")
         return current
@@ -78,9 +85,24 @@ class LlmProxy:
             latency_ms=latency_ms,
         )
 
+    async def _record_async(
+        self,
+        llm: LlmSettings,
+        session_id: str | None,
+        request_id: str | None,
+        purpose: str,
+        model: str,
+        usage: dict | None,
+        payload: dict,
+        latency_ms: int,
+    ) -> None:
+        await asyncio.to_thread(
+            self._record, llm, session_id, request_id, purpose, model, usage, payload, latency_ms
+        )
+
     async def chat_completions(self, request: Request):
         try:
-            llm = self.resolve()
+            llm = await self.resolve_async()
         except LlmNotConfigured as exc:
             return JSONResponse({"error": {"code": "LLM_NOT_CONFIGURED", "message": str(exc)}}, status_code=503)
         headers = self._headers(llm)
@@ -100,7 +122,7 @@ class LlmProxy:
             if response.status_code >= 400:
                 return Response(response.content, status_code=response.status_code, media_type="application/json")
             data = response.json()
-            self._record(llm, session_id, request_id, purpose, payload["model"], data.get("usage"), payload, latency)
+            await self._record_async(llm, session_id, request_id, purpose, payload["model"], data.get("usage"), payload, latency)
             return JSONResponse(data)
 
         client = httpx.AsyncClient(timeout=None)
@@ -137,7 +159,7 @@ class LlmProxy:
                 await upstream.aclose()
                 await client.aclose()
                 latency = int((time.monotonic() - started) * 1000)
-                self._record(llm, session_id, request_id, purpose, payload["model"], usage, payload, latency)
+                await self._record_async(llm, session_id, request_id, purpose, payload["model"], usage, payload, latency)
 
         return StreamingResponse(relay(), media_type="text/event-stream")
 
@@ -148,7 +170,7 @@ class LlmProxy:
         session_id: str | None = None,
         temperature: float = 0.1,
     ) -> str:
-        llm = self.resolve()
+        llm = await self.resolve_async()
         payload = {
             "model": llm.model,
             "messages": messages,
@@ -161,5 +183,5 @@ class LlmProxy:
         latency = int((time.monotonic() - started) * 1000)
         response.raise_for_status()
         data = response.json()
-        self._record(llm, session_id, None, purpose, payload["model"], data.get("usage"), payload, latency)
+        await self._record_async(llm, session_id, None, purpose, payload["model"], data.get("usage"), payload, latency)
         return data["choices"][0]["message"]["content"] or ""

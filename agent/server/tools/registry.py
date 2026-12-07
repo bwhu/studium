@@ -1,15 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any, Callable
 
 from ..db import Database
 from ..db.clock import iso
 from ..llm_proxy import LlmProxy
 from ..models import MASTERY_ORDER, CourseIndex, Problem
-from .grading import ComputeError, compare_values
+from .grading import ComputeError, compare_values_async
 
 
 class ToolError(RuntimeError):
@@ -177,7 +178,7 @@ class ToolBox:
         }
 
     async def dispatch(self, name: str, args: dict, session_id: str) -> dict:
-        handlers: dict[str, Callable[..., Any]] = {
+        blocking: dict[str, Callable[..., Any]] = {
             "course_list": self._course_list,
             "course_outline": self._course_outline,
             "concept_get": self._concept_get,
@@ -185,20 +186,23 @@ class ToolBox:
             "concept_search": self._concept_search,
             "source_locate": self._source_locate,
             "problem_pick": lambda **kw: self._problem_pick(session_id=session_id, **kw),
-            "problem_grade": lambda **kw: self._problem_grade(session_id=session_id, **kw),
-            "verify_compute": self._verify_compute,
             "progress_get": self._progress_get,
             "progress_update": self._progress_update,
             "session_note": lambda **kw: self._session_note(session_id=session_id, **kw),
             "study_notes_get": self._study_notes_get,
             "attempts_recent": self._attempts_recent,
         }
-        handler = handlers.get(name)
+        awaiting: dict[str, Callable[..., Any]] = {
+            "problem_grade": lambda **kw: self._problem_grade(session_id=session_id, **kw),
+            "verify_compute": self._verify_compute,
+        }
+        if name in awaiting:
+            result = await awaiting[name](**args)
+            return self._trim(result)
+        handler = blocking.get(name)
         if not handler:
             raise ToolError("TOOL_NOT_FOUND", f"unknown tool: {name}")
-        result = handler(**args)
-        if isinstance(result, Awaitable):
-            result = await result
+        result = await asyncio.to_thread(handler, **args)
         return self._trim(result)
 
     def _course_list(self) -> dict:
@@ -328,11 +332,13 @@ class ToolBox:
         chosen = (unseen or problems)[: min(max(n, 1), 5)]
         return {"problems": [item.public() for item in chosen]}
 
-    def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
+    async def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
         if problem.type == "compute":
             if answer.get("type") != "compute" or not isinstance(answer.get("expr"), str):
                 raise ToolError("INVALID_SUBMISSION", "compute submission requires type=compute and expr")
-            result = compare_values(answer["expr"], problem.answer_expr or "", problem.answer_kind or "scalar", problem.tolerance)
+            result = await compare_values_async(
+                answer["expr"], problem.answer_expr or "", problem.answer_kind or "scalar", problem.tolerance
+            )
             return result.equal, [], [], result.detail
         if problem.type == "choice":
             if answer.get("type") != "choice" or not isinstance(answer.get("index"), int):
@@ -357,10 +363,12 @@ class ToolBox:
             detail = f"rubric covered {len(passed)} of {len(problem.rubric)}"
         else:
             try:
-                correct, passed, failed, detail = self._grade_answer(problem, answer)
+                correct, passed, failed, detail = await self._grade_answer(problem, answer)
             except ComputeError as exc:
                 raise ToolError("COMPUTE_ERROR", str(exc)) from exc
-        attempt = self.db.progress.record_attempt(session_id, course_id, problem.id, answer, correct, passed, failed)
+        attempt = await asyncio.to_thread(
+            self.db.progress.record_attempt, session_id, course_id, problem.id, answer, correct, passed, failed
+        )
         return {
             "attempt_id": attempt.id,
             "correct": correct,
@@ -390,10 +398,10 @@ class ToolBox:
         failed = [item for i, item in enumerate(problem.rubric) if i not in covered]
         return passed, failed
 
-    def _verify_compute(self, course_id: str, expr: str, expect: str, kind: str = "scalar") -> dict:
+    async def _verify_compute(self, course_id: str, expr: str, expect: str, kind: str = "scalar") -> dict:
         self._index(course_id)
         try:
-            result = compare_values(expr, expect, kind)
+            result = await compare_values_async(expr, expect, kind)
         except ComputeError as exc:
             raise ToolError("COMPUTE_ERROR", str(exc)) from exc
         return {"equal": result.equal, "detail": result.detail}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import concurrent.futures
 from dataclasses import dataclass
 from typing import Any
@@ -13,6 +14,8 @@ MAX_EXPRESSION_CHARS = 1000
 MAX_AST_NODES = 200
 MAX_EXPONENT = 100
 COMPUTE_TIMEOUT_SECONDS = 5.0
+
+_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="studium-compute")
 
 _ALLOWED_NODES = (
     ast.Expression,
@@ -189,12 +192,11 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
 
 
 def _run(func: Any, *args: Any, timeout: float) -> Any:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
-        future = executor.submit(func, *args)
-        try:
-            return future.result(timeout=timeout)
-        except concurrent.futures.TimeoutError as exc:
-            raise ComputeTimeout(f"computation exceeded {timeout:g}s") from exc
+    future = _EXECUTOR.submit(func, *args)
+    try:
+        return future.result(timeout=timeout)
+    except concurrent.futures.TimeoutError as exc:
+        raise ComputeTimeout(f"computation exceeded {timeout:g}s") from exc
 
 
 def compare_values(
@@ -207,3 +209,21 @@ def compare_values(
     left = parse_value(student, kind)
     right = parse_value(expected, kind)
     return _run(_compare, left, right, kind, tolerance, timeout=timeout)
+
+
+async def compare_values_async(
+    student: str,
+    expected: str,
+    kind: str,
+    tolerance: dict[str, float] | None = None,
+    timeout: float = COMPUTE_TIMEOUT_SECONDS,
+) -> CompareResult:
+    left = parse_value(student, kind)
+    right = parse_value(expected, kind)
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(_compare, left, right, kind, tolerance),
+            timeout=timeout,
+        )
+    except asyncio.TimeoutError as exc:
+        raise ComputeTimeout(f"computation exceeded {timeout:g}s") from exc

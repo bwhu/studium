@@ -241,7 +241,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         index = request.app.state.indexes.get(course_id)
         if not index:
             raise HTTPException(404, "course not found")
-        mastery = request.app.state.db.progress.mastery_map(course_id)
+        mastery = await asyncio.to_thread(request.app.state.db.progress.mastery_map, course_id)
         return {
             "course_id": course_id,
             "title": index.meta.title,
@@ -285,10 +285,10 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     @app.get("/api/sessions")
     async def list_sessions(request: Request, course_id: str | None = None):
         state = request.app.state
-        sessions = state.db.sessions.find_all(course_id)
-        counts = state.db.transcript.counts()
-        turns = state.db.transcript.turn_counts()
-        previews = state.db.transcript.previews()
+        sessions = await asyncio.to_thread(state.db.sessions.find_all, course_id)
+        counts = await asyncio.to_thread(state.db.transcript.counts)
+        turns = await asyncio.to_thread(state.db.transcript.turn_counts)
+        previews = await asyncio.to_thread(state.db.transcript.previews)
         return {
             "sessions": [
                 _session_json(
@@ -308,25 +308,20 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
             raise HTTPException(404, "course not found")
         session_id = uuid.uuid4().hex[:16]
         title = payload.get("title") or request.app.state.indexes[course_id].meta.title
-        session = request.app.state.db.sessions.create(session_id, course_id, title)
+        session = await asyncio.to_thread(request.app.state.db.sessions.create, session_id, course_id, title)
         return _session_json(session)
 
     @app.get("/api/sessions/{session_id}/messages")
     async def session_messages(session_id: str, request: Request):
         state = request.app.state
-        session = state.db.sessions.get(session_id)
+        session = await asyncio.to_thread(state.db.sessions.get, session_id)
         if not session:
             raise HTTPException(404, "session not found")
-        messages = _turns(
-            [
-                item
-                for item in state.db.transcript.history(session_id)
-                if item.role in {"user", "assistant", "tool"}
-            ]
-        )
-        counts = state.db.transcript.counts([session_id])
-        turns = state.db.transcript.turn_counts([session_id])
-        previews = state.db.transcript.previews([session_id])
+        rows = await asyncio.to_thread(state.db.transcript.history, session_id)
+        messages = _turns([item for item in rows if item.role in {"user", "assistant", "tool"}])
+        counts = await asyncio.to_thread(state.db.transcript.counts, [session_id])
+        turns = await asyncio.to_thread(state.db.transcript.turn_counts, [session_id])
+        previews = await asyncio.to_thread(state.db.transcript.previews, [session_id])
         title = _session_title(session, previews.get(session_id), state.indexes)
         return {
             "session": _session_json(session, counts.get(session_id, 0), title, turns.get(session_id, 0)),
@@ -335,7 +330,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     @app.get("/api/costs")
     async def costs(request: Request):
-        return request.app.state.db.billing.summary()
+        return await asyncio.to_thread(request.app.state.db.billing.summary)
 
     @app.post("/api/sessions/{session_id}/stop")
     async def stop(session_id: str, request: Request):
@@ -349,28 +344,33 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     @app.post("/api/chat/stream")
     async def chat_stream(payload: ChatRequest, request: Request):
         state = request.app.state
-        session = state.db.sessions.get(payload.session_id)
+        session = await asyncio.to_thread(state.db.sessions.get, payload.session_id)
         if not session:
             raise HTTPException(404, "session not found")
         if not payload.text.strip():
             raise HTTPException(400, "empty message")
-        if not state.settings.resolve().configured:
+        settings = await asyncio.to_thread(state.settings.resolve)
+        if not settings.configured:
             raise HTTPException(503, "模型密钥未配置，请在前端设置面板填写")
 
         lock = state.locks.setdefault(payload.session_id, asyncio.Lock())
         async with lock:
             history = await state.context.prepare(payload.session_id)
             user_payload = {"role": "user", "content": payload.text}
-            state.db.transcript.append(payload.session_id, "user", payload.text, user_payload)
+            await asyncio.to_thread(
+                state.db.transcript.append, payload.session_id, "user", payload.text, user_payload
+            )
             if session.title in (None, "", state.indexes[session.course_id].meta.title):
-                state.db.sessions.rename(payload.session_id, _title_from_text(payload.text))
+                await asyncio.to_thread(
+                    state.db.sessions.rename, payload.session_id, _title_from_text(payload.text)
+                )
             adapter = JsonLinesAdapter(
                 config=state.config,
                 session_id=payload.session_id,
                 system=state.system,
                 tools=state.toolbox.schemas(),
                 history=history,
-                model=state.settings.resolve().model,
+                model=settings.model,
             )
             await adapter.start()
             state.adapters[payload.session_id] = adapter
@@ -405,14 +405,17 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             content = "".join(text_buffer)
                             payload_data = {"role": "assistant", "content": content, "tool_calls": calls}
                             if assistant_message_id is None:
-                                assistant_message_id = state.db.transcript.append(
+                                assistant_message_id = await asyncio.to_thread(
+                                    state.db.transcript.append,
                                     payload.session_id,
                                     "assistant",
                                     content,
                                     payload_data,
                                 )
                             else:
-                                state.db.transcript.update(assistant_message_id, content, payload_data)
+                                await asyncio.to_thread(
+                                    state.db.transcript.update, assistant_message_id, content, payload_data
+                                )
                             yield _sse({**event, "phase": "start", "is_error": False})
                             try:
                                 result = await state.toolbox.dispatch(
@@ -432,7 +435,8 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                 )
                                 is_error = True
                             await adapter.send_tool_result(event["id"], result_content, is_error)
-                            state.db.transcript.append(
+                            await asyncio.to_thread(
+                                state.db.transcript.append,
                                 payload.session_id,
                                 "tool",
                                 result_content,
@@ -446,7 +450,8 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                         elif event_type == "step":
                             content = "".join(text_buffer)
                             if assistant_message_id is not None:
-                                state.db.transcript.update(
+                                await asyncio.to_thread(
+                                    state.db.transcript.update,
                                     assistant_message_id,
                                     content,
                                     {"role": "assistant", "content": content, "tool_calls": calls},
@@ -458,13 +463,15 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                         elif event_type == "done":
                             content = "".join(text_buffer)
                             if assistant_message_id is not None:
-                                state.db.transcript.update(
+                                await asyncio.to_thread(
+                                    state.db.transcript.update,
                                     assistant_message_id,
                                     content,
                                     {"role": "assistant", "content": content, "tool_calls": calls},
                                 )
                             elif content:
-                                state.db.transcript.append(
+                                await asyncio.to_thread(
+                                    state.db.transcript.append,
                                     payload.session_id,
                                     "assistant",
                                     content,
@@ -488,7 +495,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     logger.exception("chat stream failed")
                     yield _sse({"type": "error", "message": str(exc)})
                 finally:
-                    _close_open_calls(state.db, payload.session_id, open_calls)
+                    await asyncio.to_thread(_close_open_calls, state.db, payload.session_id, open_calls)
                     await _dispose_adapter(state, payload.session_id, adapter)
 
             return StreamingResponse(
@@ -499,9 +506,9 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     @app.get("/health")
     async def health(request: Request):
-        current = request.app.state.settings.resolve()
+        current = await asyncio.to_thread(request.app.state.settings.resolve)
         try:
-            database = request.app.state.db.health()
+            database = await asyncio.to_thread(request.app.state.db.health)
         except DbError as exc:
             database = {"ok": False, "error": str(exc)}
         return {
@@ -515,12 +522,13 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     @app.get("/api/settings")
     async def read_settings(request: Request):
-        return request.app.state.settings.public_view()
+        return await asyncio.to_thread(request.app.state.settings.public_view)
 
     @app.put("/api/settings")
     async def write_settings(payload: SettingsUpdate, request: Request):
         try:
-            return request.app.state.settings.update(
+            return await asyncio.to_thread(
+                request.app.state.settings.update,
                 api_key=payload.api_key,
                 model=payload.model,
                 base_url=payload.base_url,

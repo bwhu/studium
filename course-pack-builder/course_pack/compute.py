@@ -14,6 +14,8 @@ MAX_AST_NODES = 200
 MAX_EXPONENT = 100
 TIMEOUT_SECONDS = 5.0
 
+_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="course-pack-compute")
+
 _ALLOWED_NODES = (
     ast.Expression,
     ast.Constant,
@@ -192,12 +194,11 @@ def compare_values(
 
 
 def _run_with_timeout(func: Any, *args: Any, timeout: float) -> Any:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
-        future = executor.submit(func, *args)
-        try:
-            return future.result(timeout=timeout)
-        except concurrent.futures.TimeoutError as exc:
-            raise ComputeTimeout(f"computation exceeded {timeout:g}s") from exc
+    future = _EXECUTOR.submit(func, *args)
+    try:
+        return future.result(timeout=timeout)
+    except concurrent.futures.TimeoutError as exc:
+        raise ComputeTimeout(f"computation exceeded {timeout:g}s") from exc
 
 
 def check_problem(problem: Any) -> CompareResult:

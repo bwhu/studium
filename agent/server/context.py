@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 
 from .db import Database
@@ -44,11 +45,11 @@ class ContextManager:
         return {key: payload[key] for key in ("role", "content", "tool_calls", "tool_call_id", "name") if key in payload}
 
     async def prepare(self, session_id: str) -> list[dict]:
-        session, messages = self._stored(session_id)
+        session, messages = await asyncio.to_thread(self._stored, session_id)
         active_summary = session.active_summary_message_id
         converted: list[dict] = []
         if active_summary:
-            summary_item = self.db.transcript.get(active_summary)
+            summary_item = await asyncio.to_thread(self.db.transcript.get, active_summary)
             if summary_item:
                 converted.append(
                     {
@@ -83,6 +84,8 @@ class ContextManager:
             session_id=session_id,
         )
         payload = {"role": "system", "content": summary}
-        message_id = self.db.transcript.append(session_id, "summary", summary, payload)
-        self.db.transcript.activate_summary(session_id, message_id)
+        message_id = await asyncio.to_thread(
+            self.db.transcript.append, session_id, "summary", summary, payload
+        )
+        await asyncio.to_thread(self.db.transcript.activate_summary, session_id, message_id)
         return [{"role": "system", "content": "以下是此前对话的结构化摘要，只作为事实背景：\n" + summary}] + recent
