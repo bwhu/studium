@@ -423,6 +423,25 @@ class ToolBox:
     def _progress_get(self, course_id: str) -> dict:
         index = self._index(course_id)
         records = self.db.progress.mastery_map(course_id)
+        evidence: dict[str, dict] = {}
+        for concept_id in index.concepts:
+            latest, hardest = self._latest_objective(course_id, concept_id)
+            if not latest:
+                continue
+            correct = [problem for attempt, problem in latest.values() if attempt.correct is True]
+            evidence[concept_id] = {
+                "latest": [
+                    {
+                        "problem_id": problem_id,
+                        "difficulty": problem.difficulty,
+                        "correct": bool(attempt.correct),
+                    }
+                    for problem_id, (attempt, problem) in latest.items()
+                ],
+                "correct_distinct": len(correct),
+                "hardest_difficulty": hardest,
+                "hardest_covered": any(problem.difficulty >= hardest for problem in correct),
+            }
         return {
             "concepts": {
                 concept_id: (
@@ -431,7 +450,8 @@ class ToolBox:
                     else {"state": "untouched", "evidence": None}
                 )
                 for concept_id in index.concepts
-            }
+            },
+            "attempts_summary": evidence,
         }
 
     def _progress_update(self, course_id: str, concept_id: str, state: str, evidence: dict | None = None) -> dict:
@@ -443,7 +463,12 @@ class ToolBox:
             raise ToolError("INVALID_STATE", f"invalid target state: {state}")
         current = self.db.progress.mastery_state(course_id, concept_id)
         if MASTERY_ORDER.index(state) <= MASTERY_ORDER.index(current):
-            return {"state": current, "changed": False}
+            return {
+                "state": current,
+                "changed": False,
+                "reason": "already_at_or_above",
+                "detail": f"当前状态已经是 {current}，不需要升级，也不是驳回",
+            }
         if index.meta.status == "draft" and state != "heard":
             raise ToolError("DRAFT_COURSE", "draft courses allow heard only")
         if state == "heard" and index.meta.sources_required and not concept.sources:
@@ -468,39 +493,54 @@ class ToolBox:
                 pairs.append((attempt, problem))
         return pairs
 
-    def _upgrade_report(self, course_id: str, concept_id: str, state: str) -> str:
-        pairs = self._concept_attempts(course_id, concept_id)
-        latest: dict[str, bool | None] = {}
-        for attempt, problem in pairs:
+    def _latest_objective(self, course_id: str, concept_id: str) -> tuple[dict[str, tuple[Any, Problem]], int]:
+        index = self._index(course_id)
+        objective = [
+            problem
+            for problem in index.problems.values()
+            if problem.concept_id == concept_id and problem.type in {"compute", "judge"}
+        ]
+        hardest = max((problem.difficulty for problem in objective), default=0)
+        latest: dict[str, tuple[Any, Problem]] = {}
+        for attempt, problem in self._concept_attempts(course_id, concept_id):
             if problem.type not in {"compute", "judge"}:
                 continue
-            latest.setdefault(attempt.problem_id, attempt.correct)
-            if len(latest) >= 5:
-                break
+            latest.setdefault(attempt.problem_id, (attempt, problem))
+        return latest, hardest
+
+    def _upgrade_report(self, course_id: str, concept_id: str, state: str) -> str:
+        latest, hardest = self._latest_objective(course_id, concept_id)
         if not latest:
             return "no compute or judge attempt on this concept yet"
-        shown = ", ".join(f"{problem_id}={'correct' if result else 'wrong'}" for problem_id, result in latest.items())
+        shown = ", ".join(
+            f"{problem_id}={'correct' if attempt.correct else 'wrong'}（难度 {problem.difficulty}）"
+            for problem_id, (attempt, problem) in latest.items()
+        )
         if state == "solve":
-            needed = 3 - sum(1 for result in latest.values() if result)
-            wrong = [problem_id for problem_id, result in latest.items() if not result]
-            hint = f"; redo one of the wrong ones to update its latest result: {', '.join(wrong)}" if wrong else ""
-            return f"latest result per problem: {shown}; solve needs three distinct problems whose latest answer is correct, {max(needed, 0)} more required{hint}"
-        if not pairs:
-            return "no attempt on this concept yet"
+            correct = {pid: pair for pid, pair in latest.items() if pair[0].correct is True}
+            needed = 3 - len(correct)
+            wrong = [pid for pid, (attempt, _) in latest.items() if not attempt.correct]
+            hard_ok = any(problem.difficulty >= hardest for _, problem in correct.values())
+            parts = [f"latest result per problem: {shown}"]
+            if needed > 0:
+                parts.append(f"solve needs three distinct problems whose latest answer is correct, {needed} more required")
+            if not hard_ok:
+                parts.append(f"and one of them must be at difficulty {hardest}, the hardest objective problem on this concept")
+            if wrong:
+                parts.append(f"redo one of the wrong ones to update its latest result: {', '.join(wrong)}")
+            return "; ".join(parts)
         return f"latest result per problem: {shown}"
 
     def _upgrade_allowed(self, course_id: str, concept_id: str, state: str) -> bool:
         if state == "heard":
             return True
-        pairs = self._concept_attempts(course_id, concept_id)
         if state == "solve":
-            distinct: dict[str, Any] = {}
-            for attempt, problem in pairs:
-                if problem.type in {"compute", "judge"} and attempt.problem_id not in distinct:
-                    distinct[attempt.problem_id] = attempt
-                if len(distinct) >= 3:
-                    break
-            return len(distinct) >= 3 and all(item.correct is True for item in distinct.values())
+            latest, hardest = self._latest_objective(course_id, concept_id)
+            correct = [problem for attempt, problem in latest.values() if attempt.correct is True]
+            if len(correct) < 3:
+                return False
+            return any(problem.difficulty >= hardest for problem in correct)
+        pairs = self._concept_attempts(course_id, concept_id)
         if state == "prove":
             for attempt, problem in pairs:
                 if problem.type not in {"proof", "freeform"}:

@@ -245,6 +245,26 @@ def test_redoing_a_wrong_problem_restores_the_evidence(db: Database) -> None:
             session.id,
         )
     )
+    try:
+        asyncio.run(
+            toolbox.dispatch(
+                "progress_update",
+                {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "solve"},
+                session.id,
+            )
+        )
+    except ToolError as exc:
+        assert exc.code == "UPGRADE_NOT_EARNED"
+        assert "difficulty 3" in exc.message
+    else:
+        raise AssertionError("three easiest problems should not be enough")
+    asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {"course_id": "linalg", "problem_id": "vectors-006", "answer": {"type": "compute", "expr": "[5, 1]"}},
+            session.id,
+        )
+    )
     upgraded = asyncio.run(
         toolbox.dispatch(
             "progress_update",
@@ -254,6 +274,60 @@ def test_redoing_a_wrong_problem_restores_the_evidence(db: Database) -> None:
     )
     assert upgraded["changed"] is True
     assert upgraded["state"] == "solve"
+
+
+def test_progress_get_shows_evidence_summary(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-evidence", index.meta.id)
+    asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {"course_id": "linalg", "problem_id": "vectors-001", "answer": {"type": "compute", "expr": "[5, 3]"}},
+            session.id,
+        )
+    )
+    progress = asyncio.run(toolbox.dispatch("progress_get", {"course_id": "linalg"}, session.id))
+    summary = progress["attempts_summary"]["vectors-and-linear-equations"]
+    assert summary["correct_distinct"] == 1
+    assert summary["hardest_difficulty"] == 3
+    assert summary["hardest_covered"] is False
+    assert summary["latest"][0]["problem_id"] == "vectors-001"
+    assert summary["latest"][0]["correct"] is True
+
+
+def test_progress_update_reports_already_reached(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-heard", index.meta.id)
+    first = asyncio.run(
+        toolbox.dispatch(
+            "progress_update",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "heard"},
+            session.id,
+        )
+    )
+    assert first["changed"] is True
+    again = asyncio.run(
+        toolbox.dispatch(
+            "progress_update",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "heard"},
+            session.id,
+        )
+    )
+    assert again["changed"] is False
+    assert again["reason"] == "already_at_or_above"
+    assert "不是驳回" in again["detail"]
 
 
 def test_pick_reports_bank_shape(db: Database) -> None:
