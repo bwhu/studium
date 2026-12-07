@@ -17,15 +17,15 @@ $$A^{-1}=\frac{C^{T}}{\det A}.$$
 
 注意转置：$A$ 的第一行余子式放进 $A^{-1}$ 的第一列。验证方式是检查 $AC^{T}=(\det A)I$。
 
-克拉默法则给出 $A\boldsymbol{x}=\boldsymbol{b}$ 的分量公式：
+克拉默法则给出 $A\vec{x}=\vec{b}$ 的分量公式：
 
 $$x_j=\frac{\det A_j}{\det A},$$
 
-其中 $A_j$ 是把 $A$ 的第 $j$ 列换成 $\boldsymbol{b}$ 得到的矩阵。行列式的几何含义是线性变换对体积的缩放倍数，$|\det A|$ 等于 $A$ 的列向量张成的平行体的体积。
+其中 $A_j$ 是把 $A$ 的第 $j$ 列换成 $\vec{b}$ 得到的矩阵。行列式的几何含义是线性变换对体积的缩放倍数，$|\det A|$ 等于 $A$ 的列向量张成的平行体的体积。
 
 ## intuition
 
-克拉默法则把解方程变成算行列式。它的价值不在于计算效率，而在于揭示解对数据的依赖关系：每个分量都是 $\boldsymbol{b}$ 的线性函数，分母是 $\det A$。
+克拉默法则把解方程变成算行列式。它的价值不在于计算效率，而在于揭示解对数据的依赖关系：每个分量都是 $\vec{b}$ 的线性函数，分母是 $\det A$。
 
 体积解释让行列式的许多性质变得显然。列向量线性相关时平行体被压扁，体积为零，行列式为零；交换两列相当于改变定向，体积不变但符号翻转。
 
@@ -43,9 +43,9 @@ $$A^{-1}=\frac{1}{-2}\begin{bmatrix}4&-2\\-3&1\end{bmatrix}=\begin{bmatrix}-2&1\
 
 ## counterexample
 
-$\det A=0$ 时克拉默法则失效。此时分母为零，$A\boldsymbol{x}=\boldsymbol{b}$ 要么无解要么有无穷多解，不存在唯一解。例如
+$\det A=0$ 时克拉默法则失效。此时分母为零，$A\vec{x}=\vec{b}$ 要么无解要么有无穷多解，不存在唯一解。例如
 
-$$A=\begin{bmatrix}1&2\\2&4\end{bmatrix},\qquad \boldsymbol{b}=\begin{bmatrix}1\\3\end{bmatrix},$$
+$$A=\begin{bmatrix}1&2\\2&4\end{bmatrix},\qquad \vec{b}=\begin{bmatrix}1\\3\end{bmatrix},$$
 
 $\det A=0$，两个方程矛盾。
 

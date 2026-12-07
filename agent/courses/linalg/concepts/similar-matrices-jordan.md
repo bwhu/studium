@@ -21,9 +21,9 @@ $$B=M^{-1}AM.$$
 
 对任意矩阵 $A$，若其列线性无关，则 $A^{T}A$ 是对称正定矩阵，因为
 
-$$\boldsymbol{x}^{T}A^{T}A\boldsymbol{x}=\lVert A\boldsymbol{x}\rVert^{2},$$
+$$\vec{x}^{T}A^{T}A\vec{x}=\lVert A\vec{x}\rVert^{2},$$
 
-列满秩时只有 $\boldsymbol{x}=\boldsymbol{0}$ 才使它为零。
+列满秩时只有 $\vec{x}=\vec{0}$ 才使它为零。
 
 ## intuition
 

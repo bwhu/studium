@@ -27,7 +27,7 @@ $$A^{+}=V\Sigma^{+}U^{T},$$
 
 ## intuition
 
-左逆与右逆是「尽可能接近逆」的产物。列满秩时 $A$ 的列独立，$A\boldsymbol{x}=\boldsymbol{b}$ 至多一个解，左逆把 $\boldsymbol{b}$ 映到那个解（若存在），映不到的部分被投影掉。
+左逆与右逆是「尽可能接近逆」的产物。列满秩时 $A$ 的列独立，$A\vec{x}=\vec{b}$ 至多一个解，左逆把 $\vec{b}$ 映到那个解（若存在），映不到的部分被投影掉。
 
 伪逆统一了所有情形。四条 Moore-Penrose 条件
 
@@ -45,7 +45,7 @@ $$A=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},$$
 
 $$A^{T}A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad (A^{T}A)^{-1}=\frac{1}{3}\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.$$
 
-于是左逆 $A_{\text{left}}^{-1}=(A^{T}A)^{-1}A^{T}$ 是 $2\times 3$ 矩阵，用它左乘 $A$ 得到 $2\times 2$ 单位矩阵。这个左逆正是最小二乘解 $\boldsymbol{x}=(A^{T}A)^{-1}A^{T}\boldsymbol{b}$ 的系数矩阵。
+于是左逆 $A_{\text{left}}^{-1}=(A^{T}A)^{-1}A^{T}$ 是 $2\times 3$ 矩阵，用它左乘 $A$ 得到 $2\times 2$ 单位矩阵。这个左逆正是最小二乘解 $\vec{x}=(A^{T}A)^{-1}A^{T}\vec{b}$ 的系数矩阵。
 
 ## counterexample
 
@@ -55,7 +55,7 @@ $$A^{T}A=\begin{bmatrix}2&2\\2&2\end{bmatrix}$$
 
 奇异，左逆公式失效。
 
-这类矩阵既没有左逆也没有右逆。它对应的方程 $A\boldsymbol{x}=\boldsymbol{b}$ 要么无解要么有无穷多解，只能用伪逆取其中长度最小的解。
+这类矩阵既没有左逆也没有右逆。它对应的方程 $A\vec{x}=\vec{b}$ 要么无解要么有无穷多解，只能用伪逆取其中长度最小的解。
 
 ## misconception
 

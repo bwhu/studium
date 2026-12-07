@@ -11,13 +11,13 @@ review: approved
 
 ## definition
 
-对方阵 $A$，若存在非零向量 $\boldsymbol{x}$ 与数 $\lambda$ 使
+对方阵 $A$，若存在非零向量 $\vec{x}$ 与数 $\lambda$ 使
 
-$$A\boldsymbol{x}=\lambda\boldsymbol{x},$$
+$$A\vec{x}=\lambda\vec{x},$$
 
-则称 $\boldsymbol{x}$ 是 $A$ 的特征向量，$\lambda$ 是对应的特征值。$A\boldsymbol{x}$ 与 $\boldsymbol{x}$ 平行，长度按 $\lambda$ 缩放，方向保持或反向。
+则称 $\vec{x}$ 是 $A$ 的特征向量，$\lambda$ 是对应的特征值。$A\vec{x}$ 与 $\vec{x}$ 平行，长度按 $\lambda$ 缩放，方向保持或反向。
 
-把等式改写为 $(A-\lambdaI)\boldsymbol{x}=\boldsymbol{0}$。要有非零解，$A-\lambdaI$ 必须奇异，即
+把等式改写为 $(A-\lambdaI)\vec{x}=\vec{0}$。要有非零解，$A-\lambdaI$ 必须奇异，即
 
 $$\det(A-\lambdaI)=0,$$
 

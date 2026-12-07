@@ -11,7 +11,7 @@ review: approved
 
 ## definition
 
-设旧基为 $\boldsymbol{e}_1,\dots,\boldsymbol{e}_n$、新基为 $\boldsymbol{s}_1,\dots,\boldsymbol{s}_n$，把新基向量按列排成矩阵 $S$。向量在两组基下的坐标由 $\boldsymbol{x}=S\boldsymbol{x}'$ 联系，即 $\boldsymbol{x}'=S^{-1}\boldsymbol{x}$。同一个线性变换 $T$ 在新基下的矩阵为 $B=S^{-1}AS$，其中 $A$ 是它在旧基下的矩阵。
+设旧基为 $\vec{e}_1,\dots,\vec{e}_n$、新基为 $\vec{s}_1,\dots,\vec{s}_n$，把新基向量按列排成矩阵 $S$。向量在两组基下的坐标由 $\vec{x}=S\vec{x}'$ 联系，即 $\vec{x}'=S^{-1}\vec{x}$。同一个线性变换 $T$ 在新基下的矩阵为 $B=S^{-1}AS$，其中 $A$ 是它在旧基下的矩阵。
 
 $A$ 与 $B$ 因此相似，具有相同的特征值、迹与行列式。若新基由 $A$ 的特征向量组成，则 $B$ 是对角矩阵。
 
@@ -41,7 +41,7 @@ $$S^{-1}AS=\begin{bmatrix}1&0\\0&-1\end{bmatrix}.$$
 
 ## counterexample
 
-若选的新向量线性相关，例如把 $S$ 取成 $\begin{bmatrix}1&1\\1&1\end{bmatrix}$，则 $S$ 不可逆，$\boldsymbol{x}'=S^{-1}\boldsymbol{x}$ 无意义，换基失败。所以新基必须是线性无关的一组向量。
+若选的新向量线性相关，例如把 $S$ 取成 $\begin{bmatrix}1&1\\1&1\end{bmatrix}$，则 $S$ 不可逆，$\vec{x}'=S^{-1}\vec{x}$ 无意义，换基失败。所以新基必须是线性无关的一组向量。
 
 另一个失效情形是基虽然无关但严重病态，几乎共线。此时 $S^{-1}$ 的元素极大，数值计算中换基会放大误差。
 

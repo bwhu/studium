@@ -41,7 +41,7 @@ $$S^{-1}AS=\begin{bmatrix}1&0\\0&-1\end{bmatrix}=\Lambda.$$
 
 $$A=\begin{bmatrix}1&1\\0&1\end{bmatrix}$$
 
-不可对角化。特征方程是 $(1-\lambda)^{2}=0$，只有一个特征值 $1$，重数为 $2$。解 $(A-I)\boldsymbol{x}=\boldsymbol{0}$ 得到 $x_2=0$，特征向量只有一个方向 $\begin{bmatrix}1\\0\end{bmatrix}$，凑不出两个无关向量，$S$ 不可逆。
+不可对角化。特征方程是 $(1-\lambda)^{2}=0$，只有一个特征值 $1$，重数为 $2$。解 $(A-I)\vec{x}=\vec{0}$ 得到 $x_2=0$，特征向量只有一个方向 $\begin{bmatrix}1\\0\end{bmatrix}$，凑不出两个无关向量，$S$ 不可逆。
 
 这类矩阵称为亏损矩阵，只能化成若尔当形，不能对角化。
 

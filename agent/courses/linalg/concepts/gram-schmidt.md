@@ -11,27 +11,27 @@ review: approved
 
 ## definition
 
-一组向量 $\boldsymbol{q}_1,\dots,\boldsymbol{q}_n$ 称为标准正交，指
+一组向量 $\vec{q}_1,\dots,\vec{q}_n$ 称为标准正交，指
 
-$$\boldsymbol{q}_i^{T}\boldsymbol{q}_j=\delta_{ij},$$
+$$\vec{q}_i^{T}\vec{q}_j=\delta_{ij},$$
 
 即同一个向量自己内积为 $1$、不同向量之间内积为 $0$。以这些向量为列的矩阵 $Q$ 满足 $Q^{T}Q=I$。方阵且列标准正交的矩阵称为正交矩阵，此时 $Q^{T}=Q^{-1}$。
 
-Gram-Schmidt 过程把任意一组线性无关的向量 $\boldsymbol{a}_1,\dots,\boldsymbol{a}_n$ 变成标准正交的 $\boldsymbol{q}_1,\dots,\boldsymbol{q}_n$：先令 $\boldsymbol{q}_1=\boldsymbol{a}_1/\lVert\boldsymbol{a}_1\rVert$，再对每个 $\boldsymbol{a}_k$ 减去它在已有 $\boldsymbol{q}$ 上的投影，最后归一化。
+Gram-Schmidt 过程把任意一组线性无关的向量 $\vec{a}_1,\dots,\vec{a}_n$ 变成标准正交的 $\vec{q}_1,\dots,\vec{q}_n$：先令 $\vec{q}_1=\vec{a}_1/\lVert\vec{a}_1\rVert$，再对每个 $\vec{a}_k$ 减去它在已有 $\vec{q}$ 上的投影，最后归一化。
 
 ## intuition
 
-标准正交基让所有计算变简单。投影公式简化为 $P=QQ^{T}$，正规方程 $A^{T}A\boldsymbol{x}=A^{T}\boldsymbol{b}$ 里的 $A^{T}A$ 变成单位矩阵，直接得到 $\boldsymbol{x}=Q^{T}\boldsymbol{b}$。
+标准正交基让所有计算变简单。投影公式简化为 $P=QQ^{T}$，正规方程 $A^{T}A\vec{x}=A^{T}\vec{b}$ 里的 $A^{T}A$ 变成单位矩阵，直接得到 $\vec{x}=Q^{T}\vec{b}$。
 
-Gram-Schmidt 的每一步只做一件事：把新向量中「已有的方向」减掉，剩下的部分必然与之前所有方向正交。减去的是投影，剩下的就是正交分量，这一步与最小二乘里的误差 $\boldsymbol{e}$ 是同一个东西。
+Gram-Schmidt 的每一步只做一件事：把新向量中「已有的方向」减掉，剩下的部分必然与之前所有方向正交。减去的是投影，剩下的就是正交分量，这一步与最小二乘里的误差 $\vec{e}$ 是同一个东西。
 
 ## example
 
-取 $\boldsymbol{a}_1=\begin{bmatrix}1\\1\\0\end{bmatrix}$、$\boldsymbol{a}_2=\begin{bmatrix}1\\0\\1\end{bmatrix}$。先归一化得
+取 $\vec{a}_1=\begin{bmatrix}1\\1\\0\end{bmatrix}$、$\vec{a}_2=\begin{bmatrix}1\\0\\1\end{bmatrix}$。先归一化得
 
-$$\boldsymbol{q}_1=\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\\0\end{bmatrix}.$$
+$$\vec{q}_1=\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\\0\end{bmatrix}.$$
 
-再算 $\boldsymbol{a}_2$ 在 $\boldsymbol{q}_1$ 上的投影：$\boldsymbol{q}_1^{T}\boldsymbol{a}_2=\tfrac{1}{\sqrt{2}}$，所以投影向量是 $\tfrac{1}{\sqrt 2}\boldsymbol{q}_1=\begin{bmatrix}1/2\\1/2\\0\end{bmatrix}$。相减得
+再算 $\vec{a}_2$ 在 $\vec{q}_1$ 上的投影：$\vec{q}_1^{T}\vec{a}_2=\tfrac{1}{\sqrt{2}}$，所以投影向量是 $\tfrac{1}{\sqrt 2}\vec{q}_1=\begin{bmatrix}1/2\\1/2\\0\end{bmatrix}$。相减得
 
 $$\begin{bmatrix}1\\0\\1\end{bmatrix}-\begin{bmatrix}1/2\\1/2\\0\end{bmatrix}=\begin{bmatrix}1/2\\-1/2\\1\end{bmatrix}.$$
 
@@ -39,9 +39,9 @@ $$\begin{bmatrix}1\\0\\1\end{bmatrix}-\begin{bmatrix}1/2\\1/2\\0\end{bmatrix}=\b
 
 $$\sqrt{\tfrac{1}{4}+\tfrac{1}{4}+1}=\sqrt{\tfrac{3}{2}},$$
 
-归一化后得到 $\boldsymbol{q}_2$。
+归一化后得到 $\vec{q}_2$。
 
-检验：$\boldsymbol{q}_1^{T}\boldsymbol{q}_2$ 中第一个分量乘起来是 $\tfrac{1}{2}-\tfrac{1}{2}=0$，正交成立。
+检验：$\vec{q}_1^{T}\vec{q}_2$ 中第一个分量乘起来是 $\tfrac{1}{2}-\tfrac{1}{2}=0$，正交成立。
 
 ## counterexample
 

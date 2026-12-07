@@ -11,31 +11,31 @@ review: approved
 
 ## definition
 
-把向量 $\boldsymbol{b}$ 投影到由 $\boldsymbol{a}$ 张成的直线上，投影点为
+把向量 $\vec{b}$ 投影到由 $\vec{a}$ 张成的直线上，投影点为
 
-$$\boldsymbol{p}=\boldsymbol{a}\frac{\boldsymbol{a}^{T}\boldsymbol{b}}{\boldsymbol{a}^{T}\boldsymbol{a}},$$
+$$\vec{p}=\vec{a}\frac{\vec{a}^{T}\vec{b}}{\vec{a}^{T}\vec{a}},$$
 
-误差 $\boldsymbol{e}=\boldsymbol{b}-\boldsymbol{p}$ 与 $\boldsymbol{a}$ 正交。写成矩阵形式 $\boldsymbol{p}=P\boldsymbol{b}$，其中
+误差 $\vec{e}=\vec{b}-\vec{p}$ 与 $\vec{a}$ 正交。写成矩阵形式 $\vec{p}=P\vec{b}$，其中
 
-$$P=\frac{\boldsymbol{a}\boldsymbol{a}^{T}}{\boldsymbol{a}^{T}\boldsymbol{a}},$$
+$$P=\frac{\vec{a}\vec{a}^{T}}{\vec{a}^{T}\vec{a}},$$
 
 这是一个秩一对称矩阵。
 
-把 $\boldsymbol{b}$ 投影到 $A$ 的列空间，投影为 $\boldsymbol{p}=A\hat{\boldsymbol{x}}$，其中 $\hat{\boldsymbol{x}}$ 满足
+把 $\vec{b}$ 投影到 $A$ 的列空间，投影为 $\vec{p}=A\hat{\vec{x}}$，其中 $\hat{\vec{x}}$ 满足
 
-$$A^{T}(\boldsymbol{b}-A\hat{\boldsymbol{x}})=\boldsymbol{0},$$
+$$A^{T}(\vec{b}-A\hat{\vec{x}})=\vec{0},$$
 
-即 $A^{T}A\hat{\boldsymbol{x}}=A^{T}\boldsymbol{b}$。投影矩阵为 $P=A(A^{T}A)^{-1}A^{T}$，残差投影矩阵为 $I-P$。
+即 $A^{T}A\hat{\vec{x}}=A^{T}\vec{b}$。投影矩阵为 $P=A(A^{T}A)^{-1}A^{T}$，残差投影矩阵为 $I-P$。
 
 ## intuition
 
-投影要满足两个条件：$\boldsymbol{p}$ 落在目标子空间里，$\boldsymbol{b}-\boldsymbol{p}$ 与目标子空间正交。这两个条件合起来唯一确定 $\boldsymbol{p}$，不需要微积分。
+投影要满足两个条件：$\vec{p}$ 落在目标子空间里，$\vec{b}-\vec{p}$ 与目标子空间正交。这两个条件合起来唯一确定 $\vec{p}$，不需要微积分。
 
 投影矩阵刻画的是「把任何向量压到某个子空间上」这个动作本身。它必然幂等，因为投影一次之后已经在子空间里，再投影一次不变；它必然对称，因为正交性是对称关系。只有满维投影才可逆，其余情形都会丢失信息。
 
 ## example
 
-取 $\boldsymbol{a}=\begin{bmatrix}1\\1\end{bmatrix}$、$\boldsymbol{b}=\begin{bmatrix}2\\0\end{bmatrix}$。$\boldsymbol{a}^{T}\boldsymbol{b}=2$，$\boldsymbol{a}^{T}\boldsymbol{a}=2$，所以 $\boldsymbol{p}=\boldsymbol{a}\cdot 1=\begin{bmatrix}1\\1\end{bmatrix}$。误差 $\boldsymbol{e}=\begin{bmatrix}1\\-1\end{bmatrix}$，与 $\boldsymbol{a}$ 的内积 $1-1=0$，确实正交。
+取 $\vec{a}=\begin{bmatrix}1\\1\end{bmatrix}$、$\vec{b}=\begin{bmatrix}2\\0\end{bmatrix}$。$\vec{a}^{T}\vec{b}=2$，$\vec{a}^{T}\vec{a}=2$，所以 $\vec{p}=\vec{a}\cdot 1=\begin{bmatrix}1\\1\end{bmatrix}$。误差 $\vec{e}=\begin{bmatrix}1\\-1\end{bmatrix}$，与 $\vec{a}$ 的内积 $1-1=0$，确实正交。
 
 投影矩阵为
 
@@ -45,7 +45,7 @@ $$P=\frac{1}{2}\begin{bmatrix}1&1\\1&1\end{bmatrix},$$
 
 ## counterexample
 
-若 $\boldsymbol{a}$ 是零向量，投影公式的分母 $\boldsymbol{a}^{T}\boldsymbol{a}=0$，投影无定义。「投影到零向量张成的子空间」只有零这一个点，任何 $\boldsymbol{b}$ 的投影都是零，但公式无法表达。
+若 $\vec{a}$ 是零向量，投影公式的分母 $\vec{a}^{T}\vec{a}=0$，投影无定义。「投影到零向量张成的子空间」只有零这一个点，任何 $\vec{b}$ 的投影都是零，但公式无法表达。
 
 另一个失效情形是 $A$ 的列相关。此时 $A^{T}A$ 奇异，无法求逆，投影矩阵的表达式不成立，必须先去掉冗余列得到一组基。
 
