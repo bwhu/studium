@@ -172,8 +172,9 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
             absolute = tolerance.get("absolute") or 0.0
             relative = tolerance.get("relative") or 0.0
             for a, b in zip(left_matrix, right_matrix):
-                bound = sympy.Float(absolute) + sympy.Float(relative) * sympy.Abs(b)
-                if not bool(sympy.N(sympy.Abs(a - b) <= bound)):
+                difference = abs(complex(sympy.N(sympy.Abs(a - b))))
+                bound = absolute + relative * abs(complex(sympy.N(b)))
+                if difference > bound:
                     return CompareResult(False, "matrix entry exceeds tolerance")
             return CompareResult(True, "matrix entries within tolerance")
         difference = sympy.simplify(left_matrix - right_matrix)

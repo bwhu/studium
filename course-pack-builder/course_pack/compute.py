@@ -26,6 +26,7 @@ _ALLOWED_NODES = (
     ast.Add,
     ast.Sub,
     ast.Mult,
+    ast.MatMult,
     ast.Div,
     ast.Pow,
     ast.USub,
@@ -111,11 +112,31 @@ def _check_ast(text: str) -> ast.Expression:
     return tree
 
 
+class _MatrixLiteral(ast.NodeTransformer):
+    def visit_List(self, node: ast.List) -> ast.expr:
+        call = ast.Call(
+            func=ast.Name(id="Matrix", ctx=ast.Load()),
+            args=[ast.List(elts=node.elts, ctx=ast.Load())],
+            keywords=[],
+        )
+        return ast.copy_location(call, node)
+
+
+def _wrap_matrix_literals(text: str) -> str:
+    tree = ast.parse(text, mode="eval")
+    if not any(isinstance(node, ast.List) for node in ast.walk(tree)):
+        return text
+    return ast.unparse(_MatrixLiteral().visit(tree))
+
+
 def parse_value(text: str, kind: str) -> Any:
     _check_ast(text)
+    normalized = _wrap_matrix_literals(text)
+    if normalized != text:
+        _check_ast(normalized)
     try:
         value = parse_expr(
-            text,
+            normalized,
             local_dict=_LOCAL_DICT,
             global_dict={"__builtins__": {}, **{key: value for key, value in sympy.__dict__.items() if not key.startswith("_")}},
             evaluate=True,
@@ -150,24 +171,17 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
         if left_matrix.shape != right_matrix.shape:
             return CompareResult(False, f"shape mismatch: {left_matrix.shape} vs {right_matrix.shape}")
         if tolerance:
-            absolute = tolerance.get("absolute")
-            relative = tolerance.get("relative")
+            absolute = tolerance.get("absolute") or 0.0
+            relative = tolerance.get("relative") or 0.0
             for a, b in zip(left_matrix, right_matrix):
-                difference = sympy.Abs(a - b)
-                bound = sympy.Float(0)
-                if absolute is not None:
-                    bound += sympy.Float(absolute)
-                if relative is not None:
-                    bound += sympy.Float(relative) * sympy.Abs(b)
-                if not bool(sympy.N(difference <= bound)):
+                difference = abs(complex(sympy.N(sympy.Abs(a - b))))
+                bound = absolute + relative * abs(complex(sympy.N(b)))
+                if difference > bound:
                     return CompareResult(False, "matrix entry exceeds tolerance")
             return CompareResult(True, "matrix entries within tolerance")
-        difference = left_matrix - right_matrix
-        if difference.is_zero_matrix:
-            return CompareResult(True, "matrices are equal")
-        simplified = sympy.simplify(difference)
-        equal = simplified.is_zero_matrix
-        return CompareResult(equal, "matrices simplify to zero" if equal else "matrices differ")
+        difference = sympy.simplify(left_matrix - right_matrix)
+        equal = difference.is_zero_matrix
+        return CompareResult(equal, "matrices are equal" if equal else "matrices differ")
 
     difference = sympy.sympify(left) - sympy.sympify(right)
     if tolerance:

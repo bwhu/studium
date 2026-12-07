@@ -158,6 +158,9 @@ def load_course(root: Path) -> CourseIndex:
         verifiers=tuple(meta_raw.get("verifiers") or []),
         sources_required=bool(meta_raw.get("sources_required", True)),
         license=str(meta_raw.get("license", "see-source")),
+        language=str(meta_raw.get("language", "zh")),
+        title_en=meta_raw.get("title_en"),
+        source_course=meta_raw.get("source_course"),
         min_problems_per_concept=int(meta_raw.get("min_problems_per_concept", 6)),
         strict_exempt=tuple(meta_raw.get("strict_exempt") or []),
     )
@@ -261,8 +264,13 @@ def load_course(root: Path) -> CourseIndex:
     }
     lecture_rows = _yaml(root / "sources.yaml").get("lectures") or []
     lectures = {(str(item["resource"]), int(item["n"])) for item in lecture_rows}
-    lecture_index = {
-        int(item["n"]): Lecture(
+    lecture_index: dict[tuple[str, int], Lecture] = {}
+    for item in lecture_rows:
+        key = (str(item["resource"]), int(item["n"]))
+        if key in lecture_index:
+            issues.append(f"V03 {root.name}: duplicate lecture {key[0]}#{key[1]}")
+            continue
+        lecture_index[key] = Lecture(
             n=int(item["n"]),
             resource=str(item["resource"]),
             section=item.get("section"),
@@ -273,9 +281,8 @@ def load_course(root: Path) -> CourseIndex:
             solution=item.get("solution"),
             transcript=item.get("transcript"),
             video_id=item.get("video_id"),
+            transcript_pdf=item.get("transcript_pdf"),
         )
-        for item in lecture_rows
-    }
     for concept in concepts.values():
         for source in concept.sources:
             if source.resource not in resources:

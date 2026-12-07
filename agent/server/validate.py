@@ -34,8 +34,18 @@ def strict_issues(index) -> list[str]:
     for problem in index.problems.values():
         if problem.type == "compute":
             try:
-                first = compare_values(problem.verify_expr or "", problem.verify_expect or "", problem.answer_kind or "scalar")
-                second = compare_values(problem.answer_expr or "", problem.verify_expect or "", problem.answer_kind or "scalar")
+                first = compare_values(
+                    problem.verify_expr or "",
+                    problem.verify_expect or "",
+                    problem.answer_kind or "scalar",
+                    problem.tolerance,
+                )
+                second = compare_values(
+                    problem.answer_expr or "",
+                    problem.verify_expect or "",
+                    problem.answer_kind or "scalar",
+                    problem.tolerance,
+                )
             except ComputeError as exc:
                 issues.append(f"P03 {problem.id}: {exc}")
             else:

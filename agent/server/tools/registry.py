@@ -305,7 +305,9 @@ class ToolBox:
         sources = []
         for source in concept.sources:
             item = source.to_dict()
-            lecture = index.lectures.get(source.lecture) if source.lecture is not None else None
+            lecture = (
+                index.lectures.get((source.resource, source.lecture)) if source.lecture is not None else None
+            )
             if lecture is not None:
                 item["lecture_detail"] = lecture.to_dict()
             sources.append(item)

@@ -121,6 +121,9 @@ class CourseMeta:
     verifiers: tuple[str, ...]
     sources_required: bool
     license: str
+    language: str = "zh"
+    title_en: str | None = None
+    source_course: str | None = None
     min_problems_per_concept: int = 6
     strict_exempt: tuple[str, ...] = ()
 
@@ -137,6 +140,7 @@ class Lecture:
     solution: str | None
     transcript: str | None
     video_id: str | None
+    transcript_pdf: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -149,6 +153,7 @@ class Lecture:
             "problem": self.problem,
             "solution": self.solution,
             "transcript": self.transcript,
+            "transcript_pdf": self.transcript_pdf,
             "video_id": self.video_id,
         }
 
@@ -162,7 +167,7 @@ class CourseIndex:
     problems: dict[str, Problem]
     prereq_edges: dict[str, tuple[str, ...]]
     search_corpus: tuple[tuple[str, str], ...] = field(default_factory=tuple)
-    lectures: dict[int, Lecture] = field(default_factory=dict)
+    lectures: dict[tuple[str, int], Lecture] = field(default_factory=dict)
 
     def module_order(self) -> list[str]:
         return [concept_id for module in self.modules for concept_id in module.concepts]

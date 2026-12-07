@@ -37,16 +37,39 @@ def test_seed_course_loads() -> None:
     assert len(approved) == 32
     sourced = [concept for concept in index.concepts.values() if concept.sources]
     assert len(sourced) == 32
-    lecture_two = index.lectures[2]
+    lecture_two = index.lectures[("ocw1806", 2)]
     assert lecture_two.section == "1.2"
     assert lecture_two.summary and lecture_two.summary.endswith("Ses1.2sum.pdf")
     assert lecture_two.solution and lecture_two.solution.endswith("Ses1.2sol.pdf")
+    assert lecture_two.transcript_pdf and lecture_two.transcript_pdf.endswith(".pdf")
+    assert index.meta.language == "zh"
+    assert index.meta.title_en == "Linear Algebra"
+    assert index.meta.source_course == "MIT 18.06SC"
+
+
+def test_source_locate_resolves_lecture_by_resource(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    located = asyncio.run(
+        toolbox.dispatch("source_locate", {"course_id": "linalg", "concept_id": "vectors-and-linear-equations"}, "s1")
+    )
+    details = [item.get("lecture_detail") for item in located["sources"] if item.get("lecture") is not None]
+    assert details
+    assert all(detail["resource"] == "ocw1806" for detail in details)
 
 
 def test_grading_types_and_guard() -> None:
     assert compare_values("[[4, 4], [10, 13]]", "[[4,4],[10,13]]", "matrix").equal
     assert compare_values("[5,3]", "[5, 3]", "vector").equal
     assert compare_values("1/2", "0.5", "scalar").equal
+    assert compare_values("[[1.0001, 2]]", "[[1, 2]]", "matrix", {"absolute": 0.001}).equal
+    assert not compare_values("[[1.5, 2]]", "[[1, 2]]", "matrix", {"absolute": 0.001}).equal
+    assert compare_values("Matrix([[1,2],[3,4]]) @ Matrix([[1],[1]])", "Matrix([[3],[7]])", "matrix").equal
     try:
         compare_values("__import__('os')", "0", "scalar")
     except ComputeError:

@@ -197,6 +197,16 @@ def test_matrix_comparison() -> None:
     assert result.equal
 
 
+def test_matrix_product_operator_is_allowed() -> None:
+    result = compare_values("Matrix([[1,2],[3,4]]) @ Matrix([[1],[1]])", "Matrix([[3],[7]])", "matrix")
+    assert result.equal
+
+
+def test_matrix_tolerance_is_applied() -> None:
+    assert compare_values("[[1.0001,2]]", "[[1,2]]", "matrix", {"absolute": 0.001}).equal
+    assert not compare_values("[[1.5,2]]", "[[1,2]]", "matrix", {"absolute": 0.001}).equal
+
+
 def test_html_extraction_drops_script(tmp_path: Path) -> None:
     page = tmp_path / "page.html"
     page.write_text("<html><title>课程</title><body><script>bad()</script><main>正文</main></body></html>", encoding="utf-8")
