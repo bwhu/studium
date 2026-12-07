@@ -392,6 +392,7 @@ async function loadSessions() {
     remove.className = "session-remove";
     remove.type = "button";
     remove.title = "删除会话";
+    remove.setAttribute("aria-label", `删除会话 ${session.title || session.id}`);
     remove.textContent = "×";
     remove.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -408,6 +409,9 @@ async function deleteSession(sessionId) {
     setStatus("回合进行中，先停止再删除");
     return;
   }
+  const target = state.sessions.find((item) => item.id === sessionId);
+  const title = (target && target.title) || sessionId;
+  if (!window.confirm(`删除会话「${title}」？对话消息会一并删除，作答、备注与计费记录保留。`)) return;
   try {
     await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
   } catch (error) {

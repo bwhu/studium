@@ -21,13 +21,17 @@
           <p id="course-status">载入中</p>
         </div>
       </div>
-      <div class="section-head">
-        <span>历史会话</span>
-        <button id="new-session" class="ghost" title="新建会话">新建</button>
-      </div>
-      <div id="session-list" class="session-list"></div>
-      <div class="section-head"><span>课程结构</span></div>
-      <div id="outline" class="outline"></div>
+      <section class="side-block" aria-label="历史会话">
+        <div class="section-head">
+          <span>历史会话</span>
+          <button id="new-session" class="ghost" title="新建会话">新建</button>
+        </div>
+        <div id="session-list" class="session-list"></div>
+      </section>
+      <section class="side-block grow" aria-label="课程结构">
+        <div class="section-head"><span>课程结构</span></div>
+        <div id="outline" class="outline"></div>
+      </section>
     </aside>
 
     <div class="splitter splitter-left" role="separator" aria-orientation="vertical" aria-label="调整左侧栏宽度" tabindex="0"></div>
