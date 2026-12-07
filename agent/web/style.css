@@ -158,8 +158,12 @@ button { cursor: pointer; }
 }
 .session-item .session-meta { color: var(--muted); font-size: 11px; }
 .session-item:hover { background: var(--hover); color: var(--text); }
-.session-item.active { color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
-.session-item.active .session-name { color: var(--accent); font-weight: 500; }
+.session-item.active { color: var(--text); }
+.session-item.active .session-name { color: var(--accent); font-weight: 600; }
+.session-item.active .session-name::before {
+  content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); margin-right: 6px; vertical-align: 2px;
+}
 
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
 .chat-head {
