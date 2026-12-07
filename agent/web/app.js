@@ -71,8 +71,42 @@ function renderRich(text) {
   return html;
 }
 
-function setStatus(text) {
-  $("stream-state").textContent = text;
+function setStatus(text = "") {
+  const el = $("stream-state");
+  el.textContent = text;
+  el.classList.toggle("hidden", !text);
+}
+
+function setStreaming(value) {
+  state.streaming = value;
+  $("send").disabled = value;
+  $("stop-turn").classList.toggle("hidden", !value);
+}
+
+let confirmResolve = null;
+let confirmReturn = null;
+
+function closeConfirm(result) {
+  $("confirm-modal").classList.add("hidden");
+  if (confirmReturn && confirmReturn.focus) confirmReturn.focus();
+  confirmReturn = null;
+  if (!confirmResolve) return;
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  resolve(result);
+}
+
+function askConfirm(options) {
+  const title = options.title || "确认操作";
+  $("confirm-title").textContent = title;
+  $("confirm-text").textContent = options.text || "";
+  $("confirm-ok").textContent = options.okLabel || "确认";
+  $("confirm-modal").classList.remove("hidden");
+  confirmReturn = document.activeElement;
+  $("confirm-ok").focus();
+  return new Promise((resolve) => {
+    confirmResolve = resolve;
+  });
 }
 
 function scrollBottom() {
@@ -411,7 +445,12 @@ async function deleteSession(sessionId) {
   }
   const target = state.sessions.find((item) => item.id === sessionId);
   const title = (target && target.title) || sessionId;
-  if (!window.confirm(`删除会话「${title}」？对话消息会一并删除，作答、备注与计费记录保留。`)) return;
+  const confirmed = await askConfirm({
+    title: "删除会话",
+    text: `删除「${title}」？对话消息会一并删除，作答记录、学习备注与计费记录保留。`,
+    okLabel: "删除",
+  });
+  if (!confirmed) return;
   try {
     await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
   } catch (error) {
@@ -582,9 +621,8 @@ function parseSSEBlock(block) {
 
 async function sendMessage(text) {
   if (state.streaming) return;
-  state.streaming = true;
-  $("send").disabled = true;
-  setStatus("教师正在处理");
+  setStreaming(true);
+  setStatus();
   let turn = null;
   try {
     if (!state.sessionId) await createSession();
@@ -615,19 +653,15 @@ async function sendMessage(text) {
         if (!event) continue;
         if (event.type === "text_delta") {
           turn.text(event.content);
-          setStatus("教师正在讲解");
         } else if (event.type === "reasoning_delta") {
           turn.status("正在推理");
-          setStatus("教师正在推理");
         } else if (event.type === "tool_call") {
           if (event.phase === "end") {
             turn.toolEnd(event, Boolean(event.is_error));
             turn.status(event.is_error ? `${toolLabel(event.name)}失败` : `${toolLabel(event.name)}完成`);
-            setStatus(`已完成 ${event.name}`);
           } else {
             turn.toolStart(event);
             turn.status(`正在调用 ${toolLabel(event.name)}`);
-            setStatus(`调用 ${event.name}`);
           }
         } else if (event.type === "step") {
           turn.flushText();
@@ -635,12 +669,11 @@ async function sendMessage(text) {
         } else if (event.type === "done") {
           finished = true;
           turn.finish();
-          setStatus("就绪");
         } else if (event.type === "error") {
           finished = true;
           turn.finish();
           turn.notice(`请求失败：${event.message}`);
-          setStatus("出现错误");
+          setStatus("请求失败");
         }
       }
     }
@@ -652,14 +685,11 @@ async function sendMessage(text) {
     if (turn) turn.finish();
     if (error.name !== "AbortError") {
       if (turn) turn.notice(`请求失败：${error.message}`);
-      setStatus("出现错误");
-    } else {
-      setStatus("已停止");
+      setStatus("请求失败");
     }
   } finally {
     if (turn) turn.finish();
-    state.streaming = false;
-    $("send").disabled = false;
+    setStreaming(false);
     state.abort = null;
   }
 }
@@ -906,6 +936,14 @@ function renderAbout(version) {
 function bind() {
   bindSplitters();
   bindSettingsTabs();
+  $("confirm-ok").addEventListener("click", () => closeConfirm(true));
+  $("confirm-cancel").addEventListener("click", () => closeConfirm(false));
+  $("confirm-modal").addEventListener("click", (event) => {
+    if (event.target.id === "confirm-modal") closeConfirm(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("confirm-modal").classList.contains("hidden")) closeConfirm(false);
+  });
   $("composer").addEventListener("submit", (event) => {
     event.preventDefault();
     submit();
@@ -936,10 +974,9 @@ function bind() {
   $("stop-turn").addEventListener("click", async () => {
     if (state.abort) state.abort.abort();
     if (!state.sessionId) return;
-    setStatus("已请求停止");
     try {
       const result = await api(`/api/sessions/${state.sessionId}/stop`, { method: "POST" });
-      setStatus(result && result.stopped ? "已停止" : "当前没有进行中的回合");
+      setStatus(result && result.stopped ? "已停止" : "");
     } catch (error) {
       setStatus(`停止失败：${error.message}`);
     }
@@ -1011,7 +1048,7 @@ async function init() {
     const health = await (await fetch("/health")).json();
     $("app-version").textContent = `v${health.version}`;
     renderAbout(health.version);
-    setStatus(settings.configured ? "就绪" : "未配置密钥，点右上角设置填写");
+    setStatus(settings.configured ? "" : "尚未配置密钥，点左下角「设置」填写");
   } catch (error) {
     setStatus(`初始化失败：${error.message}`);
     $("messages").innerHTML = `<div class="empty-state"><h3>无法载入课程</h3><p>${escapeHtml(error.message)}</p></div>`;
