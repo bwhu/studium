@@ -25,6 +25,14 @@ def test_language_prompt_states_the_core_rules() -> None:
         assert phrase in text
 
 
+def test_language_prompt_marks_vectors_with_arrows() -> None:
+    text = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    assert "\\vec{v}" in text
+    assert "\\vec{0}" in text
+    assert "\\boldsymbol" in text, "必须写明不用粗体，避免课程正文与教师讲解两种写法"
+    assert "标量、分量、系数与下标保持普通斜体" in text
+
+
 def test_prompt_files_are_not_empty() -> None:
     for name in SYSTEM_FILES:
         text = (ROOT / "server" / "prompts" / name).read_text(encoding="utf-8")
