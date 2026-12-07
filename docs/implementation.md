@@ -303,6 +303,8 @@ POST http://127.0.0.1:8765/v1/chat/completions
 
 实现前用探针脚本确认三项行为并写入 `llm_proxy.py` 注释：流式响应如何返回 usage，非法工具参数以 HTTP 错误还是 `finish_reason` 表现，`reasoning_content` 是否及如何回传。无法获得精确 usage 时按字符数估算并设置 `estimated = 1`：输入按请求消息的字符数折算，输出按模型实际产出的文本与工具调用参数折算，两项分开计算。
 
+DeepSeek 没有账单查询接口，金额只能本地按用量估算：`cost = prompt_tokens / 1e6 * price_in + completion_tokens / 1e6 * price_out`。因此单价为 0 时金额恒为 0，界面会把这一情况写明，而不是只显示一排 `¥0.0000`。`GET /api/costs` 返回 `today`、`month`、`total`、`calls`、`tokens_in`、`tokens_out`、`estimated_calls`，并从当前设置里补上 `price_in`、`price_out` 与 `priced`；`priced` 为假时前端提示「单价是 0，金额按 0 计算」，有估算调用时另附一条说明。费用面板先列三个金额，再列调用次数、输入与输出 token、当前单价。
+
 ## 8. 存储与日志
 
 存储使用 MySQL 8.4，InnoDB，`utf8mb4` / `utf8mb4_unicode_ci`。数据层按实体、DAO、Repository、门面四层组织，完整设计见 `docs/mysql-data-layer.md`。

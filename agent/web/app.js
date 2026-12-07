@@ -549,12 +549,31 @@ async function loadConcept(conceptId) {
   document.querySelector(".app").classList.remove("detail-hidden");
 }
 
+function formatTokens(value) {
+  return Number(value || 0).toLocaleString("zh-CN");
+}
+
 async function loadCost() {
   const cost = await api("/api/costs");
   $("cost-today").textContent = `¥${Number(cost.today).toFixed(4)}`;
   $("cost-month").textContent = `¥${Number(cost.month).toFixed(4)}`;
   $("cost-total").textContent = `¥${Number(cost.total).toFixed(4)}`;
-  $("cost-calls").textContent = `${cost.calls} 次调用`;
+  $("cost-calls").textContent = `${formatTokens(cost.calls)} 次`;
+  $("cost-tokens-in").textContent = `${formatTokens(cost.tokens_in)} token`;
+  $("cost-tokens-out").textContent = `${formatTokens(cost.tokens_out)} token`;
+  $("cost-price").textContent = cost.priced
+    ? `¥${Number(cost.price_in)}／¥${Number(cost.price_out)} 每百万`
+    : "未设置";
+  const notes = [];
+  if (!cost.priced) {
+    notes.push("单价是 0，金额按 0 计算。在「设置 → 模型」填写输入与输出单价后，下一次调用起按新单价计费。");
+  }
+  if (Number(cost.estimated_calls || 0) > 0) {
+    notes.push(`其中 ${formatTokens(cost.estimated_calls)} 次调用没有拿到用量，按字符数折算。`);
+  }
+  const hint = $("cost-hint");
+  hint.textContent = notes.join(" ");
+  hint.classList.toggle("hidden", !notes.length);
 }
 
 function applySettings(data) {

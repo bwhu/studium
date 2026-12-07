@@ -71,7 +71,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 | DELETE | `/api/sessions/{id}` | 删除会话，消息连带删除，作答、备注与计费记录保留 |
 | POST | `/api/chat/stream` | 流式对话 |
 | POST | `/api/sessions/{id}/stop` | 停止当前回合 |
-| GET | `/api/costs` | 今日、本月、累计费用 |
+| GET | `/api/costs` | 今日、本月、累计费用，以及调用次数、输入与输出 token、当前单价 |
 | GET | `/api/settings` | 模型设置（密钥掩码） |
 | PUT | `/api/settings` | 更新密钥、模型、接口地址、单价 |
 | GET | `/health` | 服务状态、版本与密钥来源 |

@@ -83,7 +83,13 @@
           <div><span>本月</span><strong id="cost-month">¥0.0000</strong></div>
           <div><span>累计</span><strong id="cost-total">¥0.0000</strong></div>
         </div>
-        <p class="muted" id="cost-calls">0 次调用</p>
+        <dl class="cost-facts">
+          <div><dt>调用</dt><dd id="cost-calls">0 次</dd></div>
+          <div><dt>输入</dt><dd id="cost-tokens-in">0 token</dd></div>
+          <div><dt>输出</dt><dd id="cost-tokens-out">0 token</dd></div>
+          <div><dt>单价</dt><dd id="cost-price">未设置</dd></div>
+        </dl>
+        <p id="cost-hint" class="cost-hint hidden"></p>
       </div>
     </aside>
   </div>

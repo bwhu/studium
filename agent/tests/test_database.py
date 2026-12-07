@@ -122,6 +122,9 @@ def test_cost_summary_buckets(db: Database) -> None:
     assert summary["total"] == pytest.approx(2.0)
     assert summary["today"] == pytest.approx(2.0)
     assert summary["month"] == pytest.approx(2.0)
+    assert summary["tokens_in"] == 1_000_000
+    assert summary["tokens_out"] == 1_000_000
+    assert summary["estimated_calls"] == 0
 
 
 def test_settings_repository(db: Database) -> None:
