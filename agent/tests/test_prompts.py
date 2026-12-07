@@ -25,6 +25,13 @@ def test_language_prompt_states_the_core_rules() -> None:
         assert phrase in text
 
 
+def test_grading_prompt_requires_the_picked_problem() -> None:
+    text = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
+    assert "题干、数据、问法都不改写" in text
+    assert "不是题库缺陷" in text
+    assert "`stem`" in text
+
+
 def test_language_prompt_marks_vectors_with_arrows() -> None:
     text = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
     assert "\\vec{v}" in text

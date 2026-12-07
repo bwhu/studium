@@ -376,6 +376,8 @@ class ToolBox:
             "passed": passed,
             "failed": failed,
             "detail": detail,
+            "problem_id": problem.id,
+            "stem": problem.stem,
         }
 
     async def _rubric_check(self, problem: Problem, answer: str, session_id: str) -> tuple[list[str], list[str]]:

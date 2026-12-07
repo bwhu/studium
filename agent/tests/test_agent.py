@@ -138,6 +138,8 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
         )
     )
     assert result["correct"] is True
+    assert result["problem_id"] == "vectors-001"
+    assert "2 乘以向量" in result["stem"]
     attempts = db.progress.recent_attempts("linalg")
     assert attempts[0].problem_id == "vectors-001"
     picked = asyncio.run(
@@ -148,6 +150,32 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
         )
     )
     assert len(picked["problems"]) == 2
+
+
+def test_grade_reports_the_problem_it_judged(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-mismatch", index.meta.id)
+    result = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-001",
+                "answer": {"type": "compute", "expr": "[7, -1]"},
+            },
+            session.id,
+        )
+    )
+    assert result["correct"] is False
+    assert result["problem_id"] == "vectors-001"
+    assert result["stem"].startswith("计算 2 乘以向量")
+    assert "differ" in result["detail"]
 
 
 def test_pick_excludes_problems_seen_in_other_sessions(db: Database) -> None:
