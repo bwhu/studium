@@ -98,15 +98,6 @@ class CoreLoop:
             results: dict[str, dict] = {}
             while len(results) < len(completion["tool_calls"]):
                 event = self.read_event()
-                if event["type"] == "abort":
-                    self.emit(
-                        {
-                            "type": "done",
-                            "reason": "aborted",
-                            "usage": {"prompt": total_prompt, "completion": total_completion},
-                        }
-                    )
-                    return
                 if event["type"] != "tool_result":
                     raise ProtocolViolation(f"expected tool_result, got {event['type']}")
                 results[event["id"]] = event

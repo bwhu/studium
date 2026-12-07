@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -8,9 +9,10 @@ from fastapi.testclient import TestClient
 
 from core.loop import CoreLoop
 from server.config import load_config
+from server.core_client import JsonLinesAdapter
 from server.db import Database
 from server.loader import load_course
-from server.main import create_app
+from server.main import _close_open_calls, create_app
 from server.tools import ToolBox
 from server.tools.grading import ComputeError, compare_values
 
@@ -134,3 +136,52 @@ def test_core_loop_tool_round(monkeypatch) -> None:
     assert "tool_call" in types
     assert emitted[-1]["type"] == "done"
     assert emitted[-1]["reason"] == "stop"
+
+
+def test_terminate_kills_core_and_reports_terminated(tmp_path: Path) -> None:
+    config = replace(load_config(root=ROOT), data_dir=tmp_path)
+    adapter = JsonLinesAdapter(
+        config=config,
+        session_id="s-term",
+        system="",
+        tools=[],
+        history=[],
+        model="fake",
+    )
+
+    async def scenario() -> dict:
+        await adapter.start()
+        assert adapter.process is not None
+        assert adapter.process.returncode is None
+        await adapter.terminate()
+        assert adapter.process.returncode is not None
+        return await adapter.next_event()
+
+    event = asyncio.run(scenario())
+    assert event["type"] == "terminated"
+    assert adapter._reader is None
+    assert adapter._stderr is None
+
+
+def test_close_open_calls_pairs_aborted_tool_calls(db: Database) -> None:
+    db.sessions.create("s-abort", "linalg")
+    call = {
+        "id": "call-9",
+        "type": "function",
+        "function": {"name": "concept_get", "arguments": '{"course_id":"linalg"}'},
+    }
+    db.transcript.append(
+        "s-abort",
+        "assistant",
+        "",
+        {"role": "assistant", "content": "", "tool_calls": [call]},
+    )
+    _close_open_calls(db, "s-abort", {"call-9": call})
+    rows = db.transcript.history("s-abort")
+    tool_rows = [row for row in rows if row.role == "tool"]
+    assert len(tool_rows) == 1
+    assert tool_rows[0].tool_call_id == "call-9"
+    assert tool_rows[0].tool_name == "concept_get"
+    assert json.loads(tool_rows[0].content)["error"]["code"] == "ABORTED"
+    _close_open_calls(db, "s-abort", {})
+    assert len([row for row in db.transcript.history("s-abort") if row.role == "tool"]) == 1

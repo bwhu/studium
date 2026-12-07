@@ -101,6 +101,24 @@ def _tool_failed(content: str) -> bool:
     return isinstance(value, dict) and "error" in value
 
 
+def _close_open_calls(db, session_id: str, open_calls: dict[str, dict]) -> None:
+    for call_id, call in open_calls.items():
+        function = call.get("function") or {}
+        content = json.dumps(
+            {"error": {"code": "ABORTED", "message": "回合被中止，工具未执行"}},
+            ensure_ascii=False,
+        )
+        db.transcript.append(
+            session_id,
+            "tool",
+            content,
+            {"role": "tool", "tool_call_id": call_id, "content": content},
+            tool_name=function.get("name"),
+            tool_args=_tool_args(call),
+            tool_call_id=call_id,
+        )
+
+
 def _turns(rows: list[MessageEntity]) -> list[dict]:
     turns: list[dict] = []
     current: dict | None = None
@@ -318,10 +336,8 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         adapter = request.app.state.adapters.get(session_id)
         if not adapter:
             return {"stopped": False}
-        try:
-            await adapter.abort()
-        except Exception:
-            return {"stopped": False}
+        await adapter.terminate()
+        request.app.state.adapters.pop(session_id, None)
         return {"stopped": True}
 
     @app.post("/api/chat/stream")
@@ -358,6 +374,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
             async def event_stream():
                 text_buffer: list[str] = []
                 calls: list[dict] = []
+                open_calls: dict[str, dict] = {}
                 assistant_message_id: int | None = None
                 finished = False
                 try:
@@ -380,6 +397,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                 },
                             }
                             calls.append(call)
+                            open_calls[event["id"]] = call
                             content = "".join(text_buffer)
                             payload_data = {"role": "assistant", "content": content, "tool_calls": calls}
                             if assistant_message_id is None:
@@ -419,6 +437,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                 tool_args=event.get("args") or {},
                                 tool_call_id=event["id"],
                             )
+                            open_calls.pop(event["id"], None)
                             yield _sse({**event, "phase": "end", "is_error": is_error})
                         elif event_type == "step":
                             content = "".join(text_buffer)
@@ -449,6 +468,9 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                 )
                             finished = True
                             yield _sse(event)
+                        elif event_type == "terminated":
+                            finished = True
+                            yield _sse({"type": "done", "reason": "aborted"})
                         elif event_type == "error":
                             finished = True
                             detail = event.get("message", "core error")
@@ -468,8 +490,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                         state.adapters.pop(payload.session_id, None)
                     yield _sse({"type": "error", "message": str(exc)})
                 finally:
-                    if finished:
-                        pass
+                    _close_open_calls(state.db, payload.session_id, open_calls)
 
             return StreamingResponse(
                 event_stream(),

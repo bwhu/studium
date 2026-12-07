@@ -205,11 +205,10 @@ draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_u
 {"type":"start","protocol_version":1,"session_id":"s-001","system":"...","messages":[{"role":"user","content":"..."}],"tools":[{"name":"concept_get","description":"...","parameters":{}}],"model":"deepseek-chat","base_url":"http://127.0.0.1:8765/v1","api_key":"local","max_steps":40}
 {"type":"user","content":"从四个基本子空间开始讲"}
 {"type":"tool_result","id":"t1","content":"{}","is_error":false}
-{"type":"abort"}
 {"type":"shutdown"}
 ```
 
-`start.messages` 是恢复后的历史上下文，不包含随后通过 `user` 事件发送的本次提问。Core 只接受 `protocol_version: 1`。`abort` 只中断当前回合，`shutdown` 在当前回合结束或中断后终止进程。
+`start.messages` 是恢复后的历史上下文，不包含随后通过 `user` 事件发送的本次提问。Core 只接受 `protocol_version: 1`。协议里没有中止事件：中止一个回合由宿主直接结束 Core 进程，`shutdown` 用于正常收尾。
 
 ### 4.3 Core 到宿主
 
@@ -222,9 +221,11 @@ draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_u
 {"type":"error","message":"..."}
 ```
 
-`reason` 取 `stop | max_steps | aborted | error`。一轮模型响应包含多个工具调用时，宿主可以并行执行，按 `id` 匹配并允许乱序返回；全部结果到齐后 Core 才能进行下一次模型调用。
+`reason` 取 `stop | max_steps | error`。一轮模型响应包含多个工具调用时，宿主可以并行执行，按 `id` 匹配并允许乱序返回；全部结果到齐后 Core 才能进行下一次模型调用。
 
 宿主处理三类协议异常：Core 退出或输出非法 JSON 时结束本轮并向前端报错；请求未注册工具时合成 `is_error: true` 的 `tool_result`，让模型修正；工具超时返回 `TOOL_TIMEOUT`，不终止整个会话。
+
+中止回合时宿主杀死 Core 进程，向 SSE 流补发 `done`，并为已经落库却没有工具结果的 `tool_calls` 补写内容为 `{"error":{"code":"ABORTED"}}` 的 tool 行，保证历史在下一回合仍然满足工具配对要求。
 
 `timeout_s` 定义为进程空闲超时，从最后一次收到有效事件起计算，不限制一次长流式响应的总时长。Core 的 stdout 只允许协议 JSON，异常栈写 stderr。
 
@@ -241,7 +242,6 @@ draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_u
         若存在工具调用：发送事件、收集结果、追加消息、增加步数
         若不存在工具调用：发送 done(stop)，返回会话循环
         达到 max_steps：发送 done(max_steps)，返回会话循环
-        收到 abort：发送 done(aborted)，返回会话循环
 ```
 
 Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，不依赖真实模型。
@@ -372,7 +372,7 @@ Content-Type: application/json
 
 1. 资产接口：用最小测试课程覆盖 schema 版本、结构校验、拓扑排序、检索与来源定位。
 2. 工具：覆盖五种提交结构、标量/向量/矩阵等价、AST 拒绝用例、计算超时、容差、attempts 写入、状态升级与 draft 限制。
-3. Core 协议：用假模型覆盖同一进程的多个回合、多工具调用、乱序结果、非法 JSON、未注册工具、abort、shutdown、max_steps、摘要角色转换与历史恢复。
+3. Core 协议：用假模型覆盖同一进程的多个回合、多工具调用、乱序结果、非法 JSON、未注册工具、中止后补齐工具配对、shutdown、max_steps、摘要角色转换与历史恢复。
 4. 端到端：用真实模型跑一轮讲解和一轮作答，重启服务后继续同一会话，核对数据库、费用、摘要与前端事件。
 
 ## 11. 实施顺序
@@ -397,7 +397,7 @@ Content-Type: application/json
 class CoreAdapter(Protocol):
     async def start(self, request: StartRequest) -> AsyncIterator[CoreEvent]: ...
     async def send_user(self, text: str) -> None: ...
-    async def abort(self) -> None: ...
+    async def terminate(self) -> None: ...
     async def shutdown(self) -> None: ...
 ```
 

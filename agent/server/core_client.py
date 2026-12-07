@@ -15,7 +15,7 @@ class CoreAdapter(Protocol):
     async def send_user(self, text: str) -> None: ...
     async def send_tool_result(self, call_id: str, content: str, is_error: bool = False) -> None: ...
     async def next_event(self) -> dict: ...
-    async def abort(self) -> None: ...
+    async def terminate(self) -> None: ...
     async def shutdown(self) -> None: ...
     async def close(self) -> None: ...
 
@@ -87,13 +87,20 @@ class JsonLinesAdapter:
         await self._send({"type": "tool_result", "id": call_id, "content": content, "is_error": is_error})
 
     async def next_event(self) -> dict:
+        if self._closed and self._queue.empty():
+            raise RuntimeError("core process has been terminated")
         try:
             return await asyncio.wait_for(self._queue.get(), timeout=self.config.idle_timeout)
         except asyncio.TimeoutError as exc:
             raise TimeoutError(f"core produced no event for {self.config.idle_timeout:g}s") from exc
 
-    async def abort(self) -> None:
-        await self._send({"type": "abort"})
+    async def terminate(self) -> None:
+        self._closed = True
+        await self._queue.put({"type": "terminated"})
+        if self.process and self.process.returncode is None:
+            self.process.kill()
+            await self.process.wait()
+        await self._cancel_readers()
 
     async def shutdown(self) -> None:
         if self._closed:
@@ -112,6 +119,12 @@ class JsonLinesAdapter:
 
     async def close(self) -> None:
         await self.shutdown()
+        await self._cancel_readers()
+        if self.process and self.process.returncode is None:
+            self.process.kill()
+            await self.process.wait()
+
+    async def _cancel_readers(self) -> None:
         for task in (self._reader, self._stderr):
             if task:
                 task.cancel()
@@ -119,9 +132,8 @@ class JsonLinesAdapter:
                     await task
                 except (asyncio.CancelledError, Exception):
                     pass
-        if self.process and self.process.returncode is None:
-            self.process.kill()
-            await self.process.wait()
+        self._reader = None
+        self._stderr = None
 
     async def _read_stdout(self) -> None:
         assert self.process and self.process.stdout

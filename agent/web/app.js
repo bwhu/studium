@@ -864,9 +864,14 @@ function bind() {
   });
   $("new-session").addEventListener("click", createSession);
   $("stop-turn").addEventListener("click", async () => {
-    if (state.sessionId) {
-      await api(`/api/sessions/${state.sessionId}/stop`, { method: "POST" });
-      setStatus("已请求停止");
+    if (state.abort) state.abort.abort();
+    if (!state.sessionId) return;
+    setStatus("已请求停止");
+    try {
+      const result = await api(`/api/sessions/${state.sessionId}/stop`, { method: "POST" });
+      setStatus(result && result.stopped ? "已停止" : "当前没有进行中的回合");
+    } catch (error) {
+      setStatus(`停止失败：${error.message}`);
     }
   });
   $("toggle-detail").addEventListener("click", () => {
