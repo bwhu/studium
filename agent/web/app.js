@@ -77,6 +77,65 @@ function setStatus(text = "") {
   el.classList.toggle("hidden", !text);
 }
 
+const COPY_BLOCKS = new Set(["P", "DIV", "LI", "TR", "H1", "H2", "H3", "H4", "H5", "H6", "PRE", "BLOCKQUOTE", "DL", "DT", "DD"]);
+
+function texSource(node) {
+  const annotation = node.querySelector('annotation[encoding="application/x-tex"]');
+  return annotation ? annotation.textContent.trim() : "";
+}
+
+function buildCopySource(node) {
+  const clone = node.cloneNode(true);
+  for (const formula of Array.from(clone.querySelectorAll(".katex"))) {
+    const tex = texSource(formula);
+    if (!tex) continue;
+    const display = Boolean(formula.closest(".katex-display"));
+    const holder = document.createElement(display ? "div" : "span");
+    holder.textContent = display ? `$$${tex}$$` : `$${tex}$`;
+    formula.replaceWith(holder);
+  }
+  return clone;
+}
+
+function plainTextOf(node) {
+  const out = [];
+  const walk = (current) => {
+    if (current.nodeType === Node.TEXT_NODE) {
+      out.push(current.nodeValue);
+      return;
+    }
+    if (current.nodeType !== Node.ELEMENT_NODE) return;
+    const tag = current.tagName;
+    if (tag === "BR") {
+      out.push("\n");
+      return;
+    }
+    for (const child of current.childNodes) walk(child);
+    if (COPY_BLOCKS.has(tag)) out.push("\n");
+  };
+  walk(node);
+  return out
+    .join("")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/^[ \t]+/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function copySelection(event) {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+  const anchor = selection.anchorNode;
+  const element = anchor && anchor.nodeType === Node.ELEMENT_NODE ? anchor : anchor && anchor.parentElement;
+  if (!element || !element.closest("#messages, #concept-panel")) return;
+  const holder = document.createElement("div");
+  holder.append(selection.getRangeAt(0).cloneContents());
+  const cleaned = buildCopySource(holder);
+  event.clipboardData.setData("text/plain", plainTextOf(cleaned));
+  event.clipboardData.setData("text/html", cleaned.innerHTML);
+  event.preventDefault();
+}
+
 function setStreaming(value) {
   state.streaming = value;
   $("send").disabled = value;
@@ -993,6 +1052,7 @@ function bind() {
   $("confirm-modal").addEventListener("click", (event) => {
     if (event.target.id === "confirm-modal") closeConfirm(false);
   });
+  document.addEventListener("copy", copySelection);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !$("confirm-modal").classList.contains("hidden")) closeConfirm(false);
   });

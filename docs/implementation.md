@@ -364,6 +364,8 @@ Content-Type: application/json
 
 正文与对话共用 `renderRich()`：先按固定顺序摘出需要原样保留的片段，依次是围栏代码块、行内代码、`$$...$$`、`\[...\]`、`$...$`、`\(...\)`，公式交给 KaTeX 渲染成 HTML，其余文本交给 markdown-it 解析标题、段落、列表与强调，最后把占位符换回 HTML。占位符用 Unicode 私用区字符包裹编号，既不与正文冲突，也不会被 markdown-it 的行内规则吞掉；占位符独占一段时按 `<p>占位符</p>` 替换，避免 `<pre>` 嵌进段落。`markdown-it` 的 `html` 选项关闭，模型输出里的原始 HTML 标签按文本显示；代码块与行内代码在进入 markdown 之前已被摘出，其中的 `$` 不会被当成公式定界符。
 
+复制由 `copySelection()` 接管，只作用于 `#messages` 与 `#concept-panel` 两个区域。KaTeX 每处公式同时输出一份 MathML 与一份 HTML，直接选中复制会把两条文本流叠在一起，字符成对重复。处理办法是在 `copy` 事件里克隆选区，把每个 `.katex` 节点换回它的 LaTeX 原文（从 `annotation[encoding="application/x-tex"]` 取），行内写成 `$...$`、独立成行写成 `$$...$$`，再把清洗后的结果同时写进剪贴板的 `text/plain` 与 `text/html`。纯文本一侧按块级元素补换行并去掉行首缩进，粘到编辑器里可以直接读；数学部分保持 LaTeX，粘回本应用或 markdown 编辑器能重新渲染。
+
 课程正文用 LaTeX 书写数学，行内用 `$...$`，独立成行的矩阵与推导用 `$$...$$`，矩阵写成 `\begin{bmatrix}...\end{bmatrix}`。`.content .katex-display` 设有横向滚动与上下留白，窄栏下列宽不足时公式自身滚动，不撑破面板。
 
 输入框的键盘约定与常见对话界面一致：Enter 发送，Shift+Enter 与 Ctrl+Enter 都在光标处插入换行，插入后光标停在换行之后。换行由脚本显式写入并把 `preventDefault()`，两条路径的插入结果相同。输入法组字期间按下的 Enter 用于确认候选词，`isComposing` 为真或 `keyCode` 为 229 时直接返回，不触发发送。教师回合进行中，Enter 与「发送」按钮一样不生效，草稿留在输入框里，不因提交动作被清空。
