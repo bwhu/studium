@@ -26,6 +26,32 @@ def _usage(payload: dict | None) -> tuple[int, int, int, bool]:
     return prompt, completion, cached, False
 
 
+def _output_text(message: dict | None) -> str:
+    if not message:
+        return ""
+    parts: list[str] = []
+    content = message.get("content")
+    if isinstance(content, str):
+        parts.append(content)
+    for call in message.get("tool_calls") or []:
+        function = call.get("function") or {}
+        parts.append(str(function.get("name") or ""))
+        parts.append(str(function.get("arguments") or ""))
+    return "".join(parts)
+
+
+def _delta_text(delta: dict) -> str:
+    parts: list[str] = []
+    content = delta.get("content")
+    if isinstance(content, str):
+        parts.append(content)
+    for call in delta.get("tool_calls") or []:
+        function = call.get("function") or {}
+        parts.append(str(function.get("name") or ""))
+        parts.append(str(function.get("arguments") or ""))
+    return "".join(parts)
+
+
 class LlmProxy:
     def __init__(self, settings: SettingsService, db: Database):
         self.settings = settings
@@ -65,12 +91,13 @@ class LlmProxy:
         model: str,
         usage: dict | None,
         payload: dict,
+        output_text: str,
         latency_ms: int,
     ) -> None:
         prompt, completion, cached, estimated = _usage(usage)
         if estimated:
             prompt = max(1, len(json.dumps(payload.get("messages", []), ensure_ascii=False)) // 4)
-            completion = max(1, len(json.dumps(payload, ensure_ascii=False)) // 8)
+            completion = len(output_text) // 2
         self.db.billing.record_call(
             session_id=session_id,
             request_id=request_id,
@@ -94,10 +121,11 @@ class LlmProxy:
         model: str,
         usage: dict | None,
         payload: dict,
+        output_text: str,
         latency_ms: int,
     ) -> None:
         await asyncio.to_thread(
-            self._record, llm, session_id, request_id, purpose, model, usage, payload, latency_ms
+            self._record, llm, session_id, request_id, purpose, model, usage, payload, output_text, latency_ms
         )
 
     async def chat_completions(self, request: Request):
@@ -122,7 +150,19 @@ class LlmProxy:
             if response.status_code >= 400:
                 return Response(response.content, status_code=response.status_code, media_type="application/json")
             data = response.json()
-            await self._record_async(llm, session_id, request_id, purpose, payload["model"], data.get("usage"), payload, latency)
+            choices = data.get("choices") or []
+            message = choices[0].get("message") if choices else None
+            await self._record_async(
+                llm,
+                session_id,
+                request_id,
+                purpose,
+                payload["model"],
+                data.get("usage"),
+                payload,
+                _output_text(message),
+                latency,
+            )
             return JSONResponse(data)
 
         client = httpx.AsyncClient(timeout=None)
@@ -136,6 +176,7 @@ class LlmProxy:
 
         async def relay() -> AsyncIterator[bytes]:
             usage: dict | None = None
+            output_parts: list[str] = []
             buffer = b""
             try:
                 async for chunk in upstream.aiter_bytes():
@@ -155,11 +196,23 @@ class LlmProxy:
                             continue
                         if item.get("usage"):
                             usage = item["usage"]
+                        for choice in item.get("choices") or []:
+                            output_parts.append(_delta_text(choice.get("delta") or {}))
             finally:
                 await upstream.aclose()
                 await client.aclose()
                 latency = int((time.monotonic() - started) * 1000)
-                await self._record_async(llm, session_id, request_id, purpose, payload["model"], usage, payload, latency)
+                await self._record_async(
+                    llm,
+                    session_id,
+                    request_id,
+                    purpose,
+                    payload["model"],
+                    usage,
+                    payload,
+                    "".join(output_parts),
+                    latency,
+                )
 
         return StreamingResponse(relay(), media_type="text/event-stream")
 
@@ -183,5 +236,8 @@ class LlmProxy:
         latency = int((time.monotonic() - started) * 1000)
         response.raise_for_status()
         data = response.json()
-        await self._record_async(llm, session_id, None, purpose, payload["model"], data.get("usage"), payload, latency)
-        return data["choices"][0]["message"]["content"] or ""
+        content = data["choices"][0]["message"]["content"] or ""
+        await self._record_async(
+            llm, session_id, None, purpose, payload["model"], data.get("usage"), payload, content, latency
+        )
+        return content

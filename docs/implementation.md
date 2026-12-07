@@ -299,7 +299,7 @@ POST http://127.0.0.1:8765/v1/chat/completions
 
 对外只返回掩码后的密钥，格式为前四个字符、六个星号、后四个字符。原始密钥不出现在任何 HTTP 响应里，也不写入日志。
 
-实现前用探针脚本确认三项行为并写入 `llm_proxy.py` 注释：流式响应如何返回 usage，非法工具参数以 HTTP 错误还是 `finish_reason` 表现，`reasoning_content` 是否及如何回传。无法获得精确 usage 时以本地 tokenizer 估算并设置 `estimated = 1`。
+实现前用探针脚本确认三项行为并写入 `llm_proxy.py` 注释：流式响应如何返回 usage，非法工具参数以 HTTP 错误还是 `finish_reason` 表现，`reasoning_content` 是否及如何回传。无法获得精确 usage 时按字符数估算并设置 `estimated = 1`：输入按请求消息的字符数折算，输出按模型实际产出的文本与工具调用参数折算，两项分开计算。
 
 ## 8. 存储与日志
 

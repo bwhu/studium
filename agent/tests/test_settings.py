@@ -85,6 +85,22 @@ def test_proxy_requires_key(db_config, db: Database) -> None:
     assert proxy.resolve().api_key == "sk-proxy-check-0001"
 
 
+def test_estimated_billing_counts_output_only(db_config, db: Database) -> None:
+    service = SettingsService(db, build_config(db_config))
+    service.update(api_key="sk-billing-check-0001", price_in=1.0, price_out=2.0)
+    proxy = LlmProxy(service, db)
+    llm = proxy.resolve()
+    payload = {"model": "deepseek-chat", "messages": [{"role": "user", "content": "很长的一段输入" * 200}]}
+    proxy._record(llm, "s-1", None, "chat", "deepseek-chat", None, payload, "简短输出", 12)
+    calls = db.billing.session_calls("s-1")
+    assert len(calls) == 1
+    call = calls[0]
+    assert bool(call.estimated) is True
+    assert call.completion_tokens == len("简短输出") // 2
+    assert call.prompt_tokens > call.completion_tokens
+    assert call.cost == pytest.approx((call.prompt_tokens * 1.0 + call.completion_tokens * 2.0) / 1_000_000)
+
+
 def test_settings_api(db_config, db: Database) -> None:
     app = create_app(build_config(db_config))
     with TestClient(app) as client:

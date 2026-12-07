@@ -80,7 +80,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 
 Core 使用官方 `openai` SDK，把 `base_url` 指向宿主的 `/v1` 端点。宿主转发给 DeepSeek，记录 token、单价、费用、延迟和用途。
 
-代理每次请求前从 `settings` 表解析模型参数，改完设置不需要重启。单价按每百万 token 填写，默认值在 `config.yaml` 的 `llm.price`。流式响应没有 usage 时，代理用本地字符数估算，并在 `llm_calls.estimated` 标记为 1。
+代理每次请求前从 `settings` 表解析模型参数，改完设置不需要重启。单价按每百万 token 填写，默认值在 `config.yaml` 的 `llm.price`。响应没有 usage 时，代理按字符数估算输入与输出，两项分开计算，并在 `llm_calls.estimated` 标记为 1。
 
 ## 数据层
 
