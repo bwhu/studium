@@ -438,7 +438,7 @@ class ToolBox:
         if state == "heard" and index.meta.sources_required and not concept.sources:
             raise ToolError("SOURCE_REQUIRED", "concept has no source")
         if not self._upgrade_allowed(course_id, concept_id, state):
-            raise ToolError("UPGRADE_NOT_EARNED", f"attempts do not support upgrade to {state}")
+            raise ToolError("UPGRADE_NOT_EARNED", f"attempts do not support upgrade to {state}: {self._upgrade_report(course_id, concept_id, state)}")
         record = self.db.progress.set_mastery(course_id, concept_id, state, evidence or {})
         return {"state": record.state, "changed": True, "updated_at": iso(record.updated_at)}
 
@@ -456,6 +456,25 @@ class ToolBox:
             if problem is not None:
                 pairs.append((attempt, problem))
         return pairs
+
+    def _upgrade_report(self, course_id: str, concept_id: str, state: str) -> str:
+        pairs = self._concept_attempts(course_id, concept_id)
+        latest: dict[str, bool | None] = {}
+        for attempt, problem in pairs:
+            if problem.type not in {"compute", "judge"}:
+                continue
+            latest.setdefault(attempt.problem_id, attempt.correct)
+            if len(latest) >= 5:
+                break
+        if not latest:
+            return "no compute or judge attempt on this concept yet"
+        shown = ", ".join(f"{problem_id}={'correct' if result else 'wrong'}" for problem_id, result in latest.items())
+        if state == "solve":
+            needed = 3 - sum(1 for result in latest.values() if result)
+            return f"latest result per problem: {shown}; solve needs three distinct problems whose latest answer is correct, {max(needed, 0)} more required"
+        if not pairs:
+            return "no attempt on this concept yet"
+        return f"latest result per problem: {shown}"
 
     def _upgrade_allowed(self, course_id: str, concept_id: str, state: str) -> bool:
         if state == "heard":

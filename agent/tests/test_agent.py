@@ -14,7 +14,7 @@ from server.core_client import JsonLinesAdapter
 from server.db import Database
 from server.loader import load_course
 from server.main import _close_open_calls, create_app
-from server.tools import ToolBox
+from server.tools import ToolBox, ToolError
 from server.tools.grading import ComputeError, ComputeTimeout, compare_values
 
 
@@ -176,6 +176,44 @@ def test_grade_reports_the_problem_it_judged(db: Database) -> None:
     assert result["problem_id"] == "vectors-001"
     assert result["stem"].startswith("计算 2 乘以向量")
     assert "differ" in result["detail"]
+
+
+def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-upgrade", index.meta.id)
+    for problem_id, answer in (
+        ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
+        ("vectors-002", {"type": "compute", "expr": "2"}),
+        ("vectors-003", {"type": "judge", "value": False}),
+    ):
+        asyncio.run(
+            toolbox.dispatch(
+                "problem_grade",
+                {"course_id": "linalg", "problem_id": problem_id, "answer": answer},
+                session.id,
+            )
+        )
+    try:
+        asyncio.run(
+            toolbox.dispatch(
+                "progress_update",
+                {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "solve"},
+                session.id,
+            )
+        )
+    except ToolError as exc:
+        assert exc.code == "UPGRADE_NOT_EARNED"
+        assert "latest result per problem" in exc.message
+        assert "vectors-003=wrong" in exc.message
+        assert "vectors-001=correct" in exc.message
+    else:
+        raise AssertionError("upgrade should have been rejected")
 
 
 def test_pick_excludes_problems_seen_in_other_sessions(db: Database) -> None:
