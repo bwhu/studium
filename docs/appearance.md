@@ -91,6 +91,8 @@
 
 选择写在 `localStorage` 的 `studium.appearance` 与 `studium.palette`。`palette.js` 在 `head` 里同步加载并立即执行 `boot`，在浏览器首次绘制之前就把变量写好，刷新不会出现先白后暗或先深后浅的闪动。`<meta name="theme-color">` 同时被改成当前 `s0`。
 
+`localStorage` 的读与写都包在 `try` 里：隐私模式或存储被禁用时读取回落到「跟随系统」与 `DEFAULT_PALETTE`，写入被拒绝时静默放弃，本次会话内的切换照常生效。`scripts/storage_guard_check.cjs` 用一个读写都抛错的假存储加载 `palette.js` 与 `prefs.js`，确认五个入口都不抛错。
+
 ## 新增一套皮肤
 
 在 `PALETTES` 里加一个对象，写 `id`、`name`、`note`、`paper`、`band` 与 `light`、`dark` 两份底稿，其余不用改。设置面板的色板由 `PALETTES` 遍历生成，输入校验会自动覆盖新皮肤。

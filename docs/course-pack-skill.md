@@ -304,7 +304,7 @@ lectures:
 
 ### 8.5 计算题自洽检查
 
-`check_compute.py` 先对表达式做长度检查和 AST 白名单检查，再在受限 sympy 环境执行 `verify.expr`，与 `expect` 比较，最后把 `expect` 与 `answer_expr` 按 `answer_kind` 做标量、向量或矩阵等价比较。符号化简设置超时。任何一步失败都标记题目为 invalid，并阻止课程发布。
+`check_compute.py` 先对表达式做长度检查和 AST 白名单检查，再在受限 sympy 环境执行 `verify.expr`，与 `expect` 比较，最后把 `expect` 与 `answer_expr` 按 `answer_kind` 做标量、向量或矩阵等价比较。符号化简设置超时。任何一步失败都标记题目为 invalid，并阻止课程发布。白名单包含 `@` 矩阵乘法运算符，列表字面量自动包装成 `Matrix(...)`；题目声明 `tolerance` 时按容差比较。宿主侧 `agent/server/tools/grading.py` 使用同一套规则，两侧对同一份课程包给出相同结论。
 
 ### 8.6 人工审核
 

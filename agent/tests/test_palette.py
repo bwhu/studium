@@ -57,3 +57,15 @@ def test_neutral_skin_leads_and_paper_is_the_default():
     assert data["order"][0] == "default", "默认皮肤必须排在第一位"
     assert data["order"][1] == "paper", "纸白必须排在第二位"
     assert data["default"] == "paper", "首次打开与恢复默认都应落在纸白"
+
+
+def test_storage_failure_does_not_break_appearance():
+    node = shutil.which("node")
+    assert node, "存储保护校验依赖 node，请先安装 Node.js"
+    script = ROOT / "scripts" / "storage_guard_check.cjs"
+    result = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    data = json.loads(result.stdout)
+    assert data["ok"] is True, data["errors"]
+    assert data["preference"] == "system"
+    assert data["paletteId"] == "paper"
+    assert data["current"] == {"preference": "dark", "paletteId": "sky"}

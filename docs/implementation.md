@@ -71,18 +71,18 @@ class CourseIndex:
     problems: Mapping[str, Problem]
     prereq_edges: Mapping[str, tuple[str, ...]]
     search_corpus: tuple[SearchDocument, ...]
-    lectures: Mapping[int, Lecture]
+    lectures: Mapping[tuple[str, int], Lecture]
 ```
 
 运行时模型必须提供这些字段：
 
-- `CourseMeta`：`schema_version`、`id`、`title`、`domain`、`status`、`problem_types`、`verifiers`。
+- `CourseMeta`：`schema_version`、`id`、`title`、`title_en`、`domain`、`language`、`status`、`problem_types`、`verifiers`、`source_course`。
 - `Module`：`id`、`title`、`concepts`、`entry_check`、`exit_criteria`。
 - `EntryCheck`：`concept_id`、`required_state`。
 - `Concept`：`id`、中英名称、`module`、`prereq`、`sources`、`difficulty`、按声明顺序排列的正文段落。
 - `Problem`：`id`、`concept_id`、`type`、`difficulty`、`stem`、`options`、`answer`、`answer_kind`、`answer_expr`、`tolerance`、`verify`、`rubric`、`transfer`、`sources`。
 - `SourceRef`：来源类型、资源标识与可定位到讲次、页码或时间戳的信息。
-- `Lecture`：讲次序号、OCW 章节号、中英标题、讲义 PDF、习题 PDF、解答 PDF、字幕文件与视频 id。`source_locate` 把 `SourceRef` 与对应的 `Lecture` 一起返回，模型据此能说出"哪一讲的哪份文件第几页"，不再只有抽象的讲次编号。
+- `Lecture`：讲次序号、OCW 章节号、中英标题、讲义 PDF、习题 PDF、解答 PDF、字幕文件、字幕 PDF 与视频 id。讲次索引以 `(resource, n)` 为键，同一资源内讲次编号唯一，不同资源的编号互不覆盖；载入时发现重复的 `(resource, n)` 直接报 `V03`。`source_locate` 按来源自身的 `resource` 与 `lecture` 取回对应的 `Lecture` 一起返回，模型据此能说出"哪一讲的哪份文件第几页"，不再只有抽象的讲次编号。
 
 载入器只支持 `schema_version: 1`，遇到缺失或更高版本直接拒绝载入并报告需要的迁移。
 
@@ -165,6 +165,8 @@ class GradeResult(TypedDict):
 ```
 
 `verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
+
+资产生产侧 `course-pack-builder/course_pack/compute.py` 与宿主侧 `server/tools/grading.py` 保持同一套规则：AST 白名单同样包含 `ast.MatMult`，列表字面量同样包装成 `Matrix(...)`，矩阵容差同样按「绝对容差加相对容差乘以标准值」逐元素比较。发布校验 `python -m server.validate --strict` 比较 `verify.expr` 与 `answer_expr` 时传入题目声明的 `tolerance`，与运行时判分口径一致。
 
 ### 3.3 进度与学习记录
 
@@ -336,7 +338,7 @@ Content-Type: application/json
 {"session_id":"s-001","text":"..."}
 ```
 
-响应使用 `text/event-stream`，前端用 `fetch` 与 `ReadableStream` 读取，事件类型对应 Core 协议。其他接口包括课程树、历史会话、会话消息、掌握状态、费用汇总和停止当前回合。
+响应使用 `text/event-stream`，前端用 `fetch` 与 `ReadableStream` 读取，事件类型对应 Core 协议。其他接口包括课程树、历史会话、会话消息、删除会话、掌握状态、费用汇总和停止当前回合。删除会话先终止该会话仍在运行的 Core 进程，再在会话锁内删除 `sessions` 行；`messages` 随之级联删除，`attempts`、`study_notes` 与 `llm_calls` 的 `session_id` 置空，学习进度与计费记录保留。
 
 设置接口：
 
@@ -360,7 +362,9 @@ Content-Type: application/json
 
 流式阶段以 `textContent` 逐段追加纯文本与工具状态，`done` 到达后对完整文本调用一次 `renderRich()`，避免公式定界符被切在两个 chunk 之间。流式期间 `.content` 临时带 `streaming` 类，`white-space: pre-wrap` 保留模型输出的换行；`done` 之前移除此类再交给渲染器。正文为空时 `:empty` 规则隐藏容器，气泡里不会出现一个只有边框的方块。
 
-回合开始时 `createLoopStatus()` 在气泡内、正文之前插入一行 `.loop-status`：三个脉动圆点、一行活动文字、右端「第 N 步 · Ns」。活动文字随事件推进，`reasoning_delta` 显示「正在推理」，`tool_call` 的开始与结束分别显示「调用 xxx」「xxx 完成」，`step` 让步数加一后显示「继续思考」，首个 `text_delta` 到达时整行隐藏，正文本身就是进度。计时器每秒刷新一次，`done`、`error` 与请求中断都在 `finally` 里调用 `finish()`，清掉计时器并把元素移出 DOM，历史消息里不会残留这行状态。工具条目复用同一套事件，条目里依次是状态点、工具名、首个参数的截断值与「执行中／完成／失败／已中断」，参数值超过 24 个字符时以省略号收尾。
+回合开始时 `createTurn()` 在气泡内、正文之前插入一块 `.trace`：标题行显示「工具调用 N 次」与已用秒数，下面是步骤列表与一行活动指示。活动文字随事件推进，`reasoning_delta` 显示「正在推理」，`tool_call` 的开始与结束分别显示「调用 xxx」「xxx 完成」，`step` 显示「继续思考」，正文段落流式输出时活动指示仍然保留。计时器每秒刷新一次，`done`、`error` 与请求中断都在 `finally` 里调用 `finish()`，清掉计时器、移除活动指示，并把仍在「执行中」的步骤改写成「已中断」，历史消息里不会残留状态行。工具条目里依次是序号、工具中文名、工具原名、首个参数的截断值与「执行中／完成／失败／已中断」，参数值超过 22 个字符时以省略号收尾。`trace` 偏好为 `folded` 时整块默认收起，点击标题行展开；为 `hidden` 时整块不显示。
+
+前端并发请求各自带序号令牌：切换会话、刷新会话列表、载入概念详情都在响应返回后比对令牌，过期响应直接丢弃，慢响应不会覆盖后发起的请求。点击概念会先把右侧面板切到「概念」标签，再载入正文，学生在费用标签下点概念也能立刻看到内容。`sendMessage` 在函数入口同步置位 `state.streaming` 并禁用发送按钮，会话创建、消息追加与回合建立全部在同一个 `try` 内完成，回合卡片尚未建立时抛错也能在 `finally` 里复位。`localStorage` 的读写全部包在 `try` 里，隐私模式或存储被禁用时只丢失记忆，布局、配色与偏好当次会话照常生效。
 
 ## 10. 配置、依赖与测试
 
