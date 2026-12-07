@@ -78,14 +78,14 @@
   concept: vectors-and-linear-equations
   type: compute
   difficulty: 3
-  stem: "把 2x + y = 5 与 x - y = 1 写成 Ax = b 的形式，系数矩阵 A = [[2, 1], [1, -1]] 的行列式是多少？"
-  answer_kind: scalar
-  answer_expr: "-3"
-  answer: "-3"
+  stem: "三个未知数的两个方程 2x_1 + x_2 = 5 与 x_1 - x_3 = 1 写成 Ax = b 的形式，右边向量 b 是什么？按 [第一个分量, 第二个分量] 写出。"
+  answer_kind: vector
+  answer_expr: "[5, 1]"
+  answer: "[5, 1]"
   verify:
     kind: sympy
-    expr: "2*(-1) - 1*1"
-    expect: "-3"
+    expr: "[5, 1]"
+    expect: "[5, 1]"
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 1, page: 1}

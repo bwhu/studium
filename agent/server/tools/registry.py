@@ -323,7 +323,10 @@ class ToolBox:
         exclude_seen: bool = True,
     ) -> dict:
         self._index(course_id)
-        problems = [item for item in self.indexes[course_id].problems.values() if item.concept_id == concept_id]
+        concept_problems = [
+            item for item in self.indexes[course_id].problems.values() if item.concept_id == concept_id
+        ]
+        problems = concept_problems
         if type:
             problems = [item for item in problems if item.type == type]
         if difficulty:
@@ -331,7 +334,15 @@ class ToolBox:
         seen = self.db.progress.seen_problems(course_id) if exclude_seen else set()
         unseen = [item for item in problems if item.id not in seen]
         chosen = (unseen or problems)[: min(max(n, 1), 5)]
-        return {"problems": [item.public() for item in chosen]}
+        by_type: dict[str, int] = {}
+        for item in concept_problems:
+            by_type[item.type] = by_type.get(item.type, 0) + 1
+        return {
+            "problems": [item.public() for item in chosen],
+            "concept_by_type": by_type,
+            "unseen_remaining": len(unseen),
+            "repeated": bool(problems) and not unseen,
+        }
 
     async def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
         if problem.type == "compute":

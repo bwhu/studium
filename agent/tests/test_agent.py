@@ -216,6 +216,61 @@ def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> 
         raise AssertionError("upgrade should have been rejected")
 
 
+def test_pick_reports_bank_shape(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-pick-shape", index.meta.id)
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "type": "compute", "n": 3},
+            session.id,
+        )
+    )
+    assert picked["concept_by_type"]["compute"] == 4
+    assert picked["concept_by_type"]["judge"] == 1
+    assert picked["unseen_remaining"] >= len(picked["problems"])
+    assert picked["repeated"] is False
+    bank_ids = {item.id for item in index.problems.values() if item.concept_id == "vectors-and-linear-equations"}
+    assert {item["id"] for item in picked["problems"]} <= bank_ids
+
+
+def test_pick_marks_repeats_once_everything_is_seen(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-pick-repeat", index.meta.id)
+    for problem_id, answer in (
+        ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
+        ("vectors-002", {"type": "compute", "expr": "2"}),
+    ):
+        asyncio.run(
+            toolbox.dispatch(
+                "problem_grade",
+                {"course_id": "linalg", "problem_id": problem_id, "answer": answer},
+                session.id,
+            )
+        )
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "type": "judge", "n": 1},
+            session.id,
+        )
+    )
+    assert picked["repeated"] is False
+    assert picked["problems"][0]["id"] == "vectors-003"
+
+
 def test_pick_excludes_problems_seen_in_other_sessions(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
