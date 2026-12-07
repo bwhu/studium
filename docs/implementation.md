@@ -132,7 +132,7 @@ python -m server.validate courses/linalg --strict
 
 | 名称 | 签名 | 行为 |
 |---|---|---|
-| `problem_pick` | `(course_id, concept_id, type=None, difficulty=None, n=3, exclude_seen=true) -> list[ProblemBrief]` | 优先返回未作答题，不返回答案与评分要点 |
+| `problem_pick` | `(course_id, concept_id, type=None, difficulty=None, n=3, exclude_seen=true) -> list[ProblemBrief]` | 优先返回整个课程里未作答题，不返回答案与评分要点 |
 | `problem_grade` | `(course_id, problem_id, answer) -> GradeResult` | 记录作答并按题型判分 |
 | `verify_compute` | `(course_id, expr, expect) -> VerifyResult` | 验证讲解中的算例，仅声明 sympy 的课程可用 |
 
@@ -182,7 +182,7 @@ class GradeResult(TypedDict):
 untouched → heard → solve → prove → transfer
 ```
 
-`heard` 是模型申报的教学记录，宿主只校验概念与来源存在，不把它作为已经理解的证据。其余状态由宿主根据 `attempts` 严格核验：
+`heard` 是模型申报的教学记录，宿主只校验概念与来源存在，不把它作为已经理解的证据。其余状态由宿主根据 `attempts` 严格核验，核验范围是整个课程里属于该概念的题目作答，不限会话：
 
 - `heard`：记录一次概念讲解及其来源。
 - `solve`：该概念至少三道不同计算或判断题连续正确，作答记录可查证。

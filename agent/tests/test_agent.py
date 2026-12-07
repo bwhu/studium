@@ -127,6 +127,48 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
     assert len(picked["problems"]) == 2
 
 
+def test_pick_excludes_problems_seen_in_other_sessions(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    first = db.sessions.create("s-old", index.meta.id)
+    second = db.sessions.create("s-new", index.meta.id)
+    concept_id = "vectors-and-linear-equations"
+    graded = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-001",
+                "answer": {"type": "compute", "expr": "[5, 3]"},
+            },
+            first.id,
+        )
+    )
+    assert graded["correct"] is True
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick",
+            {"course_id": "linalg", "concept_id": concept_id, "n": 5},
+            second.id,
+        )
+    )
+    picked_ids = [item["id"] for item in picked["problems"]]
+    assert "vectors-001" not in picked_ids
+    recent = asyncio.run(
+        toolbox.dispatch(
+            "attempts_recent",
+            {"course_id": "linalg", "concept_id": concept_id, "limit": 5},
+            second.id,
+        )
+    )
+    assert recent["attempts"][0]["problem_id"] == "vectors-001"
+
+
 def test_api_lifespan_and_outline(db_config, tmp_path: Path) -> None:
     config = replace(
         load_config(root=ROOT),

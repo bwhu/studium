@@ -105,9 +105,11 @@ def test_attempts_and_seen_problems(db: Database) -> None:
     assert attempt.id is not None
     assert attempt.correct is True
     assert attempt.passed == ["答案正确"]
-    assert db.progress.seen_problems("s-4", "linalg") == {"vectors-001"}
+    assert db.progress.seen_problems("linalg") == {"vectors-001"}
     assert db.progress.problem_attempts("linalg", "vectors-001")[0].id == attempt.id
     assert db.progress.session_attempts("s-4", "linalg")[0].id == attempt.id
+    assert db.progress.attempts_for_problems("linalg", ["vectors-001"])[0].id == attempt.id
+    assert db.progress.attempts_for_problems("linalg", []) == []
 
 
 def test_cost_summary_buckets(db: Database) -> None:

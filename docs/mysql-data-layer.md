@@ -249,7 +249,7 @@ JSON 列由 `_serialize` 处理：值是 `dict` 或 `list` 时 `json.dumps`，�
 | `SessionDao` | `list_recent`、`set_active_summary`、`close_session` |
 | `MessageDao` | `list_after`、`mark_summary`、`update_content` |
 | `MasteryDao` | `list_by_course`、`upsert` |
-| `AttemptDao` | `list_recent`、`list_by_session`、`list_by_problem`、`distinct_problem_ids` |
+| `AttemptDao` | `list_recent`、`list_by_problems`、`list_by_session`、`list_by_problem`、`distinct_problem_ids` |
 | `NoteDao` | `list_recent` |
 | `LlmCallDao` | `summary`、`list_by_session` |
 | `SettingDao` | `get_many`、`list_all`、`upsert`、`remove` |

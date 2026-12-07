@@ -185,7 +185,7 @@ class ToolBox:
             "concept_prereq_chain": self._concept_prereq_chain,
             "concept_search": self._concept_search,
             "source_locate": self._source_locate,
-            "problem_pick": lambda **kw: self._problem_pick(session_id=session_id, **kw),
+            "problem_pick": self._problem_pick,
             "progress_get": self._progress_get,
             "progress_update": self._progress_update,
             "session_note": lambda **kw: self._session_note(session_id=session_id, **kw),
@@ -313,7 +313,6 @@ class ToolBox:
 
     def _problem_pick(
         self,
-        session_id: str,
         course_id: str,
         concept_id: str,
         type: str | None = None,
@@ -327,7 +326,7 @@ class ToolBox:
             problems = [item for item in problems if item.type == type]
         if difficulty:
             problems = [item for item in problems if item.difficulty == difficulty]
-        seen = self.db.progress.seen_problems(session_id, course_id) if exclude_seen else set()
+        seen = self.db.progress.seen_problems(course_id) if exclude_seen else set()
         unseen = [item for item in problems if item.id not in seen]
         chosen = (unseen or problems)[: min(max(n, 1), 5)]
         return {"problems": [item.public() for item in chosen]}
@@ -439,33 +438,42 @@ class ToolBox:
         record = self.db.progress.set_mastery(course_id, concept_id, state, evidence or {})
         return {"state": record.state, "changed": True, "updated_at": iso(record.updated_at)}
 
-    def _upgrade_allowed(self, course_id: str, concept_id: str, state: str) -> bool:
+    def _concept_attempts(self, course_id: str, concept_id: str, limit: int = 200) -> list[tuple[Any, Problem]]:
         index = self._index(course_id)
-        attempts = [
-            item
-            for item in self.db.progress.recent_attempts(course_id, 200)
-            if index.problems[item.problem_id].concept_id == concept_id
+        problem_ids = [
+            problem_id
+            for problem_id, problem in index.problems.items()
+            if problem.concept_id == concept_id
         ]
+        attempts = self.db.progress.attempts_for_problems(course_id, problem_ids, limit)
+        pairs: list[tuple[Any, Problem]] = []
+        for attempt in attempts:
+            problem = index.problems.get(attempt.problem_id)
+            if problem is not None:
+                pairs.append((attempt, problem))
+        return pairs
+
+    def _upgrade_allowed(self, course_id: str, concept_id: str, state: str) -> bool:
+        if state == "heard":
+            return True
+        pairs = self._concept_attempts(course_id, concept_id)
         if state == "solve":
             distinct: dict[str, Any] = {}
-            for attempt in attempts:
-                problem = index.problems[attempt.problem_id]
+            for attempt, problem in pairs:
                 if problem.type in {"compute", "judge"} and attempt.problem_id not in distinct:
                     distinct[attempt.problem_id] = attempt
                 if len(distinct) >= 3:
                     break
             return len(distinct) >= 3 and all(item.correct is True for item in distinct.values())
         if state == "prove":
-            for attempt in attempts:
-                problem = index.problems[attempt.problem_id]
+            for attempt, problem in pairs:
                 if problem.type not in {"proof", "freeform"}:
                     continue
                 if len(attempt.passed or []) >= math.ceil(len(problem.rubric) * 2 / 3):
                     return True
             return False
         if state == "transfer":
-            for attempt in attempts:
-                problem = index.problems[attempt.problem_id]
+            for attempt, problem in pairs:
                 if not problem.transfer:
                     continue
                 if attempt.correct is True:
@@ -474,7 +482,7 @@ class ToolBox:
                     if len(attempt.passed or []) >= math.ceil(len(problem.rubric) * 2 / 3):
                         return True
             return False
-        return state == "heard"
+        return False
 
     def _session_note(self, session_id: str, course_id: str, note: str) -> dict:
         self._index(course_id)
@@ -492,12 +500,18 @@ class ToolBox:
         }
 
     def _attempts_recent(self, course_id: str, concept_id: str | None = None, limit: int = 20) -> dict:
-        index = self._index(course_id)
+        self._index(course_id)
         items = []
-        for attempt in self.db.progress.recent_attempts(course_id, 200):
-            problem = index.problems.get(attempt.problem_id)
-            if not problem or (concept_id and problem.concept_id != concept_id):
-                continue
+        if concept_id:
+            pairs = self._concept_attempts(course_id, concept_id)
+        else:
+            index = self.indexes[course_id]
+            pairs = [
+                (attempt, index.problems[attempt.problem_id])
+                for attempt in self.db.progress.recent_attempts(course_id, 200)
+                if attempt.problem_id in index.problems
+            ]
+        for attempt, problem in pairs:
             items.append(
                 {
                     "problem_id": attempt.problem_id,

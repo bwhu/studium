@@ -31,11 +31,15 @@ class ProgressRepository(Protocol):
 
     def recent_attempts(self, course_id: str, limit: int = 50) -> list[AttemptEntity]: ...
 
+    def attempts_for_problems(
+        self, course_id: str, problem_ids: list[str], limit: int = 200
+    ) -> list[AttemptEntity]: ...
+
     def session_attempts(self, session_id: str, course_id: str) -> list[AttemptEntity]: ...
 
     def problem_attempts(self, course_id: str, problem_id: str, limit: int = 20) -> list[AttemptEntity]: ...
 
-    def seen_problems(self, session_id: str, course_id: str) -> set[str]: ...
+    def seen_problems(self, course_id: str) -> set[str]: ...
 
     def add_note(self, session_id: str | None, course_id: str, note: str) -> StudyNoteEntity: ...
 
@@ -113,6 +117,12 @@ class MySqlProgressRepository:
         with self.pool.connection() as conn:
             return self.attempts.list_recent(conn, course_id, limit)
 
+    def attempts_for_problems(
+        self, course_id: str, problem_ids: list[str], limit: int = 200
+    ) -> list[AttemptEntity]:
+        with self.pool.connection() as conn:
+            return self.attempts.list_by_problems(conn, course_id, problem_ids, limit)
+
     def session_attempts(self, session_id: str, course_id: str) -> list[AttemptEntity]:
         with self.pool.connection() as conn:
             return self.attempts.list_by_session(conn, session_id, course_id)
@@ -121,9 +131,9 @@ class MySqlProgressRepository:
         with self.pool.connection() as conn:
             return self.attempts.list_by_problem(conn, course_id, problem_id, limit)
 
-    def seen_problems(self, session_id: str, course_id: str) -> set[str]:
+    def seen_problems(self, course_id: str) -> set[str]:
         with self.pool.connection() as conn:
-            return self.attempts.distinct_problem_ids(conn, session_id, course_id)
+            return self.attempts.distinct_problem_ids(conn, course_id)
 
     def add_note(self, session_id: str | None, course_id: str, note: str) -> StudyNoteEntity:
         entity = StudyNoteEntity(
