@@ -40,6 +40,19 @@ def test_language_prompt_marks_vectors_with_arrows() -> None:
     assert "标量、分量、系数与下标保持普通斜体" in text
 
 
+def test_grading_prompt_forbids_rewriting_the_submission() -> None:
+    text = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
+    assert "提交的内容必须是学生原话" in text
+    assert "不要替他补全、修剪、改格式" in text
+
+
+def test_language_prompt_translates_tool_output() -> None:
+    text = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    assert "转述工具结果" in text
+    assert "不要出现 `shape mismatch`" in text or "不出现 `shape mismatch`" in text
+    assert "correct: false" in text
+
+
 def test_prompt_files_are_not_empty() -> None:
     for name in SYSTEM_FILES:
         text = (ROOT / "server" / "prompts" / name).read_text(encoding="utf-8")

@@ -175,7 +175,7 @@ def test_grade_reports_the_problem_it_judged(db: Database) -> None:
     assert result["correct"] is False
     assert result["problem_id"] == "vectors-001"
     assert result["stem"].startswith("计算 2 乘以向量")
-    assert "differ" in result["detail"]
+    assert "两个矩阵的元素不相等" in result["detail"]
 
 
 def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> None:

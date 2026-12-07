@@ -167,7 +167,7 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
         left_matrix = sympy.Matrix(left)
         right_matrix = sympy.Matrix(right)
         if left_matrix.shape != right_matrix.shape:
-            return CompareResult(False, f"shape mismatch: {left_matrix.shape} vs {right_matrix.shape}")
+            return CompareResult(False, f"维度不一致：提交的是 {left_matrix.shape[0]} 行 {left_matrix.shape[1]} 列，标准答案是 {right_matrix.shape[0]} 行 {right_matrix.shape[1]} 列")
         if tolerance:
             absolute = tolerance.get("absolute") or 0.0
             relative = tolerance.get("relative") or 0.0
@@ -175,11 +175,11 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
                 difference = abs(complex(sympy.N(sympy.Abs(a - b))))
                 bound = absolute + relative * abs(complex(sympy.N(b)))
                 if difference > bound:
-                    return CompareResult(False, "matrix entry exceeds tolerance")
-            return CompareResult(True, "matrix entries within tolerance")
+                    return CompareResult(False, "矩阵有元素超出容差")
+            return CompareResult(True, "矩阵各元素都在容差内")
         difference = sympy.simplify(left_matrix - right_matrix)
         equal = difference.is_zero_matrix
-        return CompareResult(equal, "matrices are equal" if equal else "matrices differ")
+        return CompareResult(equal, "两个矩阵相等" if equal else "两个矩阵的元素不相等")
 
     difference = sympy.sympify(left) - sympy.sympify(right)
     if tolerance:
@@ -187,9 +187,9 @@ def _compare(left: Any, right: Any, kind: str, tolerance: dict[str, float] | Non
         absolute = tolerance.get("absolute") or 0.0
         relative = tolerance.get("relative") or 0.0
         equal = abs(complex(sympy.N(difference))) <= absolute + relative * abs(expected)
-        return CompareResult(equal, "value within tolerance" if equal else "value exceeds tolerance")
+        return CompareResult(equal, "数值在容差范围内" if equal else "数值超出容差范围")
     equal = bool(sympy.simplify(difference) == 0)
-    return CompareResult(equal, "expressions are equal" if equal else "expressions differ")
+    return CompareResult(equal, "两个表达式等价" if equal else "两个表达式不等价")
 
 
 def _run(func: Any, *args: Any, timeout: float) -> Any:
