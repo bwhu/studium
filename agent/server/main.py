@@ -30,6 +30,15 @@ logger = logging.getLogger("studium")
 SYSTEM_FILES = ("role.md", "teaching.md", "grading.md", "guards.md", "language.md")
 
 
+class RevalidatingStaticFiles(StaticFiles):
+    """静态资源每次都向服务器核对版本，避免浏览器凭启发式缓存长期使用旧文件。"""
+
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 class ChatRequest(BaseModel):
     session_id: str
     text: str
@@ -556,9 +565,11 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     if app_config.web_dir.exists():
         @app.get("/")
         async def index():
-            return FileResponse(app_config.web_dir / "index.html")
+            response = FileResponse(app_config.web_dir / "index.html")
+            response.headers["Cache-Control"] = "no-cache"
+            return response
 
-        app.mount("/assets", StaticFiles(directory=app_config.web_dir), name="assets")
+        app.mount("/assets", RevalidatingStaticFiles(directory=app_config.web_dir), name="assets")
     return app
 
 

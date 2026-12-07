@@ -89,7 +89,7 @@ button { cursor: pointer; }
 .sidebar { padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .side-block {
   display: flex; flex-direction: column; min-height: 0;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
   padding: 10px 8px 8px;
 }
 .side-block.grow { flex: 1 1 auto; }
@@ -136,13 +136,13 @@ button { cursor: pointer; }
 .session-list .empty-hint {
   color: var(--muted); font-size: 12px; padding: 6px 8px;
 }
-.session-row { display: flex; align-items: stretch; gap: 2px; }
+.session-row { display: flex; align-items: center; gap: 2px; }
 .session-remove {
-  flex: none; width: 24px; border: 1px solid transparent; background: transparent; color: var(--muted);
-  border-radius: 7px; font-size: 15px; line-height: 1; cursor: pointer;
+  flex: none; width: 22px; height: 22px; padding: 0; border: 0; background: transparent;
+  color: var(--faint); border-radius: 6px; font-size: 14px; line-height: 1; cursor: pointer;
 }
-.session-row:hover .session-remove, .session-row:focus-within .session-remove { color: var(--text); border-color: var(--line); }
-.session-remove:hover { color: var(--bad); background: var(--danger-bg); border-color: var(--danger-line); }
+.session-row:hover .session-remove, .session-row:focus-within .session-remove { color: var(--muted); }
+.session-remove:hover { color: var(--bad); background: var(--danger-bg); }
 .session-remove:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
 .session-item {
   flex: 1; min-width: 0;
