@@ -6,7 +6,7 @@ require(path.join(__dirname, "..", "web", "palette.js"));
 const palette = globalThis.StudiumPalette;
 const css = fs.readFileSync(path.join(__dirname, "..", "web", "style.css"), "utf8");
 
-function blockOf(selector) {
+function ruleOf(selector) {
   const start = css.indexOf(selector);
   if (start < 0) throw new Error(`missing rule: ${selector}`);
   const open = css.indexOf("{", start);
@@ -30,12 +30,8 @@ function distance(left, right) {
   return Math.round(Math.sqrt(a.reduce((sum, value, index) => sum + (value - b[index]) ** 2, 0)));
 }
 
-const blockRule = blockOf(".side-block");
-const headRule = blockOf(".section-head");
-const hoverRule = blockOf(".session-item:hover");
-const blockToken = tokenOf(blockRule, "background");
-const headToken = tokenOf(headRule, "background");
-const hoverToken = tokenOf(hoverRule, "background");
+const blockToken = tokenOf(ruleOf(".side-block"), "background");
+const hoverToken = tokenOf(ruleOf(".session-item:hover"), "background");
 
 const rows = [];
 for (const item of palette.PALETTES) {
@@ -43,26 +39,17 @@ for (const item of palette.PALETTES) {
     const scheme = palette.schemeOf(item[face], face === "dark");
     const sidebar = scheme["--sidebar"];
     const block = scheme[blockToken];
-    const head = scheme[headToken];
     const hover = scheme[hoverToken];
     rows.push({
       id: item.id,
       face,
       block: distance(sidebar, block),
-      head: distance(block, head),
       hover: distance(block, hover),
     });
   }
 }
 
 const minBlock = Math.min(...rows.map((row) => row.block));
-const minHead = Math.min(...rows.map((row) => row.head));
 const minHover = Math.min(...rows.map((row) => row.hover));
 
-console.log(
-  JSON.stringify(
-    { blockToken, headToken, hoverToken, minBlock, minHead, minHover, rows },
-    null,
-    2,
-  ),
-);
+console.log(JSON.stringify({ blockToken, hoverToken, minBlock, minHover, rows }, null, 2));

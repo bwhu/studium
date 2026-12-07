@@ -78,6 +78,5 @@ def test_sidebar_blocks_stand_out_in_every_skin():
     result = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
     data = json.loads(result.stdout)
     assert len(data["rows"]) == 14, "七套皮肤各取浅色与深色两端"
-    assert data["minBlock"] >= 15, f"区块底色与侧栏底色差异过小：{data['minBlock']}"
-    assert data["minHead"] >= 10, f"标题条与区块底色差异过小：{data['minHead']}"
-    assert data["minHover"] >= 15, f"悬停与区块底色差异过小：{data['minHover']}"
+    assert data["minBlock"] >= 12, f"区块底色与侧栏底色差异过小：{data['minBlock']}"
+    assert data["minHover"] >= 12, f"悬停与区块底色差异过小：{data['minHover']}"

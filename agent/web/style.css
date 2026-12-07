@@ -86,16 +86,16 @@ button { cursor: pointer; }
   background: var(--sidebar);
   overflow-y: auto;
 }
-.sidebar { padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.sidebar { padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .side-block {
-  display: flex; flex-direction: column; min-height: 0;
-  background: var(--panel-3); border: 1px solid var(--line-strong); border-radius: 10px;
+  flex: 0 0 auto; display: flex; flex-direction: column;
+  background: var(--active); border: 1px solid var(--line-strong); border-radius: 10px;
   padding: 8px;
 }
-.side-block.grow { flex: 1 1 auto; }
+.side-block.grow { flex: 1 1 0%; min-height: 140px; }
 .outline { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.session-list { flex: none; max-height: 30vh; overflow-y: auto; }
-.brand { display: flex; gap: 10px; align-items: center; padding: 0 6px 2px; }
+.session-list { flex: 0 1 auto; min-height: 0; max-height: 30vh; overflow-y: auto; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 0 4px 2px; }
 .brand-mark {
   width: 34px; height: 34px;
   display: block; flex: none;
@@ -106,8 +106,8 @@ button { cursor: pointer; }
 .section-head {
   display: flex; align-items: center; justify-content: space-between;
   color: var(--text); font-size: 12px; font-weight: 600; letter-spacing: .08em;
-  margin: 0 0 8px; padding: 6px 8px; border-radius: 7px;
-  background: var(--panel-2); text-transform: uppercase;
+  margin: 0 0 8px; padding: 0 2px 7px; border-bottom: 1px solid var(--line-strong);
+  text-transform: uppercase;
 }
 .ghost {
   background: transparent; color: var(--muted);
