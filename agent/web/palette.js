@@ -241,13 +241,29 @@
     return systemIsDark() ? "dark" : "light";
   }
 
+  function readStored(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStored(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // 隐私模式或存储被禁用时写入会被拒绝，本次会话内仍然生效
+    }
+  }
+
   function readPreference() {
-    const stored = localStorage.getItem(STORAGE.appearance);
+    const stored = readStored(STORAGE.appearance);
     return APPEARANCES.includes(stored) ? stored : "system";
   }
 
   function readPaletteId() {
-    const stored = localStorage.getItem(STORAGE.palette);
+    const stored = readStored(STORAGE.palette);
     return PALETTES.some((item) => item.id === stored) ? stored : DEFAULT_PALETTE;
   }
 
@@ -275,8 +291,8 @@
 
   function apply(preference, paletteId) {
     current = { preference, paletteId: paletteById(paletteId).id };
-    localStorage.setItem(STORAGE.appearance, current.preference);
-    localStorage.setItem(STORAGE.palette, current.paletteId);
+    writeStored(STORAGE.appearance, current.preference);
+    writeStored(STORAGE.palette, current.paletteId);
     paint(current.preference, current.paletteId);
     return current;
   }

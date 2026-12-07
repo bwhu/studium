@@ -359,8 +359,13 @@ function sessionMeta(session) {
   return parts.filter(Boolean).join(" · ");
 }
 
+let sessionsRequest = 0;
+
 async function loadSessions() {
-  const data = await api(`/api/sessions?course_id=${encodeURIComponent(state.courseId)}`);
+  const token = ++sessionsRequest;
+  const courseId = state.courseId;
+  const data = await api(`/api/sessions?course_id=${encodeURIComponent(courseId)}`);
+  if (token !== sessionsRequest) return state.sessions;
   state.sessions = data.sessions;
   const root = $("session-list");
   root.innerHTML = "";
@@ -445,9 +450,13 @@ async function createSession() {
   $("input").focus();
 }
 
+let sessionRequest = 0;
+
 async function selectSession(sessionId) {
+  const token = ++sessionRequest;
   state.sessionId = sessionId;
   const data = await api(`/api/sessions/${sessionId}/messages`);
+  if (token !== sessionRequest) return;
   $("session-title").textContent = data.session.title || "学习会话";
   $("session-meta").textContent = `会话 ${sessionId.slice(0, 8)} · ${data.session.started_at.slice(0, 10)}`;
   $("messages").innerHTML = "";
@@ -462,8 +471,21 @@ async function selectSession(sessionId) {
   await loadSessions();
 }
 
+let conceptRequest = 0;
+
+function activateTab(name) {
+  for (const tab of document.querySelectorAll(".tab")) {
+    tab.classList.toggle("active", tab.dataset.tab === name);
+  }
+  $("concept-panel").classList.toggle("hidden", name !== "concept");
+  $("cost-panel").classList.toggle("hidden", name !== "cost");
+}
+
 async function loadConcept(conceptId) {
+  const token = ++conceptRequest;
+  activateTab("concept");
   const data = await api(`/api/courses/${state.courseId}/concepts/${conceptId}`);
+  if (token !== conceptRequest) return;
   const panel = $("concept-panel");
   const sources = data.sources
     .map((source) => {
@@ -556,17 +578,17 @@ function parseSSEBlock(block) {
 
 async function sendMessage(text) {
   if (state.streaming) return;
-  if (!state.sessionId) await createSession();
-  appendMessage("user", text);
-  const turn = createTurn();
-  turn.status("正在准备");
-  let finished = false;
   state.streaming = true;
   $("send").disabled = true;
   setStatus("教师正在处理");
-  const controller = new AbortController();
-  state.abort = controller;
+  let turn = null;
   try {
+    if (!state.sessionId) await createSession();
+    appendMessage("user", text);
+    turn = createTurn();
+    turn.status("正在准备");
+    const controller = new AbortController();
+    state.abort = controller;
     const response = await fetch("/api/chat/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -577,6 +599,7 @@ async function sendMessage(text) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let finished = false;
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -622,15 +645,15 @@ async function sendMessage(text) {
     const active = state.sessions.find((item) => item.id === state.sessionId);
     if (active && active.title) $("session-title").textContent = active.title;
   } catch (error) {
-    turn.finish();
+    if (turn) turn.finish();
     if (error.name !== "AbortError") {
-      turn.notice(`请求失败：${error.message}`);
+      if (turn) turn.notice(`请求失败：${error.message}`);
       setStatus("出现错误");
     } else {
       setStatus("已停止");
     }
   } finally {
-    turn.finish();
+    if (turn) turn.finish();
     state.streaming = false;
     $("send").disabled = false;
     state.abort = null;
@@ -650,9 +673,18 @@ const COLUMN_LIMITS = { left: { min: 170, max: 520 }, right: { min: 260, max: 90
 
 function readLayout() {
   try {
-    return JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
+    const raw = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
   } catch {
     return {};
+  }
+}
+
+function writeLayout(layout) {
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+  } catch {
+    // 存储不可用时只影响记忆，不影响当前布局
   }
 }
 
@@ -688,7 +720,7 @@ function bindSplitters() {
     const right = columnWidth(detail);
     if (left > 0) layout.left = left;
     if (right > 0) layout.right = right;
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    writeLayout(layout);
   };
 
   const attach = (element, side) => {
@@ -719,7 +751,7 @@ function bindSplitters() {
       app.style.removeProperty(side === "left" ? "--col-left" : "--col-right");
       const layout = readLayout();
       delete layout[side];
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      writeLayout(layout);
     });
     element.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -954,12 +986,7 @@ function bind() {
     if (button) choosePalette(button.dataset.palette);
   });
   document.querySelectorAll(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
-      tab.classList.add("active");
-      $("concept-panel").classList.toggle("hidden", tab.dataset.tab !== "concept");
-      $("cost-panel").classList.toggle("hidden", tab.dataset.tab !== "cost");
-    });
+    tab.addEventListener("click", () => activateTab(tab.dataset.tab));
   });
 }
 
