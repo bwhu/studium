@@ -93,6 +93,12 @@ def _tool_args(call: dict) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+async def _dispose_adapter(state, session_id: str, adapter) -> None:
+    if state.adapters.get(session_id) is adapter:
+        state.adapters.pop(session_id, None)
+    await adapter.terminate()
+
+
 def _tool_failed(content: str) -> bool:
     try:
         value = json.loads(content or "{}")
@@ -358,18 +364,16 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
             state.db.transcript.append(payload.session_id, "user", payload.text, user_payload)
             if session.title in (None, "", state.indexes[session.course_id].meta.title):
                 state.db.sessions.rename(payload.session_id, _title_from_text(payload.text))
-            adapter = state.adapters.get(payload.session_id)
-            if adapter is None:
-                adapter = JsonLinesAdapter(
-                    config=state.config,
-                    session_id=payload.session_id,
-                    system=state.system,
-                    tools=state.toolbox.schemas(),
-                    history=history,
-                    model=state.settings.resolve().model,
-                )
-                await adapter.start()
-                state.adapters[payload.session_id] = adapter
+            adapter = JsonLinesAdapter(
+                config=state.config,
+                session_id=payload.session_id,
+                system=state.system,
+                tools=state.toolbox.schemas(),
+                history=history,
+                model=state.settings.resolve().model,
+            )
+            await adapter.start()
+            state.adapters[payload.session_id] = adapter
 
             async def event_stream():
                 text_buffer: list[str] = []
@@ -477,20 +481,15 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             tail = adapter.stderr_tail()
                             if tail:
                                 logger.error("core stderr: %s", tail)
-                            await adapter.close()
-                            state.adapters.pop(payload.session_id, None)
                             yield _sse({"type": "error", "message": detail})
                         else:
                             yield _sse(event)
                 except Exception as exc:
                     logger.exception("chat stream failed")
-                    try:
-                        await adapter.close()
-                    finally:
-                        state.adapters.pop(payload.session_id, None)
                     yield _sse({"type": "error", "message": str(exc)})
                 finally:
                     _close_open_calls(state.db, payload.session_id, open_calls)
+                    await _dispose_adapter(state, payload.session_id, adapter)
 
             return StreamingResponse(
                 event_stream(),

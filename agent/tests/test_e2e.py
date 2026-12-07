@@ -87,6 +87,52 @@ def wait_port(port: int, timeout: float = 20.0) -> None:
     raise TimeoutError(f"port {port} did not open")
 
 
+def test_second_turn_rebuilds_core_with_history(tmp_path: Path, db_config) -> None:
+    fake_port = free_port()
+    fake = ThreadingHTTPServer(("127.0.0.1", fake_port), FakeModelHandler)
+    fake_thread = threading.Thread(target=fake.serve_forever, daemon=True)
+    fake_thread.start()
+
+    app_port = free_port()
+    config = replace(
+        load_config(root=ROOT),
+        database=db_config,
+        data_dir=tmp_path,
+        courses_dir=ROOT / "courses",
+        proxy_host="127.0.0.1",
+        proxy_port=app_port,
+        llm=replace(load_config(root=ROOT).llm, base_url=f"http://127.0.0.1:{fake_port}", api_key="fake"),
+    )
+    server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=app_port, log_level="error"))
+    server_thread = threading.Thread(target=server.run, daemon=True)
+    server_thread.start()
+    wait_port(app_port)
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{app_port}", timeout=60) as client:
+            session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
+            for text in ("讲一下消元", "再讲一遍秩"):
+                events = []
+                with client.stream(
+                    "POST",
+                    "/api/chat/stream",
+                    json={"session_id": session["id"], "text": text},
+                ) as response:
+                    assert response.status_code == 200, response.read().decode()
+                    for line in response.iter_lines():
+                        if line.startswith("data:"):
+                            events.append(json.loads(line[5:].strip()))
+                assert events[-1]["type"] == "done"
+            stopped = client.post(f"/api/sessions/{session['id']}/stop").json()
+            assert stopped["stopped"] is False
+            messages = client.get(f"/api/sessions/{session['id']}/messages").json()["messages"]
+            assert [item["role"] for item in messages] == ["user", "assistant", "user", "assistant"]
+    finally:
+        server.should_exit = True
+        server_thread.join(timeout=10)
+        fake.shutdown()
+        fake.server_close()
+
+
 def test_full_chat_stream(tmp_path: Path, db_config) -> None:
     fake_port = free_port()
     fake = ThreadingHTTPServer(("127.0.0.1", fake_port), FakeModelHandler)
