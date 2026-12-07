@@ -11,31 +11,31 @@ review: approved
 
 ## definition
 
-把向量 $b$ 投影到由 $a$ 张成的直线上，投影点为
+把向量 $\boldsymbol{b}$ 投影到由 $\boldsymbol{a}$ 张成的直线上，投影点为
 
-$$p=a\frac{a^{T}b}{a^{T}a},$$
+$$\boldsymbol{p}=\boldsymbol{a}\frac{\boldsymbol{a}^{T}\boldsymbol{b}}{\boldsymbol{a}^{T}\boldsymbol{a}},$$
 
-误差 $e=b-p$ 与 $a$ 正交。写成矩阵形式 $p=Pb$，其中
+误差 $\boldsymbol{e}=\boldsymbol{b}-\boldsymbol{p}$ 与 $\boldsymbol{a}$ 正交。写成矩阵形式 $\boldsymbol{p}=P\boldsymbol{b}$，其中
 
-$$P=\frac{aa^{T}}{a^{T}a},$$
+$$P=\frac{\boldsymbol{a}\boldsymbol{a}^{T}}{\boldsymbol{a}^{T}\boldsymbol{a}},$$
 
 这是一个秩一对称矩阵。
 
-把 $b$ 投影到 $A$ 的列空间，投影为 $p=A\hat{x}$，其中 $\hat{x}$ 满足
+把 $\boldsymbol{b}$ 投影到 $A$ 的列空间，投影为 $\boldsymbol{p}=A\hat{\boldsymbol{x}}$，其中 $\hat{\boldsymbol{x}}$ 满足
 
-$$A^{T}(b-A\hat{x})=0,$$
+$$A^{T}(\boldsymbol{b}-A\hat{\boldsymbol{x}})=\boldsymbol{0},$$
 
-即 $A^{T}A\hat{x}=A^{T}b$。投影矩阵为 $P=A(A^{T}A)^{-1}A^{T}$，残差投影矩阵为 $I-P$。
+即 $A^{T}A\hat{\boldsymbol{x}}=A^{T}\boldsymbol{b}$。投影矩阵为 $P=A(A^{T}A)^{-1}A^{T}$，残差投影矩阵为 $I-P$。
 
 ## intuition
 
-投影要满足两个条件：$p$ 落在目标子空间里，$b-p$ 与目标子空间正交。这两个条件合起来唯一确定 $p$，不需要微积分。
+投影要满足两个条件：$\boldsymbol{p}$ 落在目标子空间里，$\boldsymbol{b}-\boldsymbol{p}$ 与目标子空间正交。这两个条件合起来唯一确定 $\boldsymbol{p}$，不需要微积分。
 
 投影矩阵刻画的是「把任何向量压到某个子空间上」这个动作本身。它必然幂等，因为投影一次之后已经在子空间里，再投影一次不变；它必然对称，因为正交性是对称关系。只有满维投影才可逆，其余情形都会丢失信息。
 
 ## example
 
-取 $a=\begin{bmatrix}1\\1\end{bmatrix}$、$b=\begin{bmatrix}2\\0\end{bmatrix}$。$a^{T}b=2$，$a^{T}a=2$，所以 $p=a\cdot 1=\begin{bmatrix}1\\1\end{bmatrix}$。误差 $e=\begin{bmatrix}1\\-1\end{bmatrix}$，与 $a$ 的内积 $1-1=0$，确实正交。
+取 $\boldsymbol{a}=\begin{bmatrix}1\\1\end{bmatrix}$、$\boldsymbol{b}=\begin{bmatrix}2\\0\end{bmatrix}$。$\boldsymbol{a}^{T}\boldsymbol{b}=2$，$\boldsymbol{a}^{T}\boldsymbol{a}=2$，所以 $\boldsymbol{p}=\boldsymbol{a}\cdot 1=\begin{bmatrix}1\\1\end{bmatrix}$。误差 $\boldsymbol{e}=\begin{bmatrix}1\\-1\end{bmatrix}$，与 $\boldsymbol{a}$ 的内积 $1-1=0$，确实正交。
 
 投影矩阵为
 
@@ -45,7 +45,7 @@ $$P=\frac{1}{2}\begin{bmatrix}1&1\\1&1\end{bmatrix},$$
 
 ## counterexample
 
-若 $a$ 是零向量，投影公式的分母 $a^{T}a=0$，投影无定义。「投影到零向量张成的子空间」只有零这一个点，任何 $b$ 的投影都是零，但公式无法表达。
+若 $\boldsymbol{a}$ 是零向量，投影公式的分母 $\boldsymbol{a}^{T}\boldsymbol{a}=0$，投影无定义。「投影到零向量张成的子空间」只有零这一个点，任何 $\boldsymbol{b}$ 的投影都是零，但公式无法表达。
 
 另一个失效情形是 $A$ 的列相关。此时 $A^{T}A$ 奇异，无法求逆，投影矩阵的表达式不成立，必须先去掉冗余列得到一组基。
 

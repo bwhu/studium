@@ -11,7 +11,7 @@ review: approved
 
 ## definition
 
-复向量 $z$ 的长度平方定义为 $z^{H}z$，其中 $z^{H}$ 是共轭转置。这个量等于各分量模的平方和，恒为非负实数。两个复向量的内积定义为 $y^{H}x$，共轭保证了自身内积为长度平方。
+复向量 $\boldsymbol{z}$ 的长度平方定义为 $\boldsymbol{z}^{H}\boldsymbol{z}$，其中 $\boldsymbol{z}^{H}$ 是共轭转置。这个量等于各分量模的平方和，恒为非负实数。两个复向量的内积定义为 $\boldsymbol{y}^{H}\boldsymbol{x}$，共轭保证了自身内积为长度平方。
 
 满足 $U^{H}U=I$ 的复方阵称为酉矩阵，它是正交矩阵在复数域的推广。酉矩阵保持长度与内积不变，特征值的模为 $1$。
 
@@ -25,13 +25,13 @@ $$w=e^{2\pi i/n}$$
 
 复数的引入不是为了好看，而是不可避免。实矩阵也可能有复特征值，旋转矩阵就是例子。要让特征值理论完备，必须在复数域里工作。
 
-共轭转置的作用是让「长度」这个概念保持为正。如果沿用 $z^{T}z$，向量 $\begin{bmatrix}1\\i\end{bmatrix}$ 的长度平方会算成 $1-1=0$，而它显然不是零向量。
+共轭转置的作用是让「长度」这个概念保持为正。如果沿用 $\boldsymbol{z}^{T}\boldsymbol{z}$，向量 $\begin{bmatrix}1\\i\end{bmatrix}$ 的长度平方会算成 $1-1=0$，而它显然不是零向量。
 
 傅里叶矩阵的列构成一组正交基，作用在向量上就是把这个向量分解成不同频率的分量。FFT 的加速来自把 $n$ 阶问题拆成两个 $n/2$ 阶问题，递归下去。
 
 ## example
 
-取 $z=\begin{bmatrix}1\\i\end{bmatrix}$。用共轭转置计算：$z^{H}z=1\cdot 1+(-i)\cdot i=1+1=2$，长度平方为 $2$，符合预期。若用 $z^{T}z$ 会得到 $1\cdot 1+i\cdot i=1-1=0$，显然错误。
+取 $\boldsymbol{z}=\begin{bmatrix}1\\i\end{bmatrix}$。用共轭转置计算：$\boldsymbol{z}^{H}\boldsymbol{z}=1\cdot 1+(-i)\cdot i=1+1=2$，长度平方为 $2$，符合预期。若用 $\boldsymbol{z}^{T}\boldsymbol{z}$ 会得到 $1\cdot 1+i\cdot i=1-1=0$，显然错误。
 
 四阶傅里叶矩阵用到 $w=e^{i\pi/2}=i$，元素是 $1,i,-1,-i$ 的幂次组合，四列互相正交，每列长度为 $2$。
 

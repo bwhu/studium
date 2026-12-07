@@ -11,23 +11,23 @@ review: approved
 
 ## definition
 
-$Ax=b$ 无解时，改求使误差长度 $\lVert b-Ax\rVert$ 最小的 $\hat{x}$，这个 $\hat{x}$ 称为最小二乘解。它满足正规方程
+$A\boldsymbol{x}=\boldsymbol{b}$ 无解时，改求使误差长度 $\lVert\boldsymbol{b}-A\boldsymbol{x}\rVert$ 最小的 $\hat{\boldsymbol{x}}$，这个 $\hat{\boldsymbol{x}}$ 称为最小二乘解。它满足正规方程
 
-$$A^{T}A\hat{x}=A^{T}b,$$
+$$A^{T}A\hat{\boldsymbol{x}}=A^{T}\boldsymbol{b},$$
 
-也就是 $b$ 在列空间上的投影等于 $A\hat{x}$。
+也就是 $\boldsymbol{b}$ 在列空间上的投影等于 $A\hat{\boldsymbol{x}}$。
 
 投影矩阵
 
 $$P=A(A^{T}A)^{-1}A^{T}$$
 
-把 $b$ 投到列空间，残差 $e=(I-P)b$ 落在左零空间 $N(A^{T})$ 中。$A$ 的列线性无关时 $A^{T}A$ 可逆，$\hat{x}$ 唯一；列相关时有无穷多组最小二乘解。
+把 $\boldsymbol{b}$ 投到列空间，残差 $\boldsymbol{e}=(I-P)\boldsymbol{b}$ 落在左零空间 $N(A^{T})$ 中。$A$ 的列线性无关时 $A^{T}A$ 可逆，$\hat{\boldsymbol{x}}$ 唯一；列相关时有无穷多组最小二乘解。
 
 ## intuition
 
-无解意味着 $b$ 不在列空间里。既然到不了，就退一步：找一个列空间里离 $b$ 最近的点。最近的点就是投影点，垂直距离小于任何斜距离。
+无解意味着 $\boldsymbol{b}$ 不在列空间里。既然到不了，就退一步：找一个列空间里离 $\boldsymbol{b}$ 最近的点。最近的点就是投影点，垂直距离小于任何斜距离。
 
-正规方程的推导只用到一句话：误差 $e$ 与列空间的每一列都正交。$A^{T}e=0$ 展开就是 $A^{T}b-A^{T}A\hat{x}=0$。这个方程把 $m$ 个矛盾的方程压缩成 $n$ 个相容的方程。
+正规方程的推导只用到一句话：误差 $\boldsymbol{e}$ 与列空间的每一列都正交。$A^{T}\boldsymbol{e}=\boldsymbol{0}$ 展开就是 $A^{T}\boldsymbol{b}-A^{T}A\hat{\boldsymbol{x}}=\boldsymbol{0}$。这个方程把 $m$ 个矛盾的方程压缩成 $n$ 个相容的方程。
 
 ## example
 
@@ -35,11 +35,11 @@ $$P=A(A^{T}A)^{-1}A^{T}$$
 
 写成矩阵形式
 
-$$A=\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix},\qquad b=\begin{bmatrix}1\\2\\2\end{bmatrix}.$$
+$$A=\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix},\qquad \boldsymbol{b}=\begin{bmatrix}1\\2\\2\end{bmatrix}.$$
 
 计算
 
-$$A^{T}A=\begin{bmatrix}3&6\\6&14\end{bmatrix},\qquad A^{T}b=\begin{bmatrix}5\\11\end{bmatrix}.$$
+$$A^{T}A=\begin{bmatrix}3&6\\6&14\end{bmatrix},\qquad A^{T}\boldsymbol{b}=\begin{bmatrix}5\\11\end{bmatrix}.$$
 
 解
 
@@ -53,7 +53,7 @@ $$y=\frac{2}{3}+\frac{t}{2}.$$
 
 若 $A$ 的两列相关，例如把上例的 $A$ 改成 $\begin{bmatrix}1&1\\1&1\\1&1\end{bmatrix}$，则 $A^{T}A=\begin{bmatrix}3&3\\3&3\end{bmatrix}$ 奇异，正规方程有无穷多解。
 
-这时最小二乘解不唯一，所有解给出的投影 $p=A\hat{x}$ 相同，因为投影到列空间的结果与如何选取列空间的基无关。
+这时最小二乘解不唯一，所有解给出的投影 $\boldsymbol{p}=A\hat{\boldsymbol{x}}$ 相同，因为投影到列空间的结果与如何选取列空间的基无关。
 
 ## misconception
 

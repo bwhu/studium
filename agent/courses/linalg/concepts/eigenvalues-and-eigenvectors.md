@@ -11,15 +11,15 @@ review: approved
 
 ## definition
 
-对方阵 $A$，若存在非零向量 $x$ 与数 $\lambda$ 使
+对方阵 $A$，若存在非零向量 $\boldsymbol{x}$ 与数 $\lambda$ 使
 
-$$Ax=\lambda x,$$
+$$A\boldsymbol{x}=\lambda\boldsymbol{x},$$
 
-则称 $x$ 是 $A$ 的特征向量，$\lambda$ 是对应的特征值。$Ax$ 与 $x$ 平行，长度按 $\lambda$ 缩放，方向保持或反向。
+则称 $\boldsymbol{x}$ 是 $A$ 的特征向量，$\lambda$ 是对应的特征值。$A\boldsymbol{x}$ 与 $\boldsymbol{x}$ 平行，长度按 $\lambda$ 缩放，方向保持或反向。
 
-把等式改写为 $(A-\lambda I)x=0$。要有非零解，$A-\lambda I$ 必须奇异，即
+把等式改写为 $(A-\lambdaI)\boldsymbol{x}=\boldsymbol{0}$。要有非零解，$A-\lambdaI$ 必须奇异，即
 
-$$\det(A-\lambda I)=0,$$
+$$\det(A-\lambdaI)=0,$$
 
 这个方程称为特征方程。$n$ 阶矩阵的特征方程是 $n$ 次多项式，有 $n$ 个根（含重根与复根）。
 

@@ -13,17 +13,17 @@ review: approved
 
 线性代数的推进路线是向量、矩阵、子空间三步。对向量做线性组合得到矩阵乘法的列视角：
 
-$$Ax=x_1a_1+x_2a_2+\cdots+x_na_n,$$
+$$A\boldsymbol{x}=x_1\boldsymbol{a}_1+x_2\boldsymbol{a}_2+\cdots+x_n\boldsymbol{a}_n,$$
 
-其中 $a_i$ 是 $A$ 的列。
+其中 $\boldsymbol{a}_i$ 是 $A$ 的列。
 
-把 $x$ 的所有可能取值收集起来，$Ax$ 的像构成列空间，被映射到零的 $x$ 构成零空间。四个基本子空间的维数表是这一单元的总纲：列空间与行空间维数都是 $r$，零空间维数 $n-r$，左零空间维数 $m-r$。
+把 $\boldsymbol{x}$ 的所有可能取值收集起来，$A\boldsymbol{x}$ 的像构成列空间，被映射到零的 $\boldsymbol{x}$ 构成零空间。四个基本子空间的维数表是这一单元的总纲：列空间与行空间维数都是 $r$，零空间维数 $n-r$，左零空间维数 $m-r$。
 
 ## intuition
 
-同一个运算 $Ax$ 有两种读法。按列读，它是列的组合，输出落在列空间里；按行读，它是每一行与 $x$ 的内积，约束 $x$ 的取值。前者解释像，后者解释核。
+同一个运算 $A\boldsymbol{x}$ 有两种读法。按列读，它是列的组合，输出落在列空间里；按行读，它是每一行与 $\boldsymbol{x}$ 的内积，约束 $\boldsymbol{x}$ 的取值。前者解释像，后者解释核。
 
-差分矩阵是贯穿全课程的例子。$Ax$ 输出相邻分量之差，所以常向量在零空间里，而任何和为 $0$ 的向量都在列空间里。这一结构在后面讲微分方程与图论时反复出现。
+差分矩阵是贯穿全课程的例子。$A\boldsymbol{x}$ 输出相邻分量之差，所以常向量在零空间里，而任何和为 $0$ 的向量都在列空间里。这一结构在后面讲微分方程与图论时反复出现。
 
 ## example
 
@@ -31,9 +31,9 @@ $$Ax=x_1a_1+x_2a_2+\cdots+x_na_n,$$
 
 $$A=\begin{bmatrix}1&0&0\\-1&1&0\\0&-1&1\end{bmatrix}.$$
 
-对 $x=\begin{bmatrix}1\\4\\5\end{bmatrix}$，
+对 $\boldsymbol{x}=\begin{bmatrix}1\\4\\5\end{bmatrix}$，
 
-$$Ax=\begin{bmatrix}1\\3\\1\end{bmatrix},$$
+$$A\boldsymbol{x}=\begin{bmatrix}1\\3\\1\end{bmatrix},$$
 
 三个分量依次是 $1$、$4-1$、$5-4$。矩阵可逆，因为三个主元都是 $1$，行列式为 $1$。它的逆把差分还原成累加，正是求和的矩阵形式。
 
@@ -45,7 +45,7 @@ $$A=\begin{bmatrix}1&0&0\\-1&1&0\\0&-1&0\end{bmatrix},$$
 
 第三列变成前两列的差，秩降为 $2$，零空间出现非零向量 $\begin{bmatrix}0\\0\\1\end{bmatrix}$。
 
-此时 $Ax=b$ 只对满足 $b_1+b_2+b_3=0$ 的 $b$ 可解，可解性由列空间决定。
+此时 $A\boldsymbol{x}=\boldsymbol{b}$ 只对满足 $b_1+b_2+b_3=0$ 的 $\boldsymbol{b}$ 可解，可解性由列空间决定。
 
 ## misconception
 
