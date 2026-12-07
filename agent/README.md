@@ -71,7 +71,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 | DELETE | `/api/sessions/{id}` | 删除会话，消息连带删除，作答、备注与计费记录保留 |
 | POST | `/api/chat/stream` | 流式对话 |
 | POST | `/api/sessions/{id}/stop` | 停止当前回合 |
-| GET | `/api/costs` | 今日、本月、累计费用，以及调用次数、输入与输出 token、当前单价 |
+| GET | `/api/costs` | 今日、本月、累计费用，以及调用次数、输入与输出 token |
 | GET | `/api/settings` | 模型设置（密钥掩码） |
 | PUT | `/api/settings` | 更新密钥、模型、接口地址、单价 |
 | GET | `/health` | 服务状态、版本与密钥来源 |
@@ -79,9 +79,9 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 
 ## 模型代理与计费
 
-Core 使用官方 `openai` SDK，把 `base_url` 指向宿主的 `/v1` 端点。宿主转发给 DeepSeek，记录 token、单价、费用、延迟和用途。
+Core 使用官方 `openai` SDK，把 `base_url` 指向宿主的 `/v1` 端点。宿主按设置里的接口地址与模型转发给上游服务商，记录 token、单价、费用、延迟和用途。
 
-代理每次请求前从 `settings` 表解析模型参数，改完设置不需要重启。单价按每百万 token 填写，默认值在 `config.yaml` 的 `llm.price`。响应没有 usage 时，代理按字符数估算输入与输出，两项分开计算，并在 `llm_calls.estimated` 标记为 1。
+代理每次请求前从 `settings` 表解析模型参数，改完设置不需要重启。任何提供 OpenAI 兼容 `chat/completions` 的服务商都能用，前端设置页内置 DeepSeek、OpenAI、Kimi、智谱、通义千问、硅基流动、OpenRouter、Gemini、Anthropic、xAI、Groq、Ollama 与自定义中转的预设。单价按每百万 token 计，默认值在 `config.yaml` 的 `llm.price`，前端暂不展示金额。响应没有 usage 时，代理按字符数估算输入与输出，两项分开计算，并在 `llm_calls.estimated` 标记为 1。
 
 ## 数据层
 

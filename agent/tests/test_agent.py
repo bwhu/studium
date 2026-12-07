@@ -212,8 +212,6 @@ def test_api_lifespan_and_outline(db_config, tmp_path: Path) -> None:
         assert costs["tokens_in"] == 0
         assert costs["tokens_out"] == 0
         assert costs["estimated_calls"] == 0
-        assert costs["priced"] is False
-        assert costs["price_in"] == 0.0
         session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
         assert session["course_id"] == "linalg"
         removed = client.delete(f"/api/sessions/{session['id']}")

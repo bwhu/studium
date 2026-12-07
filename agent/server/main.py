@@ -338,13 +338,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     @app.get("/api/costs")
     async def costs(request: Request):
-        state = request.app.state
-        summary = await asyncio.to_thread(state.db.billing.summary)
-        current = await asyncio.to_thread(state.settings.resolve)
-        summary["price_in"] = current.price_in
-        summary["price_out"] = current.price_out
-        summary["priced"] = bool(current.price_in or current.price_out)
-        return summary
+        return await asyncio.to_thread(request.app.state.db.billing.summary)
 
     @app.delete("/api/sessions/{session_id}")
     async def delete_session(session_id: str, request: Request):

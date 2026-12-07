@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#0f1216">
   <script src="/assets/palette.js"></script>
   <script src="/assets/prefs.js"></script>
+  <script src="/assets/providers.js"></script>
   <link rel="stylesheet" href="/assets/katex/katex.min.css">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -72,24 +73,18 @@
     <aside id="detail" class="detail">
       <div class="detail-tabs">
         <button class="tab active" data-tab="concept">概念</button>
-        <button class="tab" data-tab="cost">费用</button>
+        <button class="tab" data-tab="usage">用量</button>
       </div>
       <div id="concept-panel" class="detail-panel">
         <p class="muted">选择左侧概念查看正文与来源。</p>
       </div>
-      <div id="cost-panel" class="detail-panel hidden">
-        <div class="cost-grid">
-          <div><span>今日</span><strong id="cost-today">¥0.0000</strong></div>
-          <div><span>本月</span><strong id="cost-month">¥0.0000</strong></div>
-          <div><span>累计</span><strong id="cost-total">¥0.0000</strong></div>
-        </div>
-        <dl class="cost-facts">
-          <div><dt>调用</dt><dd id="cost-calls">0 次</dd></div>
-          <div><dt>输入</dt><dd id="cost-tokens-in">0 token</dd></div>
-          <div><dt>输出</dt><dd id="cost-tokens-out">0 token</dd></div>
-          <div><dt>单价</dt><dd id="cost-price">未设置</dd></div>
+      <div id="usage-panel" class="detail-panel hidden">
+        <dl class="usage-facts">
+          <div><dt>调用次数</dt><dd id="usage-calls">0 次</dd></div>
+          <div><dt>输入 token</dt><dd id="usage-tokens-in">0</dd></div>
+          <div><dt>输出 token</dt><dd id="usage-tokens-out">0</dd></div>
         </dl>
-        <p id="cost-hint" class="cost-hint hidden"></p>
+        <p id="usage-hint" class="usage-hint hidden"></p>
       </div>
     </aside>
   </div>
@@ -175,28 +170,25 @@
       <section id="settings-model" class="settings-panel hidden" role="tabpanel" aria-label="模型">
         <p id="settings-state" class="muted">载入中</p>
         <label class="field">
+          <span>服务商</span>
+          <select id="set-provider"></select>
+        </label>
+        <p id="provider-note" class="field-note"></p>
+        <label class="field">
           <span>API Key</span>
           <input id="set-api-key" type="password" autocomplete="off" placeholder="留空表示不修改">
         </label>
+        <p class="field-note"><a id="provider-key-link" href="#" target="_blank" rel="noreferrer">到哪里取密钥</a></p>
         <label class="field">
           <span>模型</span>
-          <input id="set-model" type="text">
+          <input id="set-model" type="text" list="set-model-list" autocomplete="off">
+          <datalist id="set-model-list"></datalist>
         </label>
         <label class="field">
           <span>接口地址</span>
           <input id="set-base-url" type="text">
         </label>
-        <div class="field-row">
-          <label class="field">
-            <span>输入单价</span>
-            <input id="set-price-in" type="number" min="0" step="0.0001">
-          </label>
-          <label class="field">
-            <span>输出单价</span>
-            <input id="set-price-out" type="number" min="0" step="0.0001">
-          </label>
-        </div>
-        <p class="muted">单价按每百万 token 计。密钥保存在本机数据库的 settings 表，不写入配置文件，也不会回传到页面。</p>
+        <p class="muted">只要服务商提供 OpenAI 兼容的 chat/completions 接口，把接口地址与模型名填对就能用。换服务商时先选服务商，接口地址与推荐模型会自动填好，仍可手改。密钥保存在本机数据库的 settings 表，不写入配置文件，也不会回传到页面。</p>
         <footer class="modal-foot">
           <button id="clear-key" class="ghost">清除密钥</button>
           <button id="save-settings">保存</button>

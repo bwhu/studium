@@ -521,7 +521,7 @@ function activateTab(name) {
     tab.classList.toggle("active", tab.dataset.tab === name);
   }
   $("concept-panel").classList.toggle("hidden", name !== "concept");
-  $("cost-panel").classList.toggle("hidden", name !== "cost");
+  $("usage-panel").classList.toggle("hidden", name !== "usage");
 }
 
 async function loadConcept(conceptId) {
@@ -553,35 +553,69 @@ function formatTokens(value) {
   return Number(value || 0).toLocaleString("zh-CN");
 }
 
-async function loadCost() {
-  const cost = await api("/api/costs");
-  $("cost-today").textContent = `¥${Number(cost.today).toFixed(4)}`;
-  $("cost-month").textContent = `¥${Number(cost.month).toFixed(4)}`;
-  $("cost-total").textContent = `¥${Number(cost.total).toFixed(4)}`;
-  $("cost-calls").textContent = `${formatTokens(cost.calls)} 次`;
-  $("cost-tokens-in").textContent = `${formatTokens(cost.tokens_in)} token`;
-  $("cost-tokens-out").textContent = `${formatTokens(cost.tokens_out)} token`;
-  $("cost-price").textContent = cost.priced
-    ? `¥${Number(cost.price_in)}／¥${Number(cost.price_out)} 每百万`
-    : "未设置";
-  const notes = [];
-  if (!cost.priced) {
-    notes.push("单价是 0，金额按 0 计算。在「设置 → 模型」填写输入与输出单价后，下一次调用起按新单价计费。");
+async function loadUsage() {
+  const usage = await api("/api/costs");
+  $("usage-calls").textContent = `${formatTokens(usage.calls)} 次`;
+  $("usage-tokens-in").textContent = formatTokens(usage.tokens_in);
+  $("usage-tokens-out").textContent = formatTokens(usage.tokens_out);
+  const estimated = Number(usage.estimated_calls || 0);
+  const hint = $("usage-hint");
+  hint.textContent = estimated
+    ? `其中 ${formatTokens(estimated)} 次调用没有拿到用量，按字符数折算。`
+    : "";
+  hint.classList.toggle("hidden", estimated === 0);
+}
+
+function fillProviderOptions() {
+  const select = $("set-provider");
+  const providers = window.StudiumProviders ? window.StudiumProviders.PROVIDERS : [];
+  select.innerHTML = "";
+  for (const item of providers) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name;
+    select.append(option);
   }
-  if (Number(cost.estimated_calls || 0) > 0) {
-    notes.push(`其中 ${formatTokens(cost.estimated_calls)} 次调用没有拿到用量，按字符数折算。`);
+}
+
+function syncProviderDetail(providerId) {
+  const provider = window.StudiumProviders ? window.StudiumProviders.byId(providerId) : null;
+  $("provider-note").textContent = provider ? provider.note : "";
+  const link = $("provider-key-link");
+  if (provider && provider.keyUrl) {
+    link.href = provider.keyUrl;
+    link.textContent = `到 ${provider.name} 取密钥`;
+    link.classList.remove("hidden");
+  } else {
+    link.removeAttribute("href");
+    link.textContent = "";
+    link.classList.add("hidden");
   }
-  const hint = $("cost-hint");
-  hint.textContent = notes.join(" ");
-  hint.classList.toggle("hidden", !notes.length);
+  const list = $("set-model-list");
+  list.innerHTML = "";
+  for (const model of provider ? provider.models : []) {
+    const option = document.createElement("option");
+    option.value = model;
+    list.append(option);
+  }
+}
+
+function chooseProvider(providerId) {
+  const provider = window.StudiumProviders ? window.StudiumProviders.byId(providerId) : null;
+  if (provider) {
+    $("set-base-url").value = provider.baseUrl;
+    if (provider.models.length) $("set-model").value = provider.models[0];
+  }
+  syncProviderDetail(providerId);
 }
 
 function applySettings(data) {
   state.settings = data;
+  const provider = window.StudiumProviders ? window.StudiumProviders.matchByBaseUrl(data.base_url) : null;
+  $("set-provider").value = provider ? provider.id : "custom";
   $("set-model").value = data.model;
   $("set-base-url").value = data.base_url;
-  $("set-price-in").value = data.price_in;
-  $("set-price-out").value = data.price_out;
+  syncProviderDetail($("set-provider").value);
   $("set-api-key").value = "";
   $("set-api-key").placeholder = data.configured
     ? `当前 ${data.api_key_masked}，留空表示不修改`
@@ -601,8 +635,6 @@ async function saveSettings() {
   const body = {
     model: $("set-model").value.trim(),
     base_url: $("set-base-url").value.trim(),
-    price_in: Number($("set-price-in").value || 0),
-    price_out: Number($("set-price-out").value || 0),
   };
   const key = $("set-api-key").value.trim();
   if (key) body.api_key = key;
@@ -697,7 +729,7 @@ async function sendMessage(text) {
       }
     }
     if (!finished) turn.finish();
-    await Promise.all([loadOutline(), loadSessions(), loadCost()]);
+    await Promise.all([loadOutline(), loadSessions(), loadUsage()]);
     const active = state.sessions.find((item) => item.id === state.sessionId);
     if (active && active.title) $("session-title").textContent = active.title;
   } catch (error) {
@@ -955,6 +987,7 @@ function renderAbout(version) {
 function bind() {
   bindSplitters();
   bindSettingsTabs();
+  fillProviderOptions();
   $("confirm-ok").addEventListener("click", () => closeConfirm(true));
   $("confirm-cancel").addEventListener("click", () => closeConfirm(false));
   $("confirm-modal").addEventListener("click", (event) => {
@@ -1012,6 +1045,7 @@ function bind() {
     syncSendHint();
     await loadSettings();
   });
+  $("set-provider").addEventListener("change", () => chooseProvider($("set-provider").value));
   $("close-settings").addEventListener("click", () => {
     $("settings-modal").classList.add("hidden");
   });
@@ -1062,7 +1096,7 @@ async function init() {
     const sessions = await loadSessions();
     const recent = sessions.find((item) => Number(item.message_count || 0) > 0) || sessions[0];
     if (recent) await selectSession(recent.id);
-    await loadCost();
+    await loadUsage();
     const settings = await loadSettings();
     const health = await (await fetch("/health")).json();
     $("app-version").textContent = `v${health.version}`;
