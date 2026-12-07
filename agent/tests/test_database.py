@@ -111,6 +111,7 @@ def test_attempts_and_seen_problems(db: Database) -> None:
     assert db.progress.problem_attempts("linalg", "vectors-001")[0].id == attempt.id
     assert db.progress.session_attempts("s-4", "linalg")[0].id == attempt.id
     assert db.progress.attempts_for_problems("linalg", ["vectors-001"])[0].id == attempt.id
+    assert db.progress.attempts_for_problems("linalg", ["vectors-001"])[0].correct is True
     assert db.progress.attempts_for_problems("linalg", []) == []
 
 

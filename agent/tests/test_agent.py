@@ -212,8 +212,48 @@ def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> 
         assert "latest result per problem" in exc.message
         assert "vectors-003=wrong" in exc.message
         assert "vectors-001=correct" in exc.message
+        assert "redo one of the wrong ones" in exc.message
     else:
         raise AssertionError("upgrade should have been rejected")
+
+
+def test_redoing_a_wrong_problem_restores_the_evidence(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-redo", index.meta.id)
+    for problem_id, answer in (
+        ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
+        ("vectors-002", {"type": "compute", "expr": "2"}),
+        ("vectors-003", {"type": "judge", "value": False}),
+    ):
+        asyncio.run(
+            toolbox.dispatch(
+                "problem_grade",
+                {"course_id": "linalg", "problem_id": problem_id, "answer": answer},
+                session.id,
+            )
+        )
+    asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {"course_id": "linalg", "problem_id": "vectors-003", "answer": {"type": "judge", "value": True}},
+            session.id,
+        )
+    )
+    upgraded = asyncio.run(
+        toolbox.dispatch(
+            "progress_update",
+            {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "solve"},
+            session.id,
+        )
+    )
+    assert upgraded["changed"] is True
+    assert upgraded["state"] == "solve"
 
 
 def test_pick_reports_bank_shape(db: Database) -> None:

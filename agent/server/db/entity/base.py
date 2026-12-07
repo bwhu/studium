@@ -87,6 +87,8 @@ class Entity:
             column = columns.get(field.name)
             if column and column.json_column and isinstance(value, str):
                 value = json.loads(value) if value else None
+            if column and column.sql_type.upper().startswith("TINYINT(1)") and value is not None:
+                value = bool(value)
             data[field.name] = value
         return cls(**data)
 

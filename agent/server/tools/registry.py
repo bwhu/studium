@@ -482,7 +482,9 @@ class ToolBox:
         shown = ", ".join(f"{problem_id}={'correct' if result else 'wrong'}" for problem_id, result in latest.items())
         if state == "solve":
             needed = 3 - sum(1 for result in latest.values() if result)
-            return f"latest result per problem: {shown}; solve needs three distinct problems whose latest answer is correct, {max(needed, 0)} more required"
+            wrong = [problem_id for problem_id, result in latest.items() if not result]
+            hint = f"; redo one of the wrong ones to update its latest result: {', '.join(wrong)}" if wrong else ""
+            return f"latest result per problem: {shown}; solve needs three distinct problems whose latest answer is correct, {max(needed, 0)} more required{hint}"
         if not pairs:
             return "no attempt on this concept yet"
         return f"latest result per problem: {shown}"

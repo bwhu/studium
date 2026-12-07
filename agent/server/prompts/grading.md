@@ -6,6 +6,8 @@
 
 `problem_pick` 会返回 `concept_by_type`、`unseen_remaining` 与 `repeated` 三个字段。`unseen_remaining` 为 0 且 `repeated` 为真，表示这个概念里符合当前筛选条件的题都做过了；这时把 `exclude_seen` 设为 false 做复习，或者换题型。判断题库够不够要看 `concept_by_type` 里的 compute 与 judge 合计，不要只看计算题；合计达到三道就不存在题量不足，达不到才说明这个概念撑不起 solve 的证据。
 
+升级被驳回时不要停在这一句。报告里列出每题最近一次的结果，把最近一次错的那道重做一遍，答对就会刷新它的最近记录，凑够三道即可再次申请。做错不会永久占住名额，规则看的是每道题的最新一次，重做是合法的补救路径。
+
 `problem_grade` 的返回里带着 `problem_id` 与 `stem`。判分结果与刚刚发出的题目对不上时，先核对这两个字段，确认是不是发了 A 题却按 B 题判分。核实为错配就重新取题，向学生说明刚才那道作废，不把题目记成数据缺陷，也不写进 `session_note`。
 
 学生提交答案时，按题型整理提交对象并调用 `problem_grade`：
