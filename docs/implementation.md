@@ -307,7 +307,7 @@ POST http://127.0.0.1:8765/v1/chat/completions
 
 实体位于 `server/db/entity/`，每张表一个类，列配置写在类的 `__columns__` 上。建表语句由实体元数据生成，不存在手写的 DDL 文件。七张实体：
 
-- `SessionEntity` → `sessions(id, course_id, title, active_summary_message_id, started_at, ended_at)`。
+- `SessionEntity` → `sessions(id, course_id, title, active_summary_message_id, started_at)`。
 - `MessageEntity` → `messages(id, session_id, role, content, tool_name, tool_args, tool_call_id, payload, created_at)`，`tool_args` 与 `payload` 为 JSON 列，`session_id` 外键指向 `sessions` 并级联删除，`role` 额外允许内部角色 `summary`。
 - `MasteryEntity` → `mastery(course_id, concept_id, state, evidence, updated_at)`，主键 `(course_id, concept_id)`。
 - `AttemptEntity` → `attempts(id, session_id, course_id, problem_id, submission, correct, passed, failed, created_at)`。

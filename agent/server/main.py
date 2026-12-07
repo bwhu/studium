@@ -62,7 +62,6 @@ def _session_json(
         "turn_count": turn_count,
         "active_summary_message_id": session.active_summary_message_id,
         "started_at": iso(session.started_at),
-        "ended_at": iso(session.ended_at),
     }
 
 
@@ -331,6 +330,21 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     @app.get("/api/costs")
     async def costs(request: Request):
         return await asyncio.to_thread(request.app.state.db.billing.summary)
+
+    @app.delete("/api/sessions/{session_id}")
+    async def delete_session(session_id: str, request: Request):
+        state = request.app.state
+        session = await asyncio.to_thread(state.db.sessions.get, session_id)
+        if not session:
+            raise HTTPException(404, "session not found")
+        adapter = state.adapters.get(session_id)
+        if adapter:
+            await adapter.terminate()
+            state.adapters.pop(session_id, None)
+        lock = state.locks.setdefault(session_id, asyncio.Lock())
+        async with lock:
+            deleted = await asyncio.to_thread(state.db.sessions.delete, session_id)
+        return {"deleted": deleted, "session_id": session_id}
 
     @app.post("/api/sessions/{session_id}/stop")
     async def stop(session_id: str, request: Request):

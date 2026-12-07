@@ -186,6 +186,11 @@ def test_api_lifespan_and_outline(db_config, tmp_path: Path) -> None:
         assert outline.status_code == 200
         session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
         assert session["course_id"] == "linalg"
+        removed = client.delete(f"/api/sessions/{session['id']}")
+        assert removed.status_code == 200
+        assert removed.json()["deleted"] is True
+        assert client.get(f"/api/sessions/{session['id']}/messages").status_code == 404
+        assert client.delete(f"/api/sessions/{session['id']}").status_code == 404
 
 
 def test_core_loop_tool_round(monkeypatch) -> None:

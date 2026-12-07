@@ -49,9 +49,11 @@ def test_session_roundtrip(db: Database) -> None:
     fetched = db.sessions.get("s-1")
     assert fetched is not None
     assert fetched.title == "线性代数"
-    assert fetched.ended_at is None
     assert [item.id for item in db.sessions.find_all("linalg")] == ["s-1"]
     assert db.sessions.find_all("other") == []
+    assert db.sessions.delete("s-1") is True
+    assert db.sessions.get("s-1") is None
+    assert db.sessions.delete("s-1") is False
 
 
 def test_transcript_append_and_summary(db: Database) -> None:
@@ -132,9 +134,24 @@ def test_settings_repository(db: Database) -> None:
 
 
 def test_note_repository(db: Database) -> None:
+    db.sessions.create("s-5", "linalg")
     db.progress.add_note("s-5", "linalg", "明天复习投影")
     notes = db.progress.recent_notes("linalg")
     assert notes[0].note == "明天复习投影"
+
+
+def test_session_delete_keeps_progress_and_billing(db: Database) -> None:
+    db.sessions.create("s-8", "linalg")
+    db.transcript.append("s-8", "user", "你好", {"role": "user", "content": "你好"})
+    db.progress.record_attempt("s-8", "linalg", "vectors-001", {"type": "compute", "expr": "[5,3]"}, True)
+    db.progress.add_note("s-8", "linalg", "备注")
+    db.billing.record_call("s-8", "r8", "chat", "deepseek-chat", 10, 5, 0, 1.0, 1.0, False, 8)
+    assert db.sessions.delete("s-8") is True
+    assert db.transcript.history("s-8") == []
+    assert db.progress.recent_attempts("linalg")[0].session_id is None
+    assert db.progress.recent_notes("linalg")[0].session_id is None
+    assert db.billing.session_calls("s-8") == []
+    assert db.billing.summary()["calls"] == 1
 
 
 def test_pool_closed_rejects_acquire(db_config) -> None:
@@ -144,6 +161,23 @@ def test_pool_closed_rejects_acquire(db_config) -> None:
     pool.close()
     with pytest.raises(DbError):
         pool.acquire()
+
+
+def test_migrate_restores_missing_foreign_key(db: Database) -> None:
+    with db.pool.connection() as conn:
+        conn.execute("ALTER TABLE `attempts` DROP FOREIGN KEY `fk_attempts_session_id`")
+        conn.execute("DELETE FROM `schema_versions` WHERE id = 1")
+    report = db.migrate()
+    assert "attempts.session_id" in report.added_foreign_keys
+    with db.pool.connection() as conn:
+        names = {
+            str(item["CONSTRAINT_NAME"])
+            for item in conn.fetch_all(
+                "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE "
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attempts' AND REFERENCED_TABLE_NAME IS NOT NULL"
+            )
+        }
+    assert "fk_attempts_session_id" in names
 
 
 def test_entity_validation_rejects_field_mismatch() -> None:

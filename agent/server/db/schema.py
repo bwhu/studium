@@ -29,6 +29,7 @@ class SchemaReport:
     created_tables: list[str] = field(default_factory=list)
     added_columns: list[tuple[str, str]] = field(default_factory=list)
     added_indexes: list[str] = field(default_factory=list)
+    added_foreign_keys: list[str] = field(default_factory=list)
     manual: list[str] = field(default_factory=list)
 
     def summary(self) -> str:
@@ -39,6 +40,8 @@ class SchemaReport:
             parts.append("columns=" + ",".join(f"{table}.{name}" for table, name in self.added_columns))
         if self.added_indexes:
             parts.append("indexes=" + ",".join(self.added_indexes))
+        if self.added_foreign_keys:
+            parts.append("foreign_keys=" + ",".join(self.added_foreign_keys))
         if self.manual:
             parts.append("manual=" + ";".join(self.manual))
         return " ".join(parts)
@@ -189,6 +192,7 @@ class SchemaManager:
                     tables.add(entity.__table__)
                 self._add_columns(conn, entity, report)
                 self._add_indexes(conn, entity, report)
+                self._add_foreign_keys(conn, entity, report)
             conn.execute(
                 """INSERT INTO schema_versions(id, checksum, entity_count, applied_at)
                    VALUES (1, %s, %s, %s)
@@ -235,3 +239,39 @@ class SchemaManager:
                 continue
             conn.execute(create_index_sql(entity, index))
             report.added_indexes.append(f"{entity.__table__}.{index.name}")
+
+    def _add_foreign_keys(self, conn, entity: type[Entity], report: SchemaReport) -> None:
+        existing = {
+            str(item["CONSTRAINT_NAME"])
+            for item in conn.fetch_all(
+                "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE "
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND REFERENCED_TABLE_NAME IS NOT NULL",
+                (entity.__table__,),
+            )
+        }
+        for column in entity.__columns__:
+            if not column.references:
+                continue
+            name = f"fk_{entity.__table__}_{column.name}"
+            if name in existing:
+                continue
+            target_table, target_column = column.references.split("(")
+            target_column = target_column.rstrip(")")
+            action = column.on_delete or "RESTRICT"
+            if action == "SET NULL" and column.nullable:
+                conn.execute(
+                    f"UPDATE `{entity.__table__}` SET {column.quoted} = NULL "
+                    f"WHERE {column.quoted} IS NOT NULL AND {column.quoted} NOT IN "
+                    f"(SELECT `{target_column}` FROM `{target_table}`)"
+                )
+            else:
+                conn.execute(
+                    f"DELETE FROM `{entity.__table__}` WHERE {column.quoted} IS NOT NULL "
+                    f"AND {column.quoted} NOT IN (SELECT `{target_column}` FROM `{target_table}`)"
+                )
+            conn.execute(
+                f"ALTER TABLE `{entity.__table__}` ADD CONSTRAINT `{name}` "
+                f"FOREIGN KEY ({column.quoted}) REFERENCES `{target_table}` (`{target_column}`) "
+                f"ON DELETE {action}"
+            )
+            report.added_foreign_keys.append(f"{entity.__table__}.{column.name}")

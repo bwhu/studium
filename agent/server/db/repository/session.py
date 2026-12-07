@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Protocol
 
 from ..clock import utc_now
@@ -18,7 +17,7 @@ class SessionRepository(Protocol):
 
     def rename(self, session_id: str, title: str) -> None: ...
 
-    def close(self, session_id: str, ended_at: datetime | None = None) -> None: ...
+    def delete(self, session_id: str) -> bool: ...
 
 
 class MySqlSessionRepository:
@@ -33,7 +32,6 @@ class MySqlSessionRepository:
             title=title,
             active_summary_message_id=None,
             started_at=utc_now(),
-            ended_at=None,
         )
         with self.pool.connection() as conn:
             self.dao.insert(conn, entity.to_row())
@@ -47,10 +45,10 @@ class MySqlSessionRepository:
         with self.pool.connection() as conn:
             return self.dao.list_recent(conn, course_id, limit)
 
-    def close(self, session_id: str, ended_at: datetime | None = None) -> None:
-        with self.pool.connection() as conn:
-            self.dao.close_session(conn, session_id, ended_at or utc_now())
-
     def rename(self, session_id: str, title: str) -> None:
         with self.pool.connection() as conn:
             self.dao.rename(conn, session_id, title)
+
+    def delete(self, session_id: str) -> bool:
+        with self.pool.connection() as conn:
+            return self.dao.delete_by_id(conn, session_id) > 0

@@ -59,7 +59,6 @@ class SessionEntity(Entity):
         Column("title", "VARCHAR(255)", nullable=True),
         Column("active_summary_message_id", "BIGINT", nullable=True),
         Column("started_at", "DATETIME(6)"),
-        Column("ended_at", "DATETIME(6)", nullable=True),
     )
     __indexes__: ClassVar[tuple[Index, ...]] = (
         Index("idx_sessions_course", ("course_id", "started_at")),
@@ -70,7 +69,6 @@ class SessionEntity(Entity):
     title: str | None
     active_summary_message_id: int | None
     started_at: datetime
-    ended_at: datetime | None
 ```
 
 `Column` 的字段：`name`、`sql_type`、`nullable`、`primary_key`、`auto_increment`、`default`、`index`、`unique`、`references`、`on_delete`、`json_column`。
@@ -137,15 +135,18 @@ CREATE TABLE IF NOT EXISTS schema_versions (
 5. 不同则查 `information_schema.TABLES`，对缺失的表执行建表语句。
 6. 查 `information_schema.COLUMNS`，对每张表追加缺失列。
 7. 查 `information_schema.STATISTICS`，补建缺失索引。
-8. 写入新 checksum 与时间戳。
+8. 查 `information_schema.KEY_COLUMN_USAGE`，补建缺失外键约束。
+9. 写入新 checksum 与时间戳。
 
-返回的 `SchemaReport` 包含 `created_tables`、`added_columns`、`added_indexes`、`manual` 四项与 `changed` 标记，由 `main.py` 写入启动日志。
+返回的 `SchemaReport` 包含 `created_tables`、`added_columns`、`added_indexes`、`added_foreign_keys`、`manual` 五项与 `changed` 标记，由 `main.py` 写入启动日志。
 
 ### 4.4 自动同步的边界
 
-只做加法。删列、改列类型、改主键、新增外键约束这四类变更不自动执行，因为它们需要处理存量数据。强制执行的场景由人工写 ALTER。
+删列、改列类型、改主键这三类变更不自动执行，因为它们需要处理存量数据。强制执行的场景由人工写 ALTER。
 
 追加列时如果列声明为非空且没有默认值，实际按 `NULL` 追加，并在 `manual` 中记录，避免空表以外的场景直接失败。主键列与自增列无法在线追加，同样记入 `manual`。
+
+补建外键前先清理存量孤儿行：`ON DELETE SET NULL` 的可空列把指向不存在父行的值置空，其余情况删除孤儿行，随后执行 `ALTER TABLE ADD CONSTRAINT`。
 
 DDL 在 MySQL 中隐式提交，同步过程不是全有或全无。失败时已执行的建表语句保留，checksum 不写入，下次启动会重新比对并补齐。
 
@@ -163,7 +164,7 @@ DDL 在 MySQL 中隐式提交，同步过程不是全有或全无。失败时已
 
 列类型选择：时间用 `DATETIME(6)`，JSON 用原生 `JSON`，布尔用 `TINYINT(1)`，自增主键用 `BIGINT`。字符串长度：会话与课程 id 64，概念与题号 128，角色 16，模型与工具名 64。`content` 用 `MEDIUMTEXT`。
 
-外键只有一条：`messages.session_id → sessions.id`，`ON DELETE CASCADE`。其余表的 `session_id` 允许为空且不加外键，作答与计费记录要独立于会话存在。
+外键有四条：`messages.session_id → sessions.id` 用 `ON DELETE CASCADE`，删除会话时连带删除消息；`attempts.session_id`、`study_notes.session_id`、`llm_calls.session_id` 用 `ON DELETE SET NULL`，删除会话后作答、备注与计费记录保留，`session_id` 置空。
 
 索引七条，见 3.1 与各实体定义：`messages(session_id, id)`、`attempts(course_id, problem_id, id)`、`attempts(session_id, course_id, id)`、`study_notes(course_id, id)`、`llm_calls(created_at)`、`llm_calls(session_id, id)`、`sessions(course_id, started_at)`。
 
@@ -246,7 +247,7 @@ JSON 列由 `_serialize` 处理：值是 `dict` 或 `list` 时 `json.dumps`，�
 
 | DAO | 专用方法 |
 |---|---|
-| `SessionDao` | `list_recent`、`set_active_summary`、`close_session` |
+| `SessionDao` | `list_recent`、`set_active_summary`、`rename`、`delete_by_id` |
 | `MessageDao` | `list_after`、`mark_summary`、`update_content` |
 | `MasteryDao` | `list_by_course`、`upsert` |
 | `AttemptDao` | `list_recent`、`list_by_problems`、`list_by_session`、`list_by_problem`、`distinct_problem_ids` |
@@ -267,12 +268,13 @@ class SessionRepository(Protocol):
     def create(self, session_id: str, course_id: str, title: str | None = None) -> SessionEntity: ...
     def get(self, session_id: str) -> SessionEntity | None: ...
     def find_all(self, course_id: str | None = None, limit: int = 100) -> list[SessionEntity]: ...
-    def close(self, session_id: str, ended_at: datetime | None = None) -> None: ...
+    def rename(self, session_id: str, title: str) -> None: ...
+    def delete(self, session_id: str) -> bool: ...
 ```
 
 | 接口 | 实现 | 职责 |
 |---|---|---|
-| `SessionRepository` | `MySqlSessionRepository` | 会话创建、读取、列表、结束 |
+| `SessionRepository` | `MySqlSessionRepository` | 会话创建、读取、列表、改名、删除 |
 | `TranscriptRepository` | `MySqlTranscriptRepository` | 消息追加、更新、历史、摘要激活 |
 | `ProgressRepository` | `MySqlProgressRepository` | 掌握状态、作答、备注 |
 | `BillingRepository` | `MySqlBillingRepository` | 调用记录、费用汇总 |
@@ -419,7 +421,7 @@ Windows 上免安装的官方 zip 包是一种省事的做法，把程序与数�
 
 覆盖项 24 条，分四个文件：
 
-- `test_database.py`：迁移幂等、结构版本记录、会话读写、消息追加与摘要激活、级联删除、掌握 upsert、作答与已见题号、费用区间、设置读写、备注、池关闭后拒绝借出、实体字段校验。
+- `test_database.py`：迁移幂等、结构版本记录、会话读写与删除、消息追加与摘要激活、级联删除、掌握 upsert、作答与已见题号、费用区间、设置读写、备注、外键补建、池关闭后拒绝借出、实体字段校验。
 - `test_agent.py`：种子课程载入、五种判分、工具箱作答与出题、API 生命周期与大纲、Core 循环工具回合。
 - `test_settings.py`：密钥掩码、写入与解析、优先级与清除、输入校验、代理未配置、设置接口往返。
 - `test_e2e.py`：假模型服务 + 真实 MySQL，走完整浏览器请求、宿主、独立 Core、工具执行、流式返回与消息落库。
@@ -446,6 +448,6 @@ Windows 上免安装的官方 zip 包是一种省事的做法，把程序与数�
 
 - 严格模式下 `VARCHAR` 超长直接报错。概念 id 上限 128，现有资产最长约 40 字符，留有余量。
 - JSON 列不接受空字符串。DAO 在写入前把空字典转成合法 JSON，`None` 写成 `NULL`。
-- 结构同步只做加法。删列、改类型、改主键、加外键需要人工 ALTER。
+- 结构同步不处理删列、改类型、改主键，这三类需要人工 ALTER。外键与索引由同步流程自动补齐。
 - 连接池按进程内共享。多进程部署时总连接数为进程数乘以 `pool_size`，需要按这个乘积控制 MySQL 的 `max_connections`。
 - 临时库需要 CREATE 与 DROP 权限。CI 环境的账号没有建库权限时，改用固定测试库并保留 `TRUNCATE` 清表逻辑。

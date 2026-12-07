@@ -12,7 +12,7 @@ class AttemptEntity(Entity):
     __table__: ClassVar[str] = "attempts"
     __columns__: ClassVar[tuple[Column, ...]] = (
         Column("id", "BIGINT", primary_key=True, auto_increment=True),
-        Column("session_id", "VARCHAR(64)", nullable=True),
+        Column("session_id", "VARCHAR(64)", nullable=True, references="sessions(id)", on_delete="SET NULL"),
         Column("course_id", "VARCHAR(64)"),
         Column("problem_id", "VARCHAR(128)"),
         Column("submission", "JSON", json_column=True),

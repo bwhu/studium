@@ -369,6 +369,8 @@ async function loadSessions() {
     return state.sessions;
   }
   for (const session of state.sessions) {
+    const row = document.createElement("div");
+    row.className = "session-row";
     const button = document.createElement("button");
     button.className = `session-item${session.id === state.sessionId ? " active" : ""}`;
     button.dataset.sessionId = session.id;
@@ -381,9 +383,41 @@ async function loadSessions() {
     meta.textContent = sessionMeta(session);
     button.append(name, meta);
     button.addEventListener("click", () => selectSession(session.id));
-    root.append(button);
+    const remove = document.createElement("button");
+    remove.className = "session-remove";
+    remove.type = "button";
+    remove.title = "删除会话";
+    remove.textContent = "×";
+    remove.addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteSession(session.id);
+    });
+    row.append(button, remove);
+    root.append(row);
   }
   return state.sessions;
+}
+
+async function deleteSession(sessionId) {
+  if (state.streaming) {
+    setStatus("回合进行中，先停止再删除");
+    return;
+  }
+  try {
+    await api(`/api/sessions/${sessionId}`, { method: "DELETE" });
+  } catch (error) {
+    setStatus(`删除失败：${error.message}`);
+    return;
+  }
+  if (state.sessionId === sessionId) {
+    state.sessionId = null;
+    $("session-title").textContent = "未选择会话";
+    $("session-meta").textContent = "创建会话后开始学习";
+    $("messages").innerHTML = `<div class="empty-state"><h3>从一个概念开始</h3><p>选择左侧概念，或者直接告诉教师你想学什么。</p></div>`;
+  }
+  const sessions = await loadSessions();
+  if (!state.sessionId && sessions.length) await selectSession(sessions[0].id);
+  setStatus("会话已删除");
 }
 
 function markActiveSession() {

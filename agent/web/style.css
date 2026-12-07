@@ -129,7 +129,15 @@ button { cursor: pointer; }
 .session-list .empty-hint {
   color: var(--muted); font-size: 12px; padding: 6px 8px;
 }
+.session-row { display: flex; align-items: stretch; gap: 2px; }
+.session-row:hover .session-remove, .session-row:focus-within .session-remove { opacity: 1; }
+.session-remove {
+  flex: none; width: 22px; border: 0; background: transparent; color: var(--muted);
+  border-radius: 7px; font-size: 14px; line-height: 1; opacity: 0;
+}
+.session-remove:hover { color: var(--text); background: var(--panel-2); }
 .session-item {
+  flex: 1; min-width: 0;
   text-align: left; border: 0; background: transparent; color: var(--text);
   padding: 7px 8px; border-radius: 7px;
   display: flex; flex-direction: column; gap: 1px;

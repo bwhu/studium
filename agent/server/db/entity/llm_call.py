@@ -12,7 +12,7 @@ class LlmCallEntity(Entity):
     __table__: ClassVar[str] = "llm_calls"
     __columns__: ClassVar[tuple[Column, ...]] = (
         Column("id", "BIGINT", primary_key=True, auto_increment=True),
-        Column("session_id", "VARCHAR(64)", nullable=True),
+        Column("session_id", "VARCHAR(64)", nullable=True, references="sessions(id)", on_delete="SET NULL"),
         Column("request_id", "VARCHAR(64)", nullable=True),
         Column("purpose", "VARCHAR(16)"),
         Column("model", "VARCHAR(64)"),

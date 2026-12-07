@@ -88,6 +88,7 @@ def test_proxy_requires_key(db_config, db: Database) -> None:
 def test_estimated_billing_counts_output_only(db_config, db: Database) -> None:
     service = SettingsService(db, build_config(db_config))
     service.update(api_key="sk-billing-check-0001", price_in=1.0, price_out=2.0)
+    db.sessions.create("s-1", "linalg")
     proxy = LlmProxy(service, db)
     llm = proxy.resolve()
     payload = {"model": "deepseek-chat", "messages": [{"role": "user", "content": "很长的一段输入" * 200}]}
