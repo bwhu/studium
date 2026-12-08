@@ -53,6 +53,15 @@ def test_language_prompt_translates_tool_output() -> None:
     assert "correct: false" in text
 
 
+def test_grading_feedback_is_not_a_checklist_recital() -> None:
+    text = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
+    assert "不要把这几条念给学生听" in text
+    assert "不写「第一条要点缺失」" in text
+    assert "一次只让学生补一处" in text
+    assert "这份答案我没有看到新内容" in text
+    assert "不照念原句" in text
+
+
 def test_rubric_prompt_accepts_other_valid_proof_routes() -> None:
     text = (ROOT / "server" / "prompts" / "rubric.md").read_text(encoding="utf-8")
     assert "另一种同样成立的路线" in text
