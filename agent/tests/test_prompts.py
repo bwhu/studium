@@ -53,6 +53,16 @@ def test_language_prompt_translates_tool_output() -> None:
     assert "correct: false" in text
 
 
+def test_prompts_do_not_ask_the_student_to_confirm_the_basics() -> None:
+    language = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    assert "不预设学生水平" in language
+    for phrase in ("你都会用吧", "没问题吧", "你应该知道"):
+        assert phrase in language, f"必须点名禁止 {phrase}"
+    teaching = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
+    assert "用陈述句把这几个词列出来" in teaching
+    assert "不追加「你都会用吧」" in teaching
+
+
 def test_prompt_files_are_not_empty() -> None:
     for name in SYSTEM_FILES:
         text = (ROOT / "server" / "prompts" / name).read_text(encoding="utf-8")
