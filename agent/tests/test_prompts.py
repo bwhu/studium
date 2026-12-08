@@ -62,8 +62,21 @@ def test_prompt_files_are_not_empty() -> None:
 def test_teaching_prompt_pauses_before_problems() -> None:
     text = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
     pause = text.index("把话交给学生")
-    problems = text.index("用 `problem_pick` 取一至三道题")
+    problems = text.index("用 `problem_pick` 取一至三道")
     assert pause < problems
-    assert "出题必须发生在学生回应之后" in text
+    assert "学生回应后才进入出题" in text
     guards = (ROOT / "server" / "prompts" / "guards.md").read_text(encoding="utf-8")
-    assert "第 7 步" in guards
+    assert "第三轮最后一步" in guards
+
+
+def test_teaching_prompt_builds_vocabulary_first() -> None:
+    text = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
+    assert "`lesson_plan`" in text
+    plan = text.index("`lesson_plan`")
+    body = text.index("`concept_get` 的正文是素材")
+    assert plan < body
+    for phrase in ("`new`", "`gap`", "`recap`", "`background`", "`ahead`"):
+        assert phrase in text, f"缺术语分组 {phrase}"
+    assert "不许把它整段贴给学生" in text
+    role = (ROOT / "server" / "prompts" / "role.md").read_text(encoding="utf-8")
+    assert "不把课程正文念给学生" in role

@@ -202,6 +202,15 @@ class GlossaryTerm(StrictModel):
     en: str | None = None
     aliases: list[str] = Field(default_factory=list)
     forbidden: list[str] = Field(default_factory=list)
+    definition: str | None = Field(default=None, min_length=1, max_length=500)
+    introduced_at: str | None = None
+    assumed: bool = False
+
+    @model_validator(mode="after")
+    def exactly_one_origin(self) -> "GlossaryTerm":
+        if self.assumed and self.introduced_at is not None:
+            raise ValueError("a term cannot be both assumed and introduced")
+        return self
 
 
 class Glossary(StrictModel):

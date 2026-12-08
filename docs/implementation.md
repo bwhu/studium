@@ -72,6 +72,7 @@ class CourseIndex:
     prereq_edges: Mapping[str, tuple[str, ...]]
     search_corpus: tuple[SearchDocument, ...]
     lectures: Mapping[tuple[str, int], Lecture]
+    glossary: tuple[GlossaryTerm, ...]
 ```
 
 运行时模型必须提供这些字段：
@@ -82,6 +83,7 @@ class CourseIndex:
 - `Concept`：`id`、中英名称、`module`、`prereq`、`sources`、`difficulty`、按声明顺序排列的正文段落。
 - `Problem`：`id`、`concept_id`、`type`、`difficulty`、`stem`、`options`、`answer`、`answer_kind`、`answer_expr`、`tolerance`、`verify`、`rubric`、`transfer`、`sources`。
 - `SourceRef`：来源类型、资源标识与可定位到讲次、页码或时间戳的信息。
+- `GlossaryTerm`：`term`、`definition`、`introduced_at`、`assumed`、`aliases`。课程没有 `glossary.yaml` 时为空元组。
 - `Lecture`：讲次序号、OCW 章节号、中英标题、讲义 PDF、习题 PDF、解答 PDF、字幕文件、字幕 PDF 与视频 id。讲次索引以 `(resource, n)` 为键，同一资源内讲次编号唯一，不同资源的编号互不覆盖；载入时发现重复的 `(resource, n)` 直接报 `V03`。`source_locate` 按来源自身的 `resource` 与 `lecture` 取回对应的 `Lecture` 一起返回，模型据此能说出"哪一讲的哪份文件第几页"，不再只有抽象的讲次编号。
 
 载入器只支持 `schema_version: 1`，遇到缺失或更高版本直接拒绝载入并报告需要的迁移。
@@ -103,7 +105,19 @@ python -m server.validate courses/linalg --strict
 
 普通命令执行结构校验，`--strict` 执行发布校验。这样可以在资产持续补充期间运行服务，同时不允许未通过发布校验的课程标记为 ready。
 
-### 2.3 工具结果约束
+### 2.3 术语表与用语次序
+
+课程包根目录的 `glossary.yaml` 声明这门课的术语表，格式是 `course` 加 `terms` 列表。每个术语有 `term`、`definition`，以及来源二选一：`introduced_at` 指向第一次定义它的概念，或者 `assumed: true` 表示课程之外应当具备的基础。`aliases` 用来登记同一术语的其他写法，`en` 记英文名。
+
+术语表在载入时承担三条规则，宿主与资产工具两侧都执行：
+
+- V12：术语既没有 `introduced_at` 又没有 `assumed`，或者指向不存在的概念，按结构错误处理。
+- V13：`introduced_at` 指向的概念必须真的提到这个术语，含标题与正文。条目与正文对不上会让教师多讲一个本课用不到的词。
+- V11：更早的概念不许使用这个术语。判断前先把更长的术语从文本里遮掉，避免「基」被「基础解系」里的字命中。
+
+`lesson_plan` 按这五组给教师发术语：本课新定义（`new`）、学生已学过需要回顾（`recap`）、课程里讲过但学生还没学到（`gap`）、课程之外的基础（`background`）、正文用到而后面才定义（`ahead`）。`ahead` 不为空说明正文有超前引用，课程包在载入阶段就会被 V11 拦下，正常情况下为空。
+
+### 2.4 工具结果约束
 
 所有工具返回值都经过宿主序列化，单个结果默认不超过 12000 个字符。`concept_get` 超出时按段落截断并返回 `truncated: true` 与未返回的段落名；`problem_pick` 的 `n` 最大为 5；检索结果默认 5 条，最大 10 条。
 
@@ -127,6 +141,7 @@ python -m server.validate courses/linalg --strict
 | `course_outline` | `(course_id) -> CourseOutline` | 返回模块、概念与当前掌握状态 |
 | `concept_get` | `(course_id, concept_id) -> ConceptPayload` | 返回正文、前置、来源与截断标记 |
 | `concept_prereq_chain` | `(course_id, concept_id) -> list[str]` | 返回前置闭包的拓扑序 |
+| `lesson_plan` | `(course_id, concept_id) -> LessonPlan` | 开课前的备课清单：前置与掌握状态、术语分组、正文段落顺序 |
 | `concept_search` | `(course_id, query, limit=5) -> list[SearchHit]` | 子串匹配，标题命中优先，返回命中片段 |
 | `source_locate` | `(course_id, concept_id) -> list[SourceRef]` | 返回原始资料位置 |
 
@@ -276,8 +291,8 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 
 `server/prompts/` 下六个文件，其中五个按固定顺序拼成 system prompt。
 
-- `role.md`：教师身份、回答范围、资产工具的使用边界。
-- `teaching.md`：前置检查、定义与直觉、例子、反例、练习、来源定位的授课流程。
+- `role.md`：教师身份、回答范围、资产工具的使用边界，写明课程正文是素材而不是讲稿。
+- `teaching.md`：一节课分三轮——铺垫（`lesson_plan` 取前置状态与术语分组，先交代词汇，再只讲定义）、展开（直觉、算例、反例）、收束（常见误解、来源、交还提问）——三轮走完才出题。
 - `grading.md`：出题、收集学生答案、调用判分、解释错误、申请状态升级的流程。
 - `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾不主动追加等待学生确认的问题。
 - `language.md`：语言与输出规范，来自桌面的回答规范项目。禁止电报体，第一句给出答案，禁止虚拟对比句式与行业黑话，只写最终状态，区分教学提问与结尾钩子，公式使用 LaTeX 并统一向量记号（向量写 `\vec{v}`、零向量 `\vec{0}`、矩阵斜体大写、标量普通斜体，不用 `\boldsymbol` 与 `\mathbf`）。放在拼接顺序末尾，约束前四个文件产出的表达形式。

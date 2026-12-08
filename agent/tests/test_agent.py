@@ -12,8 +12,9 @@ from core.loop import CoreLoop
 from server.config import load_config
 from server.core_client import JsonLinesAdapter
 from server.db import Database
-from server.loader import load_course
+from server.loader import CourseLoadError, load_course, mentions_term
 from server.main import _close_open_calls, create_app
+from server.models import GlossaryTerm
 from server.tools import ToolBox, ToolError
 from server.tools.grading import ComputeError, ComputeTimeout, compare_values
 
@@ -150,6 +151,140 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
         )
     )
     assert len(picked["problems"]) == 2
+
+
+def test_lesson_plan_groups_terms_by_where_they_are_taught(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    db.progress.set_mastery("linalg", "vectors-and-linear-equations", "solve", {"note": "test"})
+    plan = asyncio.run(
+        toolbox.dispatch("lesson_plan", {"course_id": "linalg", "concept_id": "elimination"}, "s-plan")
+    )
+    assert plan["name"] == "消元"
+    assert plan["prereq"][0]["concept_id"] == "vectors-and-linear-equations"
+    assert plan["prereq"][0]["ready"] is True
+    assert plan["prereq_ready"] is True
+    new_terms = {item["term"] for item in plan["terms"]["new"]}
+    assert {"增广矩阵", "初等行变换", "主元", "乘数", "回代"} <= new_terms
+    recap_terms = {item["term"] for item in plan["terms"]["recap"]}
+    assert "矩阵" in recap_terms
+    assert "系数矩阵" in recap_terms
+    background_terms = {item["term"] for item in plan["terms"]["background"]}
+    assert "系数" in background_terms, "课程外的初中基础单独列出，交给教师口头确认"
+    assert plan["terms"]["ahead"] == []
+    assert plan["terms"]["gap"] == []
+    assert plan["sections"][0] == "definition"
+
+
+def test_lesson_plan_marks_word_from_unlearned_lesson_as_gap(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    plan = asyncio.run(
+        toolbox.dispatch("lesson_plan", {"course_id": "linalg", "concept_id": "four-fundamental-subspaces"}, "s-gap")
+    )
+    gap_terms = {item["term"] for item in plan["terms"]["gap"]}
+    assert "维数" in gap_terms
+    assert "基础解系" in gap_terms
+    assert all(item["state"] == "untouched" for item in plan["terms"]["gap"])
+    assert "秩" not in {item["term"] for item in plan["terms"]["new"]}
+
+
+def test_mentions_term_ignores_longer_terms() -> None:
+    glossary = [
+        GlossaryTerm(term="基", definition="张成且无关", introduced_at="a"),
+        GlossaryTerm(term="基础解系", definition="零空间的解组", introduced_at="b"),
+    ]
+    assert not mentions_term("基础解系由若干个向量组成", glossary[0], glossary)
+    assert mentions_term("一组基张成整个空间", glossary[0], glossary)
+
+
+def test_loader_rejects_term_used_before_its_lesson(tmp_path: Path) -> None:
+    root = tmp_path / "demo"
+    (root / "concepts").mkdir(parents=True)
+    (root / "problems").mkdir()
+    (root / "course.yaml").write_text(
+        "\n".join(
+            [
+                "schema_version: 1",
+                "id: demo",
+                "title: 示例",
+                "domain: math",
+                "status: draft",
+                "concept_sections: [definition]",
+                "problem_types: [compute]",
+                "verifiers: [sympy]",
+                "sources_required: false",
+                "license: MIT",
+                "min_problems_per_concept: 0",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (root / "curriculum.yaml").write_text(
+        "\n".join(
+            [
+                "modules:",
+                "  - id: m1",
+                "    title: 模块",
+                "    concepts: [one, two]",
+                "    entry_check: []",
+                "    exit_criteria: [完成]",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (root / "sources.yaml").write_text("resources: []\nlectures: []\n", encoding="utf-8")
+    for name, title, body in (
+        ("one", "第一个", "这里用到秩。"),
+        ("two", "第二个", "秩是主元的个数。"),
+    ):
+        (root / "concepts" / f"{name}.md").write_text(
+            "\n".join(
+                [
+                    "---",
+                    f"id: {name}",
+                    f"name: {title}",
+                    "module: m1",
+                    "prereq: []",
+                    "sources: []",
+                    "difficulty: 1",
+                    "---",
+                    "",
+                    "## definition",
+                    "",
+                    body,
+                ]
+            ),
+            encoding="utf-8",
+        )
+    (root / "glossary.yaml").write_text(
+        "\n".join(
+            [
+                "course: demo",
+                "terms:",
+                "  - term: 秩",
+                "    introduced_at: two",
+                "    definition: 主元的个数。",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    try:
+        load_course(root)
+    except CourseLoadError as exc:
+        assert any("V11 one: uses 秩 before two" in issue for issue in exc.issues), exc.issues
+    else:
+        raise AssertionError("a term used before its lesson must be rejected")
 
 
 def test_grade_reports_the_problem_it_judged(db: Database) -> None:

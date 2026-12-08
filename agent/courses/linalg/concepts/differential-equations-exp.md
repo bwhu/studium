@@ -25,7 +25,7 @@ $$\vec{u}(t)=c_1e^{\lambda_1 t}\vec{x}_1+\cdots+c_ne^{\lambda_n t}\vec{x}_n,$$
 
 $$e^{At}=S\operatorname{diag}(e^{\lambda_1 t},\dots,e^{\lambda_n t})S^{-1}.$$
 
-特征值为零对应的项 $e^{0t}=1$ 不随时间变化，是稳态解。
+特征值为零对应的项 $e^{0t}=1$ 不随时间变化，是不随时间衰减的那一部分。
 
 ## intuition
 
@@ -45,7 +45,7 @@ $$A=\begin{bmatrix}-1&2\\1&-2\end{bmatrix},$$
 
 $$\vec{u}(t)=c_1\begin{bmatrix}2\\1\end{bmatrix}+c_2e^{-3t}\begin{bmatrix}1\\-1\end{bmatrix}.$$
 
-$t$ 增大时第二项消失，解趋向 $c_1\begin{bmatrix}2\\1\end{bmatrix}$，这就是稳态，与特征值 $0$ 对应。
+$t$ 增大时第二项消失，解趋向 $c_1\begin{bmatrix}2\\1\end{bmatrix}$，这一项与特征值 $0$ 对应，不随时间衰减。
 
 ## counterexample
 
@@ -57,4 +57,4 @@ $t$ 增大时第二项消失，解趋向 $c_1\begin{bmatrix}2\\1\end{bmatrix}$�
 
 常见错误是认为 $e^{At}$ 等于逐元素取指数。矩阵指数由级数定义，一般不等于把每个元素换成其指数。
 
-另一个错误是认为 $A$ 奇异时微分方程没有解。$A$ 奇异只说明 $0$ 是特征值，对应的是稳态分量，方程组仍然有解，只是存在不随时间衰减的方向。
+另一个错误是认为 $A$ 奇异时微分方程没有解。$A$ 奇异只说明 $0$ 是特征值，对应的是不随时间衰减的那个分量，方程组仍然有解，只是存在不随时间衰减的方向。

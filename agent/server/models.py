@@ -159,6 +159,27 @@ class Lecture:
 
 
 @dataclass(frozen=True)
+class GlossaryTerm:
+    term: str
+    definition: str
+    introduced_at: str | None = None
+    assumed: bool = False
+    aliases: tuple[str, ...] = ()
+
+    def names(self) -> tuple[str, ...]:
+        return (self.term, *self.aliases)
+
+    def to_dict(self) -> dict:
+        return {
+            "term": self.term,
+            "definition": self.definition,
+            "introduced_at": self.introduced_at,
+            "assumed": self.assumed,
+            "aliases": list(self.aliases),
+        }
+
+
+@dataclass(frozen=True)
 class CourseIndex:
     root: Path
     meta: CourseMeta
@@ -168,6 +189,7 @@ class CourseIndex:
     prereq_edges: dict[str, tuple[str, ...]]
     search_corpus: tuple[tuple[str, str], ...] = field(default_factory=tuple)
     lectures: dict[tuple[str, int], Lecture] = field(default_factory=dict)
+    glossary: tuple[GlossaryTerm, ...] = field(default_factory=tuple)
 
     def module_order(self) -> list[str]:
         return [concept_id for module in self.modules for concept_id in module.concepts]

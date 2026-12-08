@@ -17,9 +17,11 @@ $$A\vec{x}=\lambda\vec{x},$$
 
 则称 $\vec{x}$ 是 $A$ 的特征向量，$\lambda$ 是对应的特征值。$A\vec{x}$ 与 $\vec{x}$ 平行，长度按 $\lambda$ 缩放，方向保持或反向。
 
-把等式改写为 $(A-\lambdaI)\vec{x}=\vec{0}$。要有非零解，$A-\lambdaI$ 必须奇异，即
+把等式改写为 $(A-\lambda I)\vec{x}=\vec{0}$。要有非零解，$A-\lambda I$ 必须奇异，即
 
-$$\det(A-\lambdaI)=0,$$
+$$\det(A-\lambda I)=0,$$
+
+这个行列式展开后得到的关于 $\lambda$ 的多项式称为特征多项式，它的根就是全部特征值。
 
 这个方程称为特征方程。$n$ 阶矩阵的特征方程是 $n$ 次多项式，有 $n$ 个根（含重根与复根）。
 

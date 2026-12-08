@@ -9,6 +9,7 @@ from typing import Any, Callable
 from ..db import Database
 from ..db.clock import iso
 from ..llm_proxy import LlmProxy
+from ..loader import mentions_term
 from ..models import MASTERY_ORDER, CourseIndex, Problem
 from .grading import ComputeError, compare_values_async
 
@@ -73,6 +74,12 @@ class ToolBox:
             _schema(
                 "concept_prereq_chain",
                 "返回概念前置闭包的拓扑序，教学前先检查。",
+                {"course_id": COURSE_ID, "concept_id": {"type": "string"}},
+                ["course_id", "concept_id"],
+            ),
+            _schema(
+                "lesson_plan",
+                "开课前取备课清单：前置概念及其掌握状态、本课用到的术语分组（本课新定义、需要回顾、尚未学过、超出课程的基础、超前出现），以及正文段落顺序。",
                 {"course_id": COURSE_ID, "concept_id": {"type": "string"}},
                 ["course_id", "concept_id"],
             ),
@@ -183,6 +190,7 @@ class ToolBox:
             "course_outline": self._course_outline,
             "concept_get": self._concept_get,
             "concept_prereq_chain": self._concept_prereq_chain,
+            "lesson_plan": self._lesson_plan,
             "concept_search": self._concept_search,
             "source_locate": self._source_locate,
             "problem_pick": self._problem_pick,
@@ -281,6 +289,75 @@ class ToolBox:
         visit(concept_id)
         ordered.remove(concept_id)
         return {"concept_id": concept_id, "chain": ordered}
+
+    def _lesson_plan(self, course_id: str, concept_id: str) -> dict:
+        index = self._index(course_id)
+        concept = index.concepts.get(concept_id)
+        if not concept:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        order = index.module_order()
+        position = {item: place for place, item in enumerate(order)}
+        mastery = self.db.progress.mastery_map(course_id)
+
+        def state_of(node: str) -> str:
+            return mastery[node].state if node in mastery else "untouched"
+
+        prereq = []
+        for node in concept.prereq:
+            state = state_of(node)
+            prereq.append(
+                {
+                    "concept_id": node,
+                    "name": index.concepts[node].name,
+                    "state": state,
+                    "ready": MASTERY_ORDER.index(state) >= MASTERY_ORDER.index("solve"),
+                }
+            )
+
+        body = concept.section_text(100000)[0]
+        new: list[dict] = []
+        recap: list[dict] = []
+        gap: list[dict] = []
+        background: list[dict] = []
+        ahead: list[dict] = []
+        for item in index.glossary:
+            if not mentions_term(body, item, index.glossary):
+                continue
+            entry = {"term": item.term, "definition": item.definition}
+            if item.assumed:
+                background.append(entry)
+                continue
+            if item.introduced_at == concept_id:
+                new.append(entry)
+                continue
+            entry["from_concept"] = item.introduced_at
+            entry["state"] = state_of(item.introduced_at)
+            if position[item.introduced_at] < position[concept_id]:
+                if entry["state"] == "untouched":
+                    gap.append(entry)
+                else:
+                    recap.append(entry)
+            else:
+                entry["introduced_at"] = item.introduced_at
+                ahead.append(entry)
+
+        return {
+            "concept_id": concept_id,
+            "name": concept.name,
+            "module": concept.module,
+            "difficulty": concept.difficulty,
+            "state": state_of(concept_id),
+            "prereq": prereq,
+            "prereq_ready": all(item["ready"] for item in prereq),
+            "terms": {
+                "new": new,
+                "recap": recap,
+                "gap": gap,
+                "background": background,
+                "ahead": ahead,
+            },
+            "sections": list(concept.sections),
+        }
 
     def _concept_search(self, course_id: str, query: str, limit: int = 5) -> dict:
         index = self._index(course_id)

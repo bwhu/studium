@@ -11,6 +11,7 @@ from .models import (
     CourseMeta,
     Concept,
     EntryCheck,
+    GlossaryTerm,
     Lecture,
     Module,
     Problem,
@@ -131,6 +132,16 @@ def _cycle(edges: dict[str, tuple[str, ...]]) -> list[str] | None:
     return None
 
 
+def mentions_term(text: str, item: GlossaryTerm, glossary: list[GlossaryTerm]) -> bool:
+    longest = max(len(name) for name in item.names())
+    masked = text
+    for other in glossary:
+        for name in other.names():
+            if len(name) > longest:
+                masked = masked.replace(name, "〇")
+    return any(name in masked for name in item.names())
+
+
 def load_course(root: Path) -> CourseIndex:
     root = root.resolve()
     issues: list[str] = []
@@ -204,6 +215,48 @@ def load_course(root: Path) -> CourseIndex:
         if meta.sources_required and not concept.sources:
             issues.append(f"V07 {concept.id}: missing sources")
 
+    glossary: list[GlossaryTerm] = []
+    glossary_path = root / "glossary.yaml"
+    if glossary_path.exists():
+        raw = _yaml(glossary_path)
+        if not isinstance(raw.get("terms"), list):
+            issues.append(f"V12 {glossary_path.name}: terms must be a list")
+        else:
+            if raw.get("course") != meta.id:
+                issues.append(f"V03 {glossary_path.name}: course does not match {meta.id}")
+            seen_terms: set[str] = set()
+            for item in raw["terms"]:
+                item = item or {}
+                term = str(item.get("term") or "").strip()
+                definition = str(item.get("definition") or "").strip()
+                if not term or not definition:
+                    issues.append(f"V12 {glossary_path.name}: term and definition are both required")
+                    continue
+                if term in seen_terms:
+                    issues.append(f"V03 {glossary_path.name}: duplicate term {term}")
+                    continue
+                seen_terms.add(term)
+                assumed = bool(item.get("assumed", False))
+                aliases = tuple(str(alias).strip() for alias in item.get("aliases") or [] if str(alias).strip())
+                introduced_at = item.get("introduced_at")
+                introduced_at = str(introduced_at) if introduced_at is not None else None
+                if introduced_at is None and not assumed:
+                    issues.append(f"V12 {term}: neither introduced_at nor assumed")
+                if introduced_at is not None and assumed:
+                    issues.append(f"V12 {term}: cannot be both introduced and assumed")
+                if introduced_at is not None and introduced_at not in concepts:
+                    issues.append(f"V12 {term}: unknown concept {introduced_at}")
+                    introduced_at = None
+                glossary.append(
+                    GlossaryTerm(
+                        term=term,
+                        definition=definition,
+                        introduced_at=introduced_at,
+                        assumed=assumed,
+                        aliases=aliases,
+                    )
+                )
+
     problems: dict[str, Problem] = {}
     for path in sorted((root / "problems").glob("*.yaml")):
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or []
@@ -259,6 +312,19 @@ def load_course(root: Path) -> CourseIndex:
     if cycle:
         issues.append(f"V04 prerequisite cycle: {' -> '.join(cycle)}")
 
+    for item in glossary:
+        if item.introduced_at is None:
+            continue
+        position = order.index(item.introduced_at)
+        intro = concepts[item.introduced_at]
+        intro_body = intro.name + "\n" + intro.section_text(100000)[0]
+        if not mentions_term(intro_body, item, glossary):
+            issues.append(f"V13 {item.introduced_at}: introduces {item.term} but never mentions it")
+        for earlier in order[:position]:
+            body = concepts[earlier].section_text(100000)[0]
+            if mentions_term(body, item, glossary):
+                issues.append(f"V11 {earlier}: uses {item.term} before {item.introduced_at} introduces it")
+
     resources = {
         str(item["id"]): item for item in (_yaml(root / "sources.yaml").get("resources") or [])
     }
@@ -303,6 +369,7 @@ def load_course(root: Path) -> CourseIndex:
         prereq_edges=edges,
         search_corpus=corpus,
         lectures=lecture_index,
+        glossary=tuple(glossary),
     )
 
 

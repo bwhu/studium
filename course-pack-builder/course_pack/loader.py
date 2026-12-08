@@ -15,6 +15,7 @@ from .models import (
     CoursePack,
     Curriculum,
     Glossary,
+    GlossaryTerm,
     Problem,
     SourceIndex,
     ValidationIssue,
@@ -209,6 +210,63 @@ def structural_issues(pack: CoursePack) -> list[ValidationIssue]:
     issues.extend(_section_issues(pack))
     issues.extend(_source_issues(pack))
     issues.extend(_problem_issues(pack))
+    issues.extend(_glossary_issues(pack))
+    return issues
+
+
+def _mentions(body: str, item: GlossaryTerm, names: list[str]) -> bool:
+    own = max(len(name) for name in [item.term, *item.aliases])
+    masked = body
+    for name in names:
+        if len(name) > own:
+            masked = masked.replace(name, "〇")
+    return any(name in masked for name in [item.term, *item.aliases])
+
+
+def _glossary_issues(pack: CoursePack) -> list[ValidationIssue]:
+    issues: list[ValidationIssue] = []
+    glossary = pack.glossary
+    if glossary is None:
+        return issues
+    order = module_order(pack)
+    position = {concept: index for index, concept in enumerate(order)}
+    names = [name for item in glossary.terms for name in [item.term, *item.aliases]]
+    for item in glossary.terms:
+        if item.introduced_at is None:
+            if not item.assumed:
+                issues.append(
+                    ValidationIssue(
+                        code="V12", message=f"glossary term {item.term!r} is neither introduced_at nor assumed"
+                    )
+                )
+            continue
+        if item.introduced_at not in pack.concepts:
+            issues.append(
+                ValidationIssue(
+                    code="V12",
+                    message=f"glossary term {item.term!r} introduces at unknown concept {item.introduced_at}",
+                )
+            )
+            continue
+        if item.introduced_at not in position:
+            continue
+        intro = pack.concepts[item.introduced_at]
+        intro_text = intro.meta.name + "\n" + intro.body
+        if not _mentions(intro_text, item, names):
+            issues.append(
+                ValidationIssue(
+                    code="V13",
+                    message=f"concept {item.introduced_at} introduces {item.term!r} but never mentions it",
+                )
+            )
+        for earlier in order[: position[item.introduced_at]]:
+            if _mentions(pack.concepts[earlier].body, item, names):
+                issues.append(
+                    ValidationIssue(
+                        code="V11",
+                        message=f"concept {earlier} uses {item.term!r} before {item.introduced_at} introduces it",
+                    )
+                )
     return issues
 
 

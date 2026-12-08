@@ -92,7 +92,9 @@ source_course: MIT 18.06SC
 
 `domain` 是分类与模板选择依据。显式写出的 `concept_sections`、`problem_types` 和 `verifiers` 优先于领域模板；缺省时从模板补齐。
 
-`glossary.yaml` 记录术语的标准中译、英文、别名和禁用译法。跨课程共享术语可以同步到 `shared/glossary/<domain>.yaml`，课程内术语保留在课程包中。
+`glossary.yaml` 记录每个术语的讲法与首次出现的位置，是教师开课前交代词汇的依据。字段与写法见 `references/schema.md` 的「术语表」一节：`term`、`definition`，以及 `introduced_at`（第一次定义它的概念）与 `assumed`（课程之外应当具备的基础）二选一，可选 `aliases`、`en`、`forbidden`。跨课程共享术语可以同步到 `shared/glossary/<domain>.yaml`，课程内术语保留在课程包中。
+
+写概念正文时，正文用到的每个术语都必须先在术语表里登记，再按登记的位置使用：首次定义它的概念必须在正文里提到它，更早的概念不许出现它。宿主的 `lesson_plan` 工具按这张表把本课用到的词分成新定义、需回顾、未学到、课程外基础与超前五组，超前那组在正常课程包里应当为空。
 
 ## 4. 概念文件格式
 
@@ -348,6 +350,9 @@ problems:
 | V08 | 题目 concept、type、difficulty、transfer 合法，sources 或新编审核记录存在 |
 | V09 | compute 有合法 answer_kind、answer_expr 与 verify，proof/freeform 有至少三条 rubric |
 | V10 | entry_check 的状态合法，exit_criteria 可映射到题目 |
+| V11 | 概念正文没有使用后面才定义的术语 |
+| V12 | 术语表条目来源合法：`introduced_at` 指向存在的概念，或者标记 `assumed` |
+| V13 | `introduced_at` 指向的概念在标题或正文里真的提到这个术语 |
 
 发布校验额外执行：
 
