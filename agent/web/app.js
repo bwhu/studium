@@ -583,6 +583,82 @@ function activateTab(name) {
   $("usage-panel").classList.toggle("hidden", name !== "usage");
 }
 
+const MASTERY_ORDER = ["untouched", "heard", "solve", "prove", "transfer"];
+const MASTERY_LABEL = {
+  untouched: "未开始",
+  heard: "已讲解",
+  solve: "能解题",
+  prove: "能证明",
+  transfer: "能迁移",
+};
+
+function conceptState(conceptId) {
+  for (const module of (state.outline && state.outline.modules) || []) {
+    for (const concept of module.concepts) {
+      if (concept.id === conceptId) return concept.state;
+    }
+  }
+  return "untouched";
+}
+
+function conceptName(conceptId) {
+  for (const module of (state.outline && state.outline.modules) || []) {
+    for (const concept of module.concepts) {
+      if (concept.id === conceptId) return concept.name;
+    }
+  }
+  return conceptId;
+}
+
+function closeResetMenu() {
+  const menu = $("state-menu");
+  if (menu) menu.remove();
+}
+
+function openResetMenu(button, conceptId, currentState) {
+  closeResetMenu();
+  const targets = MASTERY_ORDER.slice(0, MASTERY_ORDER.indexOf(currentState));
+  if (!targets.length) return;
+  const menu = document.createElement("div");
+  menu.className = "state-menu";
+  menu.id = "state-menu";
+  for (const target of targets) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = `回退到「${MASTERY_LABEL[target]}」`;
+    item.addEventListener("click", () => resetMastery(conceptId, target, currentState, button));
+    menu.append(item);
+  }
+  button.parentElement.append(menu);
+  menu.querySelector("button").focus();
+}
+
+async function resetMastery(conceptId, target, currentState, trigger) {
+  closeResetMenu();
+  if (state.streaming) {
+    setStatus("回合进行中，先停止再回退");
+    return;
+  }
+  const name = conceptName(conceptId);
+  const confirmed = await askConfirm({
+    title: "回退掌握状态",
+    text: `把「${name}」从${MASTERY_LABEL[currentState]}回退到${MASTERY_LABEL[target]}。回退之前的作答记录不再作为升级证据，需要重新做题才能再升级。`,
+    okLabel: "回退",
+  });
+  if (!confirmed) return;
+  try {
+    await api(`/api/courses/${state.courseId}/concepts/${conceptId}/mastery/reset`, {
+      method: "POST",
+      body: JSON.stringify({ state: target }),
+    });
+    await loadOutline();
+    await loadConcept(conceptId);
+    setStatus(`「${name}」已回退到${MASTERY_LABEL[target]}`);
+  } catch (error) {
+    setStatus(`回退失败：${error.message}`);
+  }
+}
+
 async function loadConcept(conceptId) {
   const token = ++conceptRequest;
   activateTab("concept");
@@ -598,12 +674,19 @@ async function loadConcept(conceptId) {
       return `<div class="source">${escapeHtml(parts.join(" · "))}</div>`;
     })
     .join("");
-  panel.innerHTML = `<h3>${escapeHtml(data.name)}</h3>
+  const mastery = conceptState(conceptId);
+  panel.innerHTML = `<div class="concept-head">
+      <span class="concept-state"><span class="dot ${mastery}"></span>${MASTERY_LABEL[mastery]}</span>
+      ${mastery === "untouched" ? "" : `<button type="button" class="ghost small" id="concept-reset">回退</button>`}
+    </div>
+    <h3>${escapeHtml(data.name)}</h3>
     <p class="muted">${escapeHtml(data.name_en || "")}</p>
     <h4>正文</h4>
     <div class="content">${renderRich(data.body)}</div>
     <h4>来源</h4>
     ${sources || '<p class="muted">这个草稿概念还没有来源。</p>'}`;
+  const reset = $("concept-reset");
+  if (reset) reset.addEventListener("click", () => openResetMenu(reset, conceptId, mastery));
   $("detail").classList.remove("hidden");
   document.querySelector(".app").classList.remove("detail-hidden");
 }
@@ -1053,7 +1136,11 @@ function bind() {
     if (event.target.id === "confirm-modal") closeConfirm(false);
   });
   document.addEventListener("copy", copySelection);
+  document.addEventListener("click", (event) => {
+    if ($("state-menu") && !event.target.closest(".concept-head")) closeResetMenu();
+  });
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("state-menu")) closeResetMenu();
     if (event.key === "Escape" && !$("confirm-modal").classList.contains("hidden")) closeConfirm(false);
   });
   $("composer").addEventListener("submit", (event) => {

@@ -12,6 +12,7 @@ from core.loop import CoreLoop
 from server.config import load_config
 from server.core_client import JsonLinesAdapter
 from server.db import Database
+from server.db.clock import iso, utc_now
 from server.loader import CourseLoadError, load_course, mentions_term
 from server.main import _close_open_calls, create_app
 from server.models import GlossaryTerm
@@ -151,6 +152,101 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
         )
     )
     assert len(picked["problems"]) == 2
+
+
+def test_rollback_discards_earlier_attempts_as_evidence(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-reset", index.meta.id)
+    answers = [
+        ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
+        ("vectors-002", {"type": "compute", "expr": "2"}),
+        ("vectors-006", {"type": "compute", "expr": "[5, 1]"}),
+    ]
+
+    def answer_all() -> None:
+        for problem_id, answer in answers:
+            asyncio.run(
+                toolbox.dispatch(
+                    "problem_grade",
+                    {"course_id": "linalg", "problem_id": problem_id, "answer": answer},
+                    session.id,
+                )
+            )
+
+    def request_solve() -> dict:
+        return asyncio.run(
+            toolbox.dispatch(
+                "progress_update",
+                {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "state": "solve"},
+                session.id,
+            )
+        )
+
+    answer_all()
+    assert request_solve()["changed"] is True
+
+    db.progress.set_mastery(
+        "linalg",
+        "vectors-and-linear-equations",
+        "heard",
+        {"source": "student", "reset_from": "solve", "reset_at": iso(utc_now())},
+    )
+    try:
+        request_solve()
+    except ToolError as exc:
+        assert exc.code == "UPGRADE_NOT_EARNED"
+        assert "rolled this concept back" in exc.message
+    else:
+        raise AssertionError("回退之前的作答记录不应再支持升级")
+
+    answer_all()
+    assert request_solve()["changed"] is True
+
+
+def test_api_mastery_reset_only_allows_a_lower_state(db_config, tmp_path: Path) -> None:
+    config = replace(
+        load_config(root=ROOT),
+        database=db_config,
+        data_dir=tmp_path,
+        courses_dir=ROOT / "courses",
+    )
+    database = Database(db_config)
+    database.progress.set_mastery("linalg", "elimination", "solve", {})
+    app = create_app(config)
+    with TestClient(app) as client:
+        rejected = client.post(
+            "/api/courses/linalg/concepts/elimination/mastery/reset", json={"state": "solve"}
+        )
+        assert rejected.status_code == 400
+        unknown = client.post(
+            "/api/courses/linalg/concepts/elimination/mastery/reset", json={"state": "mastered"}
+        )
+        assert unknown.status_code == 400
+        reset = client.post(
+            "/api/courses/linalg/concepts/elimination/mastery/reset",
+            json={"state": "heard", "reason": "还没完全掌握"},
+        )
+        assert reset.status_code == 200
+        body = reset.json()
+        assert body["state"] == "heard"
+        assert body["previous"] == "solve"
+        assert body["reset_at"]
+        outline = client.get("/api/courses/linalg/outline").json()
+        states = {
+            concept["id"]: concept["state"]
+            for module in outline["modules"]
+            for concept in module["concepts"]
+        }
+        assert states["elimination"] == "heard"
+        notes = database.progress.recent_notes("linalg", 5)
+        assert any("回退到已讲解" in item.note for item in notes)
+    database.close()
 
 
 def test_lesson_plan_groups_terms_by_where_they_are_taught(db: Database) -> None:

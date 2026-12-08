@@ -208,7 +208,9 @@ untouched → heard → solve → prove → transfer
 - `prove`：至少一道证明题的 rubric 覆盖率达到三分之二。
 - `transfer`：至少一道 `transfer: true` 的题目通过 rubric 或计算判分。
 
-draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_update` 不直接信任模型给出的 evidence，而是从 `attempts` 重查相关作答。回退只能通过管理命令 `progress_reset` 完成，不注册为模型工具。
+draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_update` 不直接信任模型给出的 evidence，而是从 `attempts` 重查相关作答。
+
+回退由学生本人在界面上发起，接口是 `POST /api/courses/{id}/concepts/{cid}/mastery/reset`，只能把状态改到比当前更低的一档，不注册为模型工具。回退时把 `reset_at` 写进 `mastery.evidence`，并追加一条学习备注说明从哪一档退到哪一档、学生给的理由是什么。升级核验只认 `reset_at` 之后产生的作答：`_latest_objective` 与 `prove`、`transfer` 的核验都按这个时间点过滤，`_attempts_recent` 仍然返回全部历史。`progress_update` 写新状态时保留原有的 `reset_at`，避免一次 `heard` 升级把回退记录冲掉。
 
 ## 4. Agent Core 协议
 
@@ -392,6 +394,8 @@ Content-Type: application/json
 回合开始时 `createTurn()` 在气泡内、正文之前插入一块 `.trace`：标题行显示「工具调用 N 次」与已用秒数，下面是步骤列表与一行活动指示。活动文字随事件推进，`reasoning_delta` 显示「正在推理」，`tool_call` 的开始与结束分别显示「调用 xxx」「xxx 完成」，`step` 显示「继续思考」，正文段落流式输出时活动指示仍然保留。计时器每秒刷新一次，`done`、`error` 与请求中断都在 `finally` 里调用 `finish()`，清掉计时器、移除活动指示，并把仍在「执行中」的步骤改写成「已中断」，历史消息里不会残留状态行。工具条目里依次是序号、工具中文名、工具原名、首个参数的截断值与「执行中／完成／失败／已中断」，参数值超过 22 个字符时以省略号收尾。`trace` 偏好为 `folded` 时整块默认收起，点击标题行展开；为 `hidden` 时整块不显示。
 
 前端并发请求各自带序号令牌：切换会话、刷新会话列表、载入概念详情都在响应返回后比对令牌，过期响应直接丢弃，慢响应不会覆盖后发起的请求。点击概念会先把右侧面板切到「概念」标签，再载入正文，学生在用量标签下点概念也能立刻看到内容。`sendMessage` 在函数入口同步置位 `state.streaming` 并禁用发送按钮，会话创建、消息追加与回合建立全部在同一个 `try` 内完成，回合卡片尚未建立时抛错也能在 `finally` 里复位。`localStorage` 的读写全部包在 `try` 里，隐私模式或存储被禁用时只丢失记忆，布局、配色与偏好当次会话照常生效。
+
+概念面板顶部有一行 `.concept-head`：左边是当前掌握状态的圆点与中文名，右边在状态不是「未开始」时显示「回退」按钮。点开后弹出 `.state-menu`，列出所有比当前低的状态，选中一项先进站内确认框，写明回退前的作答不再作为升级证据，确认后才发 `POST`。回合进行中不允许回退，状态栏提示先停止。回退成功后重新载入课程结构与概念面板，左侧圆点同步变色。点击面板外部或按 `Escape` 关闭菜单。
 
 ## 10. 配置、依赖与测试
 

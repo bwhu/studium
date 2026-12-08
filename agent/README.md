@@ -65,6 +65,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 | GET | `/api/courses` | 课程列表 |
 | GET | `/api/courses/{id}/outline` | 模块、概念与掌握状态 |
 | GET | `/api/courses/{id}/concepts/{cid}` | 概念正文与来源 |
+| POST | `/api/courses/{id}/concepts/{cid}/mastery/reset` | 学生主动回退掌握状态，只能回退到更低的状态，回退前的作答不再作为升级证据 |
 | POST | `/api/sessions` | 新建会话 |
 | GET | `/api/sessions` | 历史会话 |
 | GET | `/api/sessions/{id}/messages` | 会话消息 |

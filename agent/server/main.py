@@ -17,10 +17,11 @@ from .config import AppConfig, load_config
 from .context import ContextManager
 from .core_client import JsonLinesAdapter
 from .db import Database, DbError
-from .db.clock import iso
+from .db.clock import iso, utc_now
 from .db.entity import MessageEntity, SessionEntity
 from .llm_proxy import LlmProxy
 from .loader import CourseLoadError, load_courses
+from .models import MASTERY_ORDER
 from .settings import SettingsError, SettingsService
 from .tools import ToolBox, ToolError
 
@@ -28,6 +29,14 @@ from .tools import ToolBox, ToolError
 logger = logging.getLogger("studium")
 
 SYSTEM_FILES = ("role.md", "teaching.md", "grading.md", "guards.md", "language.md")
+
+MASTERY_LABEL = {
+    "untouched": "未开始",
+    "heard": "已讲解",
+    "solve": "能解题",
+    "prove": "能证明",
+    "transfer": "能迁移",
+}
 
 
 class RevalidatingStaticFiles(StaticFiles):
@@ -288,6 +297,42 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
             "sources": [source.to_dict() for source in concept.sources],
             "truncated": truncated,
             "omitted_sections": omitted,
+        }
+
+    @app.post("/api/courses/{course_id}/concepts/{concept_id}/mastery/reset")
+    async def reset_mastery(course_id: str, concept_id: str, payload: dict, request: Request):
+        state = request.app.state
+        index = state.indexes.get(course_id)
+        if not index:
+            raise HTTPException(404, "course not found")
+        concept = index.concepts.get(concept_id)
+        if not concept:
+            raise HTTPException(404, "concept not found")
+        target = str(payload.get("state") or "untouched")
+        if target not in MASTERY_ORDER:
+            raise HTTPException(400, "unknown mastery state")
+        progress = state.db.progress
+        current = await asyncio.to_thread(progress.mastery_state, course_id, concept_id)
+        if MASTERY_ORDER.index(target) >= MASTERY_ORDER.index(current):
+            raise HTTPException(400, "只能回退到比当前更低的状态")
+        reason = str(payload.get("reason") or "").strip()
+        evidence = {
+            "source": "student",
+            "reset_from": current,
+            "reason": reason or "学生认为还没有完全掌握",
+            "reset_at": iso(utc_now()),
+        }
+        record = await asyncio.to_thread(progress.set_mastery, course_id, concept_id, target, evidence)
+        note = f"学生把「{concept.name}」的掌握状态从{MASTERY_LABEL[current]}回退到{MASTERY_LABEL[target]}。"
+        if reason:
+            note += f"学生给的理由：{reason}。"
+        note += "回退之前的作答记录不再作为升级证据，需要重新做题。"
+        await asyncio.to_thread(progress.add_note, None, course_id, note)
+        return {
+            "concept_id": concept_id,
+            "state": record.state,
+            "previous": current,
+            "reset_at": evidence["reset_at"],
         }
 
     @app.get("/api/sessions")

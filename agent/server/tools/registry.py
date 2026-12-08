@@ -3,11 +3,12 @@ from __future__ import annotations
 import asyncio
 import json
 import math
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
 from ..db import Database
-from ..db.clock import iso
+from ..db.clock import iso, to_utc
 from ..llm_proxy import LlmProxy
 from ..loader import mentions_term
 from ..models import MASTERY_ORDER, CourseIndex, Problem
@@ -552,10 +553,25 @@ class ToolBox:
             raise ToolError("SOURCE_REQUIRED", "concept has no source")
         if not self._upgrade_allowed(course_id, concept_id, state):
             raise ToolError("UPGRADE_NOT_EARNED", f"attempts do not support upgrade to {state}: {self._upgrade_report(course_id, concept_id, state)}")
-        record = self.db.progress.set_mastery(course_id, concept_id, state, evidence or {})
+        previous = self.db.progress.mastery_map(course_id).get(concept_id)
+        carry = {}
+        if previous is not None and previous.evidence and previous.evidence.get("reset_at"):
+            carry = {"reset_at": previous.evidence["reset_at"]}
+        record = self.db.progress.set_mastery(course_id, concept_id, state, {**(evidence or {}), **carry})
         return {"state": record.state, "changed": True, "updated_at": iso(record.updated_at)}
 
-    def _concept_attempts(self, course_id: str, concept_id: str, limit: int = 200) -> list[tuple[Any, Problem]]:
+    def _reset_floor(self, course_id: str, concept_id: str) -> datetime | None:
+        record = self.db.progress.mastery_map(course_id).get(concept_id)
+        if record is None or not record.evidence:
+            return None
+        raw = record.evidence.get("reset_at")
+        if not raw:
+            return None
+        return to_utc(datetime.fromisoformat(str(raw).replace("Z", "+00:00")))
+
+    def _concept_attempts(
+        self, course_id: str, concept_id: str, limit: int = 200, since: datetime | None = None
+    ) -> list[tuple[Any, Problem]]:
         index = self._index(course_id)
         problem_ids = [
             problem_id
@@ -565,6 +581,8 @@ class ToolBox:
         attempts = self.db.progress.attempts_for_problems(course_id, problem_ids, limit)
         pairs: list[tuple[Any, Problem]] = []
         for attempt in attempts:
+            if since is not None and to_utc(attempt.created_at) < since:
+                continue
             problem = index.problems.get(attempt.problem_id)
             if problem is not None:
                 pairs.append((attempt, problem))
@@ -579,7 +597,8 @@ class ToolBox:
         ]
         hardest = max((problem.difficulty for problem in objective), default=0)
         latest: dict[str, tuple[Any, Problem]] = {}
-        for attempt, problem in self._concept_attempts(course_id, concept_id):
+        floor = self._reset_floor(course_id, concept_id)
+        for attempt, problem in self._concept_attempts(course_id, concept_id, since=floor):
             if problem.type not in {"compute", "judge"}:
                 continue
             latest.setdefault(attempt.problem_id, (attempt, problem))
@@ -588,6 +607,8 @@ class ToolBox:
     def _upgrade_report(self, course_id: str, concept_id: str, state: str) -> str:
         latest, hardest = self._latest_objective(course_id, concept_id)
         if not latest:
+            if self._reset_floor(course_id, concept_id) is not None:
+                return "no attempt since the student rolled this concept back; new attempts are required"
             return "no compute or judge attempt on this concept yet"
         shown = ", ".join(
             f"{problem_id}={'correct' if attempt.correct else 'wrong'}（难度 {problem.difficulty}）"
@@ -617,7 +638,8 @@ class ToolBox:
             if len(correct) < 3:
                 return False
             return any(problem.difficulty >= hardest for problem in correct)
-        pairs = self._concept_attempts(course_id, concept_id)
+        floor = self._reset_floor(course_id, concept_id)
+        pairs = self._concept_attempts(course_id, concept_id, since=floor)
         if state == "prove":
             for attempt, problem in pairs:
                 if problem.type not in {"proof", "freeform"}:
