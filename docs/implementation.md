@@ -170,7 +170,11 @@ python -m server.validate courses/linalg --strict
 - `compute`：按题目的 `answer_kind: scalar | vector | matrix` 解析学生 `expr` 与标准 `answer_expr`。标量使用 `.equals()` 或化简差值判断等价；向量与矩阵先转换为 sympy Matrix，再逐元素判断等价。声明 `tolerance` 的题目按对应类型做数值容差比较。题目的 `verify.expr` 只在资产发布校验时执行，不参与学生判分。
 - `proof`、`freeform`：调用 `rubric_check`，逐条判定评分要点为 `covered`、`partial` 或 `missing`，附一句依据，不给整体分数。
 
-每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed`；`correct` 仍按覆盖条数达到三分之二计算，`partial` 不影响通过与否，只用来告诉教师哪一步差在推导上。
+每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed` 存进作答记录；`correct` 按覆盖条数达到三分之二计算。
+
+证明题与开放题的返回不再带整份 `failed` 清单，否则教师会逐条转述成三步待办。返回的是 `focus`（第一处未覆盖要点）、`gap_count`、`diagnosis`（逐条判定，仅供定位）与 `how_to_use`，`detail` 写成「第一处缺口：具体那一步」。
+
+同一份答案重复提交时，若属于同一会话、文本完全相同，且那条记录晚于该概念的回退时间点，直接返回 `repeated` 与上一次结果，不写新记录也不调用模型；传 `regrade: true` 强制重判。跨会话重做与回退之后的重做都会生成新记录，保证重新攒证据的路径不被堵住。
 
 ```python
 class GradeResult(TypedDict):
@@ -178,11 +182,10 @@ class GradeResult(TypedDict):
     correct: bool | None
     passed: list[str]
     failed: list[str]
-    rubric_notes: list[dict]
+    focus: dict | None
+    diagnosis: list[dict]
     detail: str
 ```
-
-`rubric_notes` 每项是 `{"index", "verdict", "why", "rubric"}`，`why` 是评分器给出的中文依据，教师据此说清哪一条成立、哪一条只说到结论。
 
 `verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
 
