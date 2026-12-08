@@ -187,10 +187,48 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
         )
     )
     assert result["correct"] is False
-    assert result["detail"] == "覆盖 1 条，部分覆盖 1 条，共 3 条"
-    assert [item["verdict"] for item in result["rubric_notes"]] == ["partial", "missing", "covered"]
+    assert result["detail"].startswith("第一处缺口：把两条直线写成")
+    assert result["gap_count"] == 2
+    assert [item["verdict"] for item in result["diagnosis"]] == ["partial", "missing", "covered"]
+    assert result["focus"]["index"] == 0
+    assert result["focus"]["verdict"] == "partial"
+    assert result["focus"]["why"] == "提到唯一交点，没写出两式相等"
+    assert "failed" not in result, "证明题不返回未覆盖要点的整份清单，避免教师逐条转述"
     assert result["passed"] == [index.problems["vectors-004"].rubric[2]]
-    assert len(result["failed"]) == 2
+    again = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-004",
+                "answer": {
+                    "type": "proof",
+                    "text": "两条直线斜率不同，则它们有唯一的交点，该交点就是方程组的唯一解。",
+                },
+            },
+            session.id,
+        )
+    )
+    assert again["repeated"] is True
+    assert again["attempt_id"] == result["attempt_id"]
+    assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 1
+    fresh = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-004",
+                "answer": {
+                    "type": "proof",
+                    "text": "两条直线斜率不同，则它们有唯一的交点，该交点就是方程组的唯一解。",
+                },
+                "regrade": True,
+            },
+            session.id,
+        )
+    )
+    assert "repeated" not in fresh
+    assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 2
 
 
 def test_rollback_discards_earlier_attempts_as_evidence(db: Database) -> None:

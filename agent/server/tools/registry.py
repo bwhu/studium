@@ -115,11 +115,12 @@ class ToolBox:
             ),
             _schema(
                 "problem_grade",
-                "提交答案并判分。compute 提交 expr，choice 提交 index，judge 提交 value，proof 与 freeform 提交 text。",
+                "提交答案并判分。compute 提交 expr，choice 提交 index，judge 提交 value，proof 与 freeform 提交 text。同一份答案重复提交会返回上一次的判分结果；确需重新判分时把 regrade 设为 true。",
                 {
                     "course_id": COURSE_ID,
                     "problem_id": {"type": "string"},
                     "answer": {"type": "object", "additionalProperties": True},
+                    "regrade": {"type": "boolean"},
                 },
                 ["course_id", "problem_id", "answer"],
             ),
@@ -440,24 +441,63 @@ class ToolBox:
             return answer["value"] == problem.answer, [], [], "boolean compared"
         raise ToolError("INVALID_SUBMISSION", "proof and freeform are graded asynchronously")
 
-    async def _problem_grade(self, session_id: str, course_id: str, problem_id: str, answer: dict) -> dict:
+    async def _problem_grade(
+        self, session_id: str, course_id: str, problem_id: str, answer: dict, regrade: bool = False
+    ) -> dict:
         index = self._index(course_id)
         problem = index.problems.get(problem_id)
         if not problem:
             raise ToolError("PROBLEM_NOT_FOUND", f"unknown problem: {problem_id}")
+        previous = await asyncio.to_thread(self.db.progress.problem_attempts, course_id, problem.id, 1)
+        floor = self._reset_floor(course_id, problem.concept_id)
+        stale = bool(floor and previous and to_utc(previous[0].created_at) < floor)
+        if (
+            previous
+            and not regrade
+            and not stale
+            and previous[0].session_id == session_id
+            and previous[0].submission == answer
+        ):
+            saved = previous[0]
+            focus = None
+            if problem.type in {"proof", "freeform"}:
+                missing = [item for item in problem.rubric if item not in (saved.passed or [])]
+                focus = {"rubric": missing[0], "verdict": "missing"} if missing else None
+            return {
+                "attempt_id": saved.id,
+                "correct": saved.correct,
+                "passed": list(saved.passed or []),
+                "focus": focus,
+                "repeated": True,
+                "detail": "这份答案与上一次提交完全相同，判分结果不变",
+                "problem_id": problem.id,
+                "stem": problem.stem,
+            }
         if problem.type in {"proof", "freeform"}:
             if answer.get("type") != problem.type or not isinstance(answer.get("text"), str):
                 raise ToolError("INVALID_SUBMISSION", f"{problem.type} submission requires type and text")
             passed, failed, notes = await self._rubric_check(problem, answer["text"], session_id)
             correct = len(passed) >= math.ceil(len(problem.rubric) * 2 / 3)
-            partial = sum(1 for item in notes if item["verdict"] == "partial")
-            detail = f"覆盖 {len(passed)} 条，部分覆盖 {partial} 条，共 {len(problem.rubric)} 条"
-        else:
-            notes = []
-            try:
-                correct, passed, failed, detail = await self._grade_answer(problem, answer)
-            except ComputeError as exc:
-                raise ToolError("COMPUTE_ERROR", str(exc)) from exc
+            focus = next((item for item in notes if item["verdict"] != "covered"), None)
+            attempt = await asyncio.to_thread(
+                self.db.progress.record_attempt, session_id, course_id, problem.id, answer, correct, passed, failed
+            )
+            return {
+                "attempt_id": attempt.id,
+                "correct": correct,
+                "passed": passed,
+                "focus": focus,
+                "gap_count": len(failed),
+                "diagnosis": notes,
+                "how_to_use": "focus 是学生该补的第一处；diagnosis 只供你定位缺口，不要逐条转述",
+                "detail": f"第一处缺口：{focus['rubric']}" if focus else "全部评分要点都已覆盖",
+                "problem_id": problem.id,
+                "stem": problem.stem,
+            }
+        try:
+            correct, passed, failed, detail = await self._grade_answer(problem, answer)
+        except ComputeError as exc:
+            raise ToolError("COMPUTE_ERROR", str(exc)) from exc
         attempt = await asyncio.to_thread(
             self.db.progress.record_attempt, session_id, course_id, problem.id, answer, correct, passed, failed
         )
@@ -466,7 +506,6 @@ class ToolBox:
             "correct": correct,
             "passed": passed,
             "failed": failed,
-            "rubric_notes": notes,
             "detail": detail,
             "problem_id": problem.id,
             "stem": problem.stem,
