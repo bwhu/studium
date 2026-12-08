@@ -168,9 +168,9 @@ python -m server.validate courses/linalg --strict
 - `choice`：比较选项索引。
 - `judge`：比较布尔值。
 - `compute`：按题目的 `answer_kind: scalar | vector | matrix` 解析学生 `expr` 与标准 `answer_expr`。标量使用 `.equals()` 或化简差值判断等价；向量与矩阵先转换为 sympy Matrix，再逐元素判断等价。声明 `tolerance` 的题目按对应类型做数值容差比较。题目的 `verify.expr` 只在资产发布校验时执行，不参与学生判分。
-- `proof`、`freeform`：调用 `rubric_check`，逐条返回已覆盖与未覆盖的评分要点，不给整体分数。
+- `proof`、`freeform`：调用 `rubric_check`，逐条判定评分要点为 `covered`、`partial` 或 `missing`，附一句依据，不给整体分数。
 
-每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。
+每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed`；`correct` 仍按覆盖条数达到三分之二计算，`partial` 不影响通过与否，只用来告诉教师哪一步差在推导上。
 
 ```python
 class GradeResult(TypedDict):
@@ -178,8 +178,11 @@ class GradeResult(TypedDict):
     correct: bool | None
     passed: list[str]
     failed: list[str]
+    rubric_notes: list[dict]
     detail: str
 ```
+
+`rubric_notes` 每项是 `{"index", "verdict", "why", "rubric"}`，`why` 是评分器给出的中文依据，教师据此说清哪一条成立、哪一条只说到结论。
 
 `verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
 
@@ -298,7 +301,7 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 - `grading.md`：出题、收集学生答案、调用判分、解释错误、申请状态升级的流程。
 - `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾不主动追加等待学生确认的问题。
 - `language.md`：语言与输出规范，来自桌面的回答规范项目。禁止电报体，第一句给出答案，禁止虚拟对比句式与行业黑话，只写最终状态，区分教学提问与结尾钩子，公式使用 LaTeX 并统一向量记号（向量写 `\vec{v}`、零向量 `\vec{0}`、矩阵斜体大写、标量普通斜体，不用 `\boldsymbol` 与 `\mathbf`）。放在拼接顺序末尾，约束前四个文件产出的表达形式。
-- `rubric.md`：仅供 rubric 判分调用使用，要求逐条输出 covered/uncovered 与证据，不参与授课。
+- `rubric.md`：仅供 rubric 判分调用使用，要求逐条输出 `covered`、`partial`、`missing` 三种判定与一句依据，按论证是否成立判，等价写法与另一种证明路线算覆盖，只复述结论算部分覆盖。不参与授课。
 
 切换 Core 时，前五个文件导出为新 Core 可读取的系统指令；rubric 提示词留在宿主内部。
 

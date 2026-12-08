@@ -154,6 +154,45 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
     assert len(picked["problems"]) == 2
 
 
+def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class RubricProxy:
+        async def complete(self, *args, **kwargs):
+            return json.dumps(
+                {
+                    "items": [
+                        {"index": 0, "verdict": "partial", "why": "提到唯一交点，没写出两式相等"},
+                        {"index": 1, "verdict": "missing", "why": "没有把两个表达式相等"},
+                        {"index": 2, "verdict": "covered", "why": "用斜率不同说明 x 唯一"},
+                    ]
+                },
+                ensure_ascii=False,
+            )
+
+    toolbox = ToolBox({index.meta.id: index}, db, RubricProxy(), 12000)
+    session = db.sessions.create("s-rubric", index.meta.id)
+    result = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "vectors-004",
+                "answer": {
+                    "type": "proof",
+                    "text": "两条直线斜率不同，则它们有唯一的交点，该交点就是方程组的唯一解。",
+                },
+            },
+            session.id,
+        )
+    )
+    assert result["correct"] is False
+    assert result["detail"] == "覆盖 1 条，部分覆盖 1 条，共 3 条"
+    assert [item["verdict"] for item in result["rubric_notes"]] == ["partial", "missing", "covered"]
+    assert result["passed"] == [index.problems["vectors-004"].rubric[2]]
+    assert len(result["failed"]) == 2
+
+
 def test_rollback_discards_earlier_attempts_as_evidence(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 

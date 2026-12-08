@@ -53,6 +53,17 @@ def test_language_prompt_translates_tool_output() -> None:
     assert "correct: false" in text
 
 
+def test_rubric_prompt_accepts_other_valid_proof_routes() -> None:
+    text = (ROOT / "server" / "prompts" / "rubric.md").read_text(encoding="utf-8")
+    assert "另一种同样成立的路线" in text
+    assert '"items"' in text
+    for verdict in ("covered", "partial", "missing"):
+        assert verdict in text
+    grading = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
+    assert "`rubric_notes`" in grading
+    assert "一处也没有落到" in grading, "必须点名禁止这句机械结论"
+
+
 def test_prompts_do_not_ask_the_student_to_confirm_the_basics() -> None:
     language = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
     assert "不预设学生水平" in language

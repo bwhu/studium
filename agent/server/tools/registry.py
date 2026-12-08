@@ -448,10 +448,12 @@ class ToolBox:
         if problem.type in {"proof", "freeform"}:
             if answer.get("type") != problem.type or not isinstance(answer.get("text"), str):
                 raise ToolError("INVALID_SUBMISSION", f"{problem.type} submission requires type and text")
-            passed, failed = await self._rubric_check(problem, answer["text"], session_id)
+            passed, failed, notes = await self._rubric_check(problem, answer["text"], session_id)
             correct = len(passed) >= math.ceil(len(problem.rubric) * 2 / 3)
-            detail = f"rubric covered {len(passed)} of {len(problem.rubric)}"
+            partial = sum(1 for item in notes if item["verdict"] == "partial")
+            detail = f"覆盖 {len(passed)} 条，部分覆盖 {partial} 条，共 {len(problem.rubric)} 条"
         else:
+            notes = []
             try:
                 correct, passed, failed, detail = await self._grade_answer(problem, answer)
             except ComputeError as exc:
@@ -464,12 +466,15 @@ class ToolBox:
             "correct": correct,
             "passed": passed,
             "failed": failed,
+            "rubric_notes": notes,
             "detail": detail,
             "problem_id": problem.id,
             "stem": problem.stem,
         }
 
-    async def _rubric_check(self, problem: Problem, answer: str, session_id: str) -> tuple[list[str], list[str]]:
+    async def _rubric_check(
+        self, problem: Problem, answer: str, session_id: str
+    ) -> tuple[list[str], list[str], list[dict]]:
         user = json.dumps(
             {"rubric": list(problem.rubric), "student_answer": answer},
             ensure_ascii=False,
@@ -481,14 +486,29 @@ class ToolBox:
         )
         try:
             data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
-            covered = data["covered"]
-            if not isinstance(covered, list) or not all(isinstance(item, int) for item in covered):
-                raise ValueError("covered must be a list of indexes")
+            items = data["items"]
+            if not isinstance(items, list):
+                raise ValueError("items must be a list")
+            seen: dict[int, tuple[str, str]] = {}
+            for item in items:
+                index = item["index"]
+                verdict = item["verdict"]
+                if not isinstance(index, int) or not 0 <= index < len(problem.rubric):
+                    raise ValueError(f"bad rubric index: {index!r}")
+                if verdict not in {"covered", "partial", "missing"}:
+                    raise ValueError(f"bad verdict: {verdict!r}")
+                seen[index] = (verdict, str(item.get("why") or ""))
+            if len(seen) != len(problem.rubric):
+                raise ValueError("every rubric item must be judged once")
         except Exception as exc:
             raise ToolError("RUBRIC_FORMAT", f"rubric response is not valid JSON: {exc}") from exc
-        passed = [item for i, item in enumerate(problem.rubric) if i in covered]
-        failed = [item for i, item in enumerate(problem.rubric) if i not in covered]
-        return passed, failed
+        notes = [
+            {"index": index, "verdict": seen[index][0], "why": seen[index][1], "rubric": problem.rubric[index]}
+            for index in sorted(seen)
+        ]
+        passed = [problem.rubric[index] for index in sorted(seen) if seen[index][0] == "covered"]
+        failed = [problem.rubric[index] for index in sorted(seen) if seen[index][0] != "covered"]
+        return passed, failed, notes
 
     async def _verify_compute(self, course_id: str, expr: str, expect: str, kind: str = "scalar") -> dict:
         self._index(course_id)
