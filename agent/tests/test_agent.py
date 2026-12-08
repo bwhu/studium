@@ -188,12 +188,10 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
     )
     assert result["correct"] is False
     assert result["detail"].startswith("第一处缺口：把两条直线写成")
-    assert result["gap_count"] == 2
-    assert [item["verdict"] for item in result["diagnosis"]] == ["partial", "missing", "covered"]
+    assert set(result) == {"attempt_id", "correct", "passed", "focus", "detail", "problem_id", "stem"}
     assert result["focus"]["index"] == 0
     assert result["focus"]["verdict"] == "partial"
     assert result["focus"]["why"] == "提到唯一交点，没写出两式相等"
-    assert "failed" not in result, "证明题不返回未覆盖要点的整份清单，避免教师逐条转述"
     assert result["passed"] == [index.problems["vectors-004"].rubric[2]]
     again = asyncio.run(
         toolbox.dispatch(
@@ -211,6 +209,7 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
     )
     assert again["repeated"] is True
     assert again["attempt_id"] == result["attempt_id"]
+    assert "focus" not in again, "重复提交不返回缺口，否则教师又会把它念一遍"
     assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 1
     fresh = asyncio.run(
         toolbox.dispatch(

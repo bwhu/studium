@@ -172,9 +172,9 @@ python -m server.validate courses/linalg --strict
 
 每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed` 存进作答记录；`correct` 按覆盖条数达到三分之二计算。
 
-证明题与开放题的返回不再带整份 `failed` 清单，否则教师会逐条转述成三步待办。返回的是 `focus`（第一处未覆盖要点）、`gap_count`、`diagnosis`（逐条判定，仅供定位）与 `how_to_use`，`detail` 写成「第一处缺口：具体那一步」。
+证明题与开放题的返回只带一个 `focus`（第一处未覆盖要点）与一句 `detail`，不带整份 `failed` 清单、覆盖条数或逐条判定。评分器的完整判定写进作答记录，教师上下文里只有一处缺口，想逐条转述也没有素材。
 
-同一份答案重复提交时，若属于同一会话、文本完全相同，且那条记录晚于该概念的回退时间点，直接返回 `repeated` 与上一次结果，不写新记录也不调用模型；传 `regrade: true` 强制重判。跨会话重做与回退之后的重做都会生成新记录，保证重新攒证据的路径不被堵住。
+同一份答案重复提交时，若属于同一会话、文本完全相同，且那条记录晚于该概念的回退时间点，只返回 `repeated` 与一句说明，不写新记录、不调用模型、不带缺口内容；传 `regrade: true` 强制重判。跨会话重做与回退之后的重做都会生成新记录，保证重新攒证据的路径不被堵住。
 
 ```python
 class GradeResult(TypedDict):
@@ -183,7 +183,6 @@ class GradeResult(TypedDict):
     passed: list[str]
     failed: list[str]
     focus: dict | None
-    diagnosis: list[dict]
     detail: str
 ```
 

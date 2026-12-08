@@ -459,17 +459,11 @@ class ToolBox:
             and previous[0].submission == answer
         ):
             saved = previous[0]
-            focus = None
-            if problem.type in {"proof", "freeform"}:
-                missing = [item for item in problem.rubric if item not in (saved.passed or [])]
-                focus = {"rubric": missing[0], "verdict": "missing"} if missing else None
             return {
                 "attempt_id": saved.id,
                 "correct": saved.correct,
-                "passed": list(saved.passed or []),
-                "focus": focus,
                 "repeated": True,
-                "detail": "这份答案与上一次提交完全相同，判分结果不变",
+                "detail": "这份答案与上一次提交完全相同，没有重新判分",
                 "problem_id": problem.id,
                 "stem": problem.stem,
             }
@@ -487,9 +481,6 @@ class ToolBox:
                 "correct": correct,
                 "passed": passed,
                 "focus": focus,
-                "gap_count": len(failed),
-                "diagnosis": notes,
-                "how_to_use": "focus 是学生该补的第一处；diagnosis 只供你定位缺口，不要逐条转述",
                 "detail": f"第一处缺口：{focus['rubric']}" if focus else "全部评分要点都已覆盖",
                 "problem_id": problem.id,
                 "stem": problem.stem,

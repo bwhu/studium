@@ -55,12 +55,12 @@ def test_language_prompt_translates_tool_output() -> None:
 
 def test_grading_feedback_is_not_a_checklist_recital() -> None:
     text = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
-    assert "不要把这几条念给学生听" in text
+    assert "你没有第二、第三条可以念" in text
     assert "「第一条要点缺失」" in text
     assert "一次只让学生补一处" in text
+    assert "把完整答案发给我" in text, "必须点名禁止要求整篇重写"
     assert "这份答案我没有看到新内容" in text
     assert "不照念原句" in text
-    assert "`focus`" in text and "`diagnosis`" in text
 
 
 def test_rubric_prompt_accepts_other_valid_proof_routes() -> None:
@@ -70,7 +70,7 @@ def test_rubric_prompt_accepts_other_valid_proof_routes() -> None:
     for verdict in ("covered", "partial", "missing"):
         assert verdict in text
     grading = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
-    assert "`diagnosis`" in grading
+    assert "`focus`" in grading
     assert "一处也没有落到" in grading, "必须点名禁止这句机械结论"
 
 
