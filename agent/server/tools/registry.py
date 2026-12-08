@@ -463,25 +463,26 @@ class ToolBox:
                 "attempt_id": saved.id,
                 "correct": saved.correct,
                 "repeated": True,
-                "detail": "这份答案与上一次提交完全相同，没有重新判分",
+                "detail": "这份答案与上一次提交完全相同，没有重新判分，也不重复上一轮的评语",
                 "problem_id": problem.id,
                 "stem": problem.stem,
             }
         if problem.type in {"proof", "freeform"}:
             if answer.get("type") != problem.type or not isinstance(answer.get("text"), str):
                 raise ToolError("INVALID_SUBMISSION", f"{problem.type} submission requires type and text")
-            passed, failed, notes = await self._rubric_check(problem, answer["text"], session_id)
+            level = self._hint_level(course_id, problem.id)
+            passed, failed, assessment = await self._rubric_check(problem, answer["text"], session_id, level)
             correct = len(passed) >= math.ceil(len(problem.rubric) * 2 / 3)
-            focus = next((item for item in notes if item["verdict"] != "covered"), None)
             attempt = await asyncio.to_thread(
                 self.db.progress.record_attempt, session_id, course_id, problem.id, answer, correct, passed, failed
             )
             return {
                 "attempt_id": attempt.id,
                 "correct": correct,
-                "passed": passed,
-                "focus": focus,
-                "detail": f"第一处缺口：{focus['rubric']}" if focus else "全部评分要点都已覆盖",
+                "verdict": "pass" if correct else "fail",
+                "summary": assessment["summary"],
+                "next_step": assessment["next_step"],
+                "hint_level": level,
                 "problem_id": problem.id,
                 "stem": problem.stem,
             }
@@ -502,11 +503,25 @@ class ToolBox:
             "stem": problem.stem,
         }
 
+    def _hint_level(self, course_id: str, problem_id: str) -> int:
+        floor = self._reset_floor_for_problem(course_id, problem_id)
+        attempts = self.db.progress.problem_attempts(course_id, problem_id, 20)
+        if floor is not None:
+            attempts = [item for item in attempts if to_utc(item.created_at) >= floor]
+        return min(len(attempts) + 1, 3)
+
+    def _reset_floor_for_problem(self, course_id: str, problem_id: str) -> datetime | None:
+        index = self._index(course_id)
+        problem = index.problems.get(problem_id)
+        if problem is None:
+            return None
+        return self._reset_floor(course_id, problem.concept_id)
+
     async def _rubric_check(
-        self, problem: Problem, answer: str, session_id: str
-    ) -> tuple[list[str], list[str], list[dict]]:
+        self, problem: Problem, answer: str, session_id: str, hint_level: int
+    ) -> tuple[list[str], list[str], dict]:
         user = json.dumps(
-            {"rubric": list(problem.rubric), "student_answer": answer},
+            {"rubric": list(problem.rubric), "student_answer": answer, "hint_level": hint_level},
             ensure_ascii=False,
         )
         raw = await self.llm.complete(
@@ -530,15 +545,15 @@ class ToolBox:
                 seen[index] = (verdict, str(item.get("why") or ""))
             if len(seen) != len(problem.rubric):
                 raise ValueError("every rubric item must be judged once")
+            summary = str(data.get("summary") or "").strip()
+            next_step = str(data.get("next_step") or "").strip()
+            if not summary or not next_step:
+                raise ValueError("summary and next_step are required")
         except Exception as exc:
             raise ToolError("RUBRIC_FORMAT", f"rubric response is not valid JSON: {exc}") from exc
-        notes = [
-            {"index": index, "verdict": seen[index][0], "why": seen[index][1], "rubric": problem.rubric[index]}
-            for index in sorted(seen)
-        ]
         passed = [problem.rubric[index] for index in sorted(seen) if seen[index][0] == "covered"]
         failed = [problem.rubric[index] for index in sorted(seen) if seen[index][0] != "covered"]
-        return passed, failed, notes
+        return passed, failed, {"summary": summary, "next_step": next_step}
 
     async def _verify_compute(self, course_id: str, expr: str, expect: str, kind: str = "scalar") -> dict:
         self._index(course_id)

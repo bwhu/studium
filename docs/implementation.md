@@ -172,17 +172,20 @@ python -m server.validate courses/linalg --strict
 
 每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed` 存进作答记录；`correct` 按覆盖条数达到三分之二计算。
 
-证明题与开放题的返回只带一个 `focus`（第一处未覆盖要点）与一句 `detail`，不带整份 `failed` 清单、覆盖条数或逐条判定。评分器的完整判定写进作答记录，教师上下文里只有一处缺口，想逐条转述也没有素材。
+证明题与开放题的返回是一份成品判断：`verdict`（`pass` 或 `fail`）、`summary`（对整份答案的一句话判断）、`next_step`（学生接下来要做的那一个动作）与 `hint_level`。评分要点、逐条判定与覆盖条数都写进作答记录，不进入教师上下文，教师没有清单可以逐条转述，也没有对错可以自行改判。
 
-同一份答案重复提交时，若属于同一会话、文本完全相同，且那条记录晚于该概念的回退时间点，只返回 `repeated` 与一句说明，不写新记录、不调用模型、不带缺口内容；传 `regrade: true` 强制重判。跨会话重做与回退之后的重做都会生成新记录，保证重新攒证据的路径不被堵住。
+`hint_level` 按这道题在回退时间点之后的作答次数确定：第一次是 1，只给方向；第二次是 2，给出下一步可照写的式子；第三次及以后是 3，给完整步骤。这个档位由工具计算并传给评分器，教师不参与决定。
+
+同一份答案重复提交时，若属于同一会话、文本完全相同，且那条记录晚于该概念的回退时间点，只返回 `repeated` 与一句说明，不写新记录、不调用模型、不带任何评语或缺口内容；传 `regrade: true` 强制重判。跨会话重做与回退之后的重做都会生成新记录，保证重新攒证据的路径不被堵住。
 
 ```python
 class GradeResult(TypedDict):
     attempt_id: int
     correct: bool | None
-    passed: list[str]
-    failed: list[str]
-    focus: dict | None
+    verdict: str
+    summary: str
+    next_step: str
+    hint_level: int
     detail: str
 ```
 
@@ -303,7 +306,7 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 - `grading.md`：出题、收集学生答案、调用判分、解释错误、申请状态升级的流程。
 - `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾不主动追加等待学生确认的问题。
 - `language.md`：语言与输出规范，来自桌面的回答规范项目。禁止电报体，第一句给出答案，禁止虚拟对比句式与行业黑话，只写最终状态，区分教学提问与结尾钩子，公式使用 LaTeX 并统一向量记号（向量写 `\vec{v}`、零向量 `\vec{0}`、矩阵斜体大写、标量普通斜体，不用 `\boldsymbol` 与 `\mathbf`）。放在拼接顺序末尾，约束前四个文件产出的表达形式。
-- `rubric.md`：仅供 rubric 判分调用使用，要求逐条输出 `covered`、`partial`、`missing` 三种判定与一句依据，按论证是否成立判，等价写法与另一种证明路线算覆盖，只复述结论算部分覆盖。不参与授课。
+- `rubric.md`：仅供 rubric 判分调用使用。一次调用同时完成两件事：逐条判定 `covered`、`partial`、`missing`，并写出 `summary`（对整份答案的一句话判断）与 `next_step`（学生接下来要做的那一个动作）。判定按论证是否成立，等价写法与另一种证明路线算覆盖，只复述结论算部分覆盖；`next_step` 的详细程度由工具传入的 `hint_level` 决定。理解判断留在工具内部完成，教师只转述结果。
 
 切换 Core 时，前五个文件导出为新 Core 可读取的系统指令；rubric 提示词留在宿主内部。
 

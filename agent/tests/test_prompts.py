@@ -53,25 +53,23 @@ def test_language_prompt_translates_tool_output() -> None:
     assert "correct: false" in text
 
 
-def test_grading_feedback_is_not_a_checklist_recital() -> None:
+def test_grading_prompt_relays_the_tool_verdict() -> None:
     text = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
-    assert "你没有第二、第三条可以念" in text
-    assert "「第一条要点缺失」" in text
-    assert "一次只让学生补一处" in text
-    assert "把完整答案发给我" in text, "必须点名禁止要求整篇重写"
+    assert "判分工具自己完成理解判断" in text
+    assert "`summary`" in text and "`next_step`" in text
+    assert "`hint_level`" in text
+    assert "不再自己判断对错" in text
     assert "这份答案我没有看到新内容" in text
-    assert "不照念原句" in text
 
 
-def test_rubric_prompt_accepts_other_valid_proof_routes() -> None:
+def test_rubric_prompt_judges_and_writes_the_student_message() -> None:
     text = (ROOT / "server" / "prompts" / "rubric.md").read_text(encoding="utf-8")
     assert "另一种同样成立的路线" in text
     assert '"items"' in text
     for verdict in ("covered", "partial", "missing"):
         assert verdict in text
-    grading = (ROOT / "server" / "prompts" / "grading.md").read_text(encoding="utf-8")
-    assert "`focus`" in grading
-    assert "一处也没有落到" in grading, "必须点名禁止这句机械结论"
+    assert '"summary"' in text and '"next_step"' in text
+    assert "hint_level" in text
 
 
 def test_prompts_do_not_ask_the_student_to_confirm_the_basics() -> None:

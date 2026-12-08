@@ -165,7 +165,9 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
                         {"index": 0, "verdict": "partial", "why": "提到唯一交点，没写出两式相等"},
                         {"index": 1, "verdict": "missing", "why": "没有把两个表达式相等"},
                         {"index": 2, "verdict": "covered", "why": "用斜率不同说明 x 唯一"},
-                    ]
+                    ],
+                    "summary": "结论说对了，缺的是把交点与方程组的解对应起来",
+                    "next_step": "把两条直线写成 $y=m_1x+b_1$ 与 $y=m_2x+b_2$，发给我",
                 },
                 ensure_ascii=False,
             )
@@ -187,12 +189,21 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
         )
     )
     assert result["correct"] is False
-    assert result["detail"].startswith("第一处缺口：把两条直线写成")
-    assert set(result) == {"attempt_id", "correct", "passed", "focus", "detail", "problem_id", "stem"}
-    assert result["focus"]["index"] == 0
-    assert result["focus"]["verdict"] == "partial"
-    assert result["focus"]["why"] == "提到唯一交点，没写出两式相等"
-    assert result["passed"] == [index.problems["vectors-004"].rubric[2]]
+    assert result["verdict"] == "fail"
+    assert result["summary"] == "结论说对了，缺的是把交点与方程组的解对应起来"
+    assert result["next_step"].startswith("把两条直线写成")
+    assert result["hint_level"] == 1, "第一次卡住只给方向"
+    assert set(result) == {
+        "attempt_id",
+        "correct",
+        "verdict",
+        "summary",
+        "next_step",
+        "hint_level",
+        "problem_id",
+        "stem",
+    }
+    assert "passed" not in result and "focus" not in result, "工具给结论，教师没有要点清单可念"
     again = asyncio.run(
         toolbox.dispatch(
             "problem_grade",
@@ -209,7 +220,7 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
     )
     assert again["repeated"] is True
     assert again["attempt_id"] == result["attempt_id"]
-    assert "focus" not in again, "重复提交不返回缺口，否则教师又会把它念一遍"
+    assert "summary" not in again and "focus" not in again, "重复提交不带评语"
     assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 1
     fresh = asyncio.run(
         toolbox.dispatch(
@@ -227,6 +238,7 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
         )
     )
     assert "repeated" not in fresh
+    assert fresh["hint_level"] == 2, "同一个题第二次卡住升到下一步"
     assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 2
 
 
