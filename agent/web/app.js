@@ -40,8 +40,9 @@ function escapeHtml(value) {
 
 const markdown = window.markdownit({ html: false, linkify: false, breaks: true });
 
-function renderRich(text) {
+function renderRich(text, options = {}) {
   if (!text) return "";
+  const plain = options.plain === true;
   const stash = [];
   const keep = (html) => {
     const token = `\uE000BLOCK${stash.length}\uE000`;
@@ -56,16 +57,20 @@ function renderRich(text) {
     }
   };
   let source = text.replace(/\r\n/g, "\n");
-  source = source.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, code) => keep(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`));
-  source = source.replace(/`([^`\n]+)`/g, (_, code) => keep(`<code>${escapeHtml(code)}</code>`));
+  if (!plain) {
+    source = source.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, code) => keep(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`));
+    source = source.replace(/`([^`\n]+)`/g, (_, code) => keep(`<code>${escapeHtml(code)}</code>`));
+  }
   source = source.replace(/\$\$([\s\S]+?)\$\$/g, (_, value) => keep(formula(value, true)));
   source = source.replace(/\\\[([\s\S]+?)\\\]/g, (_, value) => keep(formula(value, true)));
   source = source.replace(/\$((?:\\\$|[^$\n])+?)\$/g, (_, value) => keep(formula(value.replace(/\\\$/g, "$"), false)));
   source = source.replace(/\\\(([\s\S]+?)\\\)/g, (_, value) => keep(formula(value, false)));
-  // CommonMark 要求闭合的 ** 后面是空白或标点、或者前面不是标点。中文句号后直接接汉字
-  // 时这条不成立，**定义。**消元 会被当成普通字符。成对的 ** 先摘出来直接生成 strong。
-  source = source.replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, (_, inner) => keep(`<strong>${escapeHtml(inner)}</strong>`));
-  let html = markdown.render(source);
+  if (!plain) {
+    // CommonMark 要求闭合的 ** 后面是空白或标点、或者前面不是标点。中文句号后直接接汉字
+    // 时这条不成立，**定义。**消元 会被当成普通字符。成对的 ** 先摘出来直接生成 strong。
+    source = source.replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, (_, inner) => keep(`<strong>${escapeHtml(inner)}</strong>`));
+  }
+  let html = plain ? escapeHtml(source).replace(/\n/g, "<br>") : markdown.render(source);
   let pending = true;
   while (pending) {
     pending = false;
@@ -215,7 +220,7 @@ function appendMessage(role, content = "", options = {}) {
   const body = document.createElement("div");
   body.className = "content";
   if (options.raw) body.textContent = content;
-  else body.innerHTML = renderRich(content);
+  else body.innerHTML = renderRich(content, { plain: role === "user" });
   wrap.append(label, body);
   $("messages").append(wrap);
   scrollBottom();

@@ -109,3 +109,10 @@ def test_teaching_prompt_builds_vocabulary_first() -> None:
     assert "不许把它整段贴给学生" in text
     role = (ROOT / "server" / "prompts" / "role.md").read_text(encoding="utf-8")
     assert "不把课程正文念给学生" in role
+
+
+def test_language_prompt_keeps_asterisks_out_of_prose() -> None:
+    text = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    assert "\\times" in text
+    assert "不写裸 `*`" in text
+    assert "1*2*5" in text, "必须写出会被吃字符的具体例子"
