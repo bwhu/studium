@@ -126,7 +126,7 @@ class ToolBox:
             ),
             _schema(
                 "verify_compute",
-                "验证讲解中的具体算例。expr 与 expect 都写 SymPy 表达式：矩阵写成 [[1,2],[3,4]]，矩阵乘法用 * 或 @，指数用 **，数值用分数。",
+                "验证讲解中的具体算例。expr 与 expect 都写 SymPy 表达式：矩阵写成 [[1,2],[3,4]]，矩阵乘法用 * 或 @，指数用 **，数值用分数。返回里回传 expr 与 expect，讲解时照它把这一步的算式完整写给学生。",
                 {
                     "course_id": COURSE_ID,
                     "expr": {"type": "string"},
@@ -173,7 +173,8 @@ class ToolBox:
 
     def _index(self, course_id: str) -> CourseIndex:
         if course_id not in self.indexes:
-            raise ToolError("COURSE_NOT_FOUND", f"unknown course: {course_id}")
+            available = ", ".join(sorted(self.indexes)) or "none"
+            raise ToolError("COURSE_NOT_FOUND", f"unknown course: {course_id}; available: {available}")
         return self.indexes[course_id]
 
     def _trim(self, payload: dict) -> dict:
@@ -565,7 +566,13 @@ class ToolBox:
             result = await compare_values_async(expr, expect, kind)
         except ComputeError as exc:
             raise ToolError("COMPUTE_ERROR", str(exc)) from exc
-        return {"equal": result.equal, "detail": result.detail}
+        return {
+            "equal": result.equal,
+            "detail": result.detail,
+            "expr": expr,
+            "expect": expect,
+            "kind": kind,
+        }
 
     def _progress_get(self, course_id: str) -> dict:
         index = self._index(course_id)

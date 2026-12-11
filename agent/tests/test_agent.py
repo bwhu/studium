@@ -66,6 +66,32 @@ def test_source_locate_resolves_lecture_by_resource(db: Database) -> None:
     assert all(detail["resource"] == "ocw1806" for detail in details)
 
 
+def test_verify_compute_echoes_the_expression(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("算例核验不调用模型")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    result = asyncio.run(
+        toolbox.dispatch(
+            "verify_compute",
+            {
+                "course_id": "linalg",
+                "expr": "[[0,1],[0,0]] * [[0,0],[1,0]]",
+                "expect": "[[1,0],[0,0]]",
+                "kind": "matrix",
+            },
+            "s-verify",
+        )
+    )
+    assert result["equal"] is True
+    assert result["expr"] == "[[0,1],[0,0]] * [[0,0],[1,0]]", "回传算式，教师照着写给学生"
+    assert result["expect"] == "[[1,0],[0,0]]"
+    assert result["kind"] == "matrix"
+
+
 def test_grading_types_and_guard() -> None:
     assert compare_values("[[4, 4], [10, 13]]", "[[4,4],[10,13]]", "matrix").equal
     assert compare_values("[5,3]", "[5, 3]", "vector").equal

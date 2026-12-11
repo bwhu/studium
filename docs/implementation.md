@@ -152,7 +152,7 @@ python -m server.validate courses/linalg --strict
 |---|---|---|
 | `problem_pick` | `(course_id, concept_id, type=None, difficulty=None, n=3, exclude_seen=true) -> list[ProblemBrief]` | 优先返回该概念里没做过的题，不返回答案与评分要点；「做过」只算回退时间点之后的作答 |
 | `problem_grade` | `(course_id, problem_id, answer) -> GradeResult` | 记录作答并按题型判分 |
-| `verify_compute` | `(course_id, expr, expect) -> VerifyResult` | 验证讲解中的算例，仅声明 sympy 的课程可用 |
+| `verify_compute` | `(course_id, expr, expect, kind=scalar) -> VerifyResult` | 验证讲解中的算例，仅声明 sympy 的课程可用；返回 `equal`、`detail`，并回传 `expr`、`expect`、`kind`，教师照着把这一步的算式写给学生 |
 
 学生提交结构按题型固定：
 
@@ -193,6 +193,8 @@ class GradeResult(TypedDict):
 `verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
 
 资产生产侧 `course-pack-builder/course_pack/compute.py` 与宿主侧 `server/tools/grading.py` 保持同一套规则：AST 白名单同样包含 `ast.MatMult`，列表字面量同样包装成 `Matrix(...)`，矩阵容差同样按「绝对容差加相对容差乘以标准值」逐元素比较。发布校验 `python -m server.validate --strict` 比较 `verify.expr` 与 `answer_expr` 时传入题目声明的 `tolerance`，与运行时判分口径一致。
+
+核验通过不等于讲解完成。工具返回里带着 `expr` 与 `expect`，教师要把这一步的参与对象、中间结果与最终矩阵完整写进消息，再用下一句继续。只写「先算 $AB$：」就去调工具，学生看到的就是一句没有下文的引导语；`teaching.md` 与 `guards.md` 都把这条写成硬要求。
 
 ### 3.3 进度与学习记录
 

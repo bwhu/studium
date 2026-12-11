@@ -116,3 +116,12 @@ def test_language_prompt_keeps_asterisks_out_of_prose() -> None:
     assert "\\times" in text
     assert "不写裸 `*`" in text
     assert "1*2*5" in text, "必须写出会被吃字符的具体例子"
+
+
+def test_teaching_prompt_makes_teachers_show_the_work() -> None:
+    text = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
+    assert "把算式完整写出来" in text
+    assert "先算 $AB$" in text, "必须点名禁止只写引导语就去调工具"
+    assert "两次核验通过" in text
+    guards = (ROOT / "server" / "prompts" / "guards.md").read_text(encoding="utf-8")
+    assert "把这一步的算式完整写给学生" in guards
