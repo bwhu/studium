@@ -407,10 +407,13 @@ class ToolBox:
         exclude_seen: bool = True,
     ) -> dict:
         self._index(course_id)
+        blockers = self.indexes[course_id].problem_blockers
         concept_problems = [
             item for item in self.indexes[course_id].problems.values() if item.concept_id == concept_id
         ]
-        problems = concept_problems
+        blocked = [item for item in concept_problems if item.id in blockers]
+        available = [item for item in concept_problems if item.id not in blockers]
+        problems = available
         if type:
             problems = [item for item in problems if item.type == type]
         if difficulty:
@@ -419,13 +422,17 @@ class ToolBox:
         unseen = [item for item in problems if item.id not in seen]
         chosen = (unseen or problems)[: min(max(n, 1), 5)]
         by_type: dict[str, int] = {}
-        for item in concept_problems:
+        for item in available:
             by_type[item.type] = by_type.get(item.type, 0) + 1
         return {
             "problems": [item.public() for item in chosen],
             "concept_by_type": by_type,
             "unseen_remaining": len(unseen),
             "repeated": bool(problems) and not unseen,
+            "blocked": [
+                {"id": item.id, "terms": list(blockers[item.id])} for item in blocked
+            ],
+            "blocked_count": len(blocked),
         }
 
     async def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
@@ -672,10 +679,13 @@ class ToolBox:
 
     def _latest_objective(self, course_id: str, concept_id: str) -> tuple[dict[str, tuple[Any, Problem]], int]:
         index = self._index(course_id)
+        blockers = index.problem_blockers
         objective = [
             problem
             for problem in index.problems.values()
-            if problem.concept_id == concept_id and problem.type in {"compute", "judge"}
+            if problem.concept_id == concept_id
+            and problem.type in {"compute", "judge"}
+            and problem.id not in blockers
         ]
         hardest = max((problem.difficulty for problem in objective), default=0)
         latest: dict[str, tuple[Any, Problem]] = {}

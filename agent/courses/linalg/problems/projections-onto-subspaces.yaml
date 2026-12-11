@@ -43,12 +43,12 @@
     - {kind: notes, resource: ocw1806, lecture: 16, page: 3}
   review: approved
 
-- id: proj-004
+- id: proj-007
   concept: projections-onto-subspaces
   type: judge
   difficulty: 3
-  stem: "投影到真子空间的投影矩阵一定是可逆矩阵。"
-  answer: false
+  stem: "投影到真子空间的投影矩阵，各列线性相关。"
+  answer: true
   transfer: false
   sources:
     - {kind: notes, resource: ocw1806, lecture: 16, page: 3}

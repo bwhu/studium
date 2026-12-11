@@ -22,6 +22,11 @@ from .models import (
 SECTION_RE = re.compile(r"^##[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 VALID_PROBLEM_TYPES = {"compute", "choice", "judge", "proof", "freeform"}
 VALID_STATES = {"untouched", "heard", "solve", "prove", "transfer"}
+SYMBOL_TERMS = (
+    ("^T", "转置"),
+    ("^{-1}", "逆矩阵"),
+    ("\\det", "行列式"),
+)
 
 
 class CourseLoadError(RuntimeError):
@@ -103,6 +108,7 @@ def _problem(item: dict) -> Problem:
         verify_expect=verify.get("expect"),
         rubric=tuple(item.get("rubric") or []),
         transfer=bool(item.get("transfer", False)),
+        preview=bool(item.get("preview", False)),
         sources=_sources(item.get("sources")),
         review=str(item.get("review", "pending")),
         review_note=item.get("review_note"),
@@ -329,6 +335,31 @@ def load_course(root: Path) -> CourseIndex:
             if mentions_term(body, item, glossary):
                 issues.append(f"V11 {earlier}: uses {item.term} before {item.introduced_at} introduces it")
 
+    problem_blockers: dict[str, tuple[str, ...]] = {}
+    for problem in problems.values():
+        if problem.preview or problem.concept_id not in order:
+            continue
+        owner = order.index(problem.concept_id)
+        hits: list[str] = []
+        for item in glossary:
+            if item.introduced_at is None or item.introduced_at not in order:
+                continue
+            if order.index(item.introduced_at) <= owner:
+                continue
+            if mentions_term(problem.stem, item, glossary):
+                hits.append(item.term)
+        for marker, term in SYMBOL_TERMS:
+            if marker not in problem.stem or term in hits:
+                continue
+            target = next((item for item in glossary if item.term == term), None)
+            if target is None or target.introduced_at is None or target.introduced_at not in order:
+                continue
+            if order.index(target.introduced_at) <= owner:
+                continue
+            hits.append(term)
+        if hits:
+            problem_blockers[problem.id] = tuple(hits)
+
     resources = {
         str(item["id"]): item for item in (_yaml(root / "sources.yaml").get("resources") or [])
     }
@@ -374,6 +405,7 @@ def load_course(root: Path) -> CourseIndex:
         search_corpus=corpus,
         lectures=lecture_index,
         glossary=tuple(glossary),
+        problem_blockers=problem_blockers,
     )
 
 

@@ -36,7 +36,7 @@
   concept: four-fundamental-subspaces
   type: judge
   difficulty: 3
-  stem: "零空间 N(A) 中的每个向量都与 A 的行空间正交。"
+  stem: "零空间 N(A) 中的每个向量都与 A 的每一行垂直。"
   answer: true
   transfer: false
   sources:
@@ -58,12 +58,12 @@
   concept: four-fundamental-subspaces
   type: proof
   difficulty: 4
-  stem: "证明零空间 N(A) 与行空间 C(A^T) 正交，即两者中任意两个向量的内积为零。"
+  stem: "证明零空间 N(A) 与行空间 C(A^T) 互相垂直，即两者中任意两个向量对应分量相乘再相加等于零。"
   rubric:
     - 取 x 属于 N(A)，取 y 属于行空间，把 y 写成 A^T z 的形式
-    - 计算 x 与 y 的内积 y^T x = (A^T z)^T x = z^T A x
-    - 由 Ax = 0 得 z^T 0 = 0，内积为零
-    - 由此说明两个子空间互相正交，且维数之和为 n，互为正交补
+    - 计算 y^T x = (A^T z)^T x = z^T A x
+    - 由 Ax = 0 得 z^T 0 = 0，对应分量相乘再相加的结果为零
+    - 由此说明两个子空间互相垂直，且维数之和为 n，互为正交补
   transfer: false
   sources:
     - {kind: notes, resource: ocw1806, lecture: 10, page: 2}

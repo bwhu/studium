@@ -79,7 +79,7 @@
   concept: lu-factorization
   type: compute
   difficulty: 3
-  stem: "对 A = [[2, 1], [8, 7]]，用 U 的对角线元素之积计算 A 的行列式，结果是多少？"
+  stem: "对 A = [[2, 1], [8, 7]] 做消元，得到的上三角矩阵 U 的两个主元之积是多少？"
   answer_kind: scalar
   answer_expr: "6"
   answer: "6"

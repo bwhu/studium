@@ -93,7 +93,7 @@ review: pending
 
 ## 题目
 
-公共字段：`id`、`concept`、`type`、`difficulty`、`stem`、`sources`、`transfer`、`review`。
+公共字段：`id`、`concept`、`type`、`difficulty`、`stem`、`sources`、`transfer`、`preview`、`review`。
 
 - `compute`：`answer_kind`、`answer_expr`、`answer`、`verify`，可选 `tolerance`。
 - `choice`：至少两个 `options`，`answer` 是正确选项索引。
@@ -136,8 +136,10 @@ terms:
 
 术语表同时承担四条校验：术语既无来源也无 `assumed` 报 V12；`introduced_at` 指向的概念必须在标题或正文里真的提到这个术语，否则报 V13；更早的概念使用了这个术语报 V11；`introduced_at` 不为空却没有 `example` 报 V14。匹配前先把更长的术语遮掉，所以「基」不会被「基础解系」里的字命中。
 
+题干的次序单独由 V15 管：题目 `stem` 里出现本概念之后才定义的术语，按结构错误处理，符号写法同样算，`^T` 对转置、`^{-1}` 对逆矩阵、`\det` 对行列式。总览性质、只提名字不要求学生运用的题写 `preview: true` 豁免。宿主侧对同一批题做运行时过滤：`problem_pick` 不会把被挡的题发出去，`validate --strict` 的 P06 把它们列为发布前必须改掉或移位的项。
+
 ## 校验
 
-结构校验 V01–V14 覆盖目录、schema、id 一致性、前置图、段落、来源、题型、必填字段与术语表。
+结构校验 V01–V15 覆盖目录、schema、id 一致性、前置图、段落、来源、题型、必填字段、术语表与题干次序。
 
 发布校验 P01–P05 覆盖题量、证明与迁移题、计算题自洽、人工审核、来源与新编说明。

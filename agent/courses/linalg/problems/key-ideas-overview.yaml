@@ -3,6 +3,7 @@
   type: compute
   difficulty: 3
   stem: "差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 的行列式是多少？"
+  preview: true
   answer_kind: scalar
   answer_expr: "1"
   answer: "1"
@@ -37,6 +38,7 @@
   type: judge
   difficulty: 2
   stem: "差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 是可逆矩阵。"
+  preview: true
   answer: true
   transfer: false
   sources:
@@ -74,6 +76,7 @@
   type: compute
   difficulty: 4
   stem: "3×3 可逆矩阵的左零空间维数是多少？"
+  preview: true
   answer_kind: scalar
   answer_expr: "0"
   answer: "0"

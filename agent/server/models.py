@@ -80,6 +80,7 @@ class Problem:
     verify_expect: str | None = None
     rubric: tuple[str, ...] = ()
     transfer: bool = False
+    preview: bool = False
     sources: tuple[SourceRef, ...] = ()
     review: str = "pending"
     review_note: str | None = None
@@ -192,6 +193,7 @@ class CourseIndex:
     search_corpus: tuple[tuple[str, str], ...] = field(default_factory=tuple)
     lectures: dict[tuple[str, int], Lecture] = field(default_factory=dict)
     glossary: tuple[GlossaryTerm, ...] = field(default_factory=tuple)
+    problem_blockers: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def module_order(self) -> list[str]:
         return [concept_id for module in self.modules for concept_id in module.concepts]

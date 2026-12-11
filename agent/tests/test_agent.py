@@ -92,6 +92,33 @@ def test_verify_compute_echoes_the_expression(db: Database) -> None:
     assert result["kind"] == "matrix"
 
 
+def test_pick_hides_problems_that_need_untouched_concepts(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("取题不调用模型")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    index.problem_blockers["matmul-008"] = ("逆矩阵",)
+    index.problem_blockers["matmul-009"] = ("转置",)
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick",
+            {"course_id": "linalg", "concept_id": "matrix-multiplication", "n": 5},
+            "s-blocked",
+        )
+    )
+    ids = [item["id"] for item in picked["problems"]]
+    assert "matmul-008" not in ids
+    assert "matmul-009" not in ids
+    assert picked["blocked_count"] == 2
+    assert {item["id"] for item in picked["blocked"]} == {"matmul-008", "matmul-009"}
+    latest, hardest = toolbox._latest_objective("linalg", "matrix-multiplication")
+    assert hardest == 2, "难度门槛不能算上永远出不来的题"
+    assert latest == {}
+
+
 def test_grading_types_and_guard() -> None:
     assert compare_values("[[4, 4], [10, 13]]", "[[4,4],[10,13]]", "matrix").equal
     assert compare_values("[5,3]", "[5, 3]", "vector").equal

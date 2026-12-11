@@ -19,7 +19,7 @@
   concept: solving-ax-0
   type: compute
   difficulty: 3
-  stem: "承接上题，取自由变量 x2 = 1、x4 = 0，所得特解中 x1 的值是多少？"
+  stem: "承接上题，取自由变量 x2 = 1、x4 = 0，所得解中 x1 的值是多少？"
   answer_kind: scalar
   answer_expr: "-2"
   answer: "-2"
@@ -36,7 +36,7 @@
   concept: solving-ax-0
   type: compute
   difficulty: 3
-  stem: "取自由变量 x2 = 0、x4 = 1，所得特解中 x3 的值是多少？"
+  stem: "取自由变量 x2 = 0、x4 = 1，所得解中 x3 的值是多少？"
   answer_kind: scalar
   answer_expr: "-2"
   answer: "-2"
@@ -60,15 +60,15 @@
     - {kind: notes, resource: ocw1806, lecture: 7, page: 1}
   review: approved
 
-- id: ax0-005
+- id: ax0-007
   concept: solving-ax-0
   type: proof
   difficulty: 4
-  stem: "设 E 是可逆矩阵，证明 Ex = 0 与 x = 0 的解集相同，并据此说明初等行变换不改变零空间。"
+  stem: "设 E 表示消元的一步，且这一步能反向撤销，证明 Ex = 0 与 x = 0 的解集相同，并据此说明消元不改变零空间。"
   rubric:
-    - 若 x 满足 Ex = 0，两边左乘 E^{-1} 得到 x = 0
+    - 若 x 满足 Ex = 0，对这个等式施加撤销这一步的操作，得到 x = 0
     - 若 x = 0，直接代入得 E·0 = 0
-    - 说明消元每一步都是左乘初等矩阵，初等矩阵可逆，连乘仍可逆
+    - 说明消元的每一步都能撤销，所以两个方程组的解互相包含
     - 由此原始方程组与消元后方程组的解集一致，零空间不变
   transfer: false
   sources:
@@ -79,7 +79,7 @@
   concept: solving-ax-0
   type: compute
   difficulty: 4
-  stem: "某矩阵有 4 列，秩为 2，它的零空间维数是多少？"
+  stem: "某矩阵有 4 列，秩为 2，它的零空间里有多少个自由变量？"
   answer_kind: scalar
   answer_expr: "2"
   answer: "2"

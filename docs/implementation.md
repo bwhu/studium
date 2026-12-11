@@ -118,6 +118,10 @@ python -m server.validate courses/linalg --strict
 
 `lesson_plan` 按这五组给教师发术语：本课新定义（`new`）、学生已学过需要回顾（`recap`）、课程里讲过但学生还没学到（`gap`）、课程之外的基础（`background`）、正文用到而后面才定义（`ahead`）。每一条都带 `definition` 与 `example`，`new` 组的例子在课堂上是必讲内容。`ahead` 不为空说明正文有超前引用，课程包在载入阶段就会被 V11 拦下，正常情况下为空。
 
+术语的次序同样约束题目。载入时逐题扫描 `stem`，凡是提到本概念之后才定义的术语，就把这道题记进 `CourseIndex.problem_blockers`，值为超前的术语名。符号写法单独补一张表：`^T` 对转置、`^{-1}` 对逆矩阵、`\det` 对行列式，因为题干里这些符号不会出现中文字。`problem_pick` 只从没被挡的题里选，返回里带 `blocked` 与 `blocked_count`，教师可以说清「这几道要等后面那一讲」；`_latest_objective` 计算难度门槛时也只算可出的题，否则学生会撞上一道永远出不来的最难题。只提到名字、不要求学生运用的总览题（例如第一单元复习课）在题目里写 `preview: true` 豁免。
+
+`validate --strict` 的 P06 把这些被挡的题列成发布前必须清掉的项：改题干换成当前讲次的说法，或者把整道题移到后面那个概念。
+
 ### 2.4 工具结果约束
 
 所有工具返回值都经过宿主序列化，单个结果默认不超过 12000 个字符。`concept_get` 超出时按段落截断并返回 `truncated: true` 与未返回的段落名；`problem_pick` 的 `n` 最大为 5；检索结果默认 5 条，最大 10 条。

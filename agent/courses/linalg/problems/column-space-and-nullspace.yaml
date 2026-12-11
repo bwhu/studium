@@ -72,7 +72,7 @@
   concept: column-space-and-nullspace
   type: compute
   difficulty: 4
-  stem: "A 是 4×3 矩阵且秩为 2，它的零空间维数是多少？"
+  stem: "A 是 4×3 矩阵且秩为 2，它有几个非主元列？"
   answer_kind: scalar
   answer_expr: "1"
   answer: "1"

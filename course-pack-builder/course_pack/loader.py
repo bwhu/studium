@@ -346,6 +346,11 @@ def _source_issues(pack: CoursePack) -> list[ValidationIssue]:
 
 def _problem_issues(pack: CoursePack) -> list[ValidationIssue]:
     issues: list[ValidationIssue] = []
+    order = module_order(pack)
+    position = {concept: index for index, concept in enumerate(order)}
+    terms = list(pack.glossary.terms) if pack.glossary else []
+    names = [name for item in terms for name in [item.term, *item.aliases]]
+    symbols = (("^T", "转置"), ("^{-1}", "逆矩阵"), ("\\det", "行列式"))
     for problem in pack.problems.values():
         if problem.concept not in pack.concepts:
             issues.append(ValidationIssue(code="V08", message=f"problem {problem.id} references unknown concept"))
@@ -355,6 +360,33 @@ def _problem_issues(pack: CoursePack) -> list[ValidationIssue]:
             issues.append(ValidationIssue(code="V09", message=f"problem {problem.id} compute fields incomplete"))
         if problem.type in {"proof", "freeform"} and (not problem.rubric or len(problem.rubric) < 3):
             issues.append(ValidationIssue(code="V09", message=f"problem {problem.id} has fewer than three rubric items"))
+        if problem.preview or problem.concept not in position:
+            continue
+        owner = position[problem.concept]
+        hits: list[str] = []
+        for item in terms:
+            if item.introduced_at is None or item.introduced_at not in position:
+                continue
+            if position[item.introduced_at] <= owner:
+                continue
+            if _mentions(problem.stem, item, names):
+                hits.append(item.term)
+        for marker, term in symbols:
+            if marker not in problem.stem or term in hits:
+                continue
+            target = next((item for item in terms if item.term == term), None)
+            if target is None or target.introduced_at is None or target.introduced_at not in position:
+                continue
+            if position[target.introduced_at] <= owner:
+                continue
+            hits.append(term)
+        for term in hits:
+            issues.append(
+                ValidationIssue(
+                    code="V15",
+                    message=f"problem {problem.id} stem uses {term!r} before this concept reaches it",
+                )
+            )
     return issues
 
 

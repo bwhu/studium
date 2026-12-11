@@ -57,6 +57,12 @@ def strict_issues(index) -> list[str]:
             issues.append(f"P04 {problem.id}: problem is not approved")
         if not problem.sources and not problem.review_note:
             issues.append(f"P05 {problem.id}: no sources or review_note")
+
+    for problem_id, terms in sorted(index.problem_blockers.items()):
+        issues.append(
+            f"P06 {problem_id}: stem uses {', '.join(terms)} before this concept reaches it; "
+            "rewrite the stem or move the problem to the later concept"
+        )
     return issues
 
 

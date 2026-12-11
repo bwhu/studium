@@ -43,12 +43,12 @@
     - {kind: notes, resource: ocw1806, lecture: 12, page: 2}
   review: approved
 
-- id: gim-004
+- id: gim-007
   concept: graphs-and-incidence-matrices
   type: judge
   difficulty: 2
-  stem: "任何连通图的关联矩阵都是可逆矩阵。"
-  answer: false
+  stem: "任何连通图的关联矩阵，各列相加等于零向量。"
+  answer: true
   transfer: false
   sources:
     - {kind: notes, resource: ocw1806, lecture: 12, page: 2}

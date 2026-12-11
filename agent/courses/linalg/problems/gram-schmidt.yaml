@@ -68,18 +68,18 @@
     - {kind: notes, resource: ocw1806, lecture: 18, page: 1}
   review: approved
 
-- id: gs-006
+- id: gs-007
   concept: gram-schmidt
   type: compute
   difficulty: 4
-  stem: "正交方阵 Q 的行列式的绝对值是多少？"
+  stem: "对 a1 = (1, 1, 0) 与 a2 = (1, 0, 1) 做 Gram-Schmidt，q2 未归一化时第三个分量与第二个分量之比是多少？"
   answer_kind: scalar
-  answer_expr: "1"
-  answer: "1"
+  answer_expr: "-2"
+  answer: "-2"
   verify:
     kind: sympy
-    expr: "1"
-    expect: "1"
+    expr: "1 / (-(1/2))"
+    expect: "-2"
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 18, page: 3}

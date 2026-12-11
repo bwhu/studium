@@ -109,6 +109,7 @@ class Problem(StrictModel):
     verify: ComputeSpec | None = None
     rubric: list[str] | None = None
     transfer: bool = False
+    preview: bool = False
     sources: list[Source] = Field(default_factory=list)
     review: ReviewState = "pending"
     review_note: str | None = None

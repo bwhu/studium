@@ -36,7 +36,7 @@
   concept: differential-equations-exp
   type: judge
   difficulty: 3
-  stem: "微分方程组 du/dt = A u 中，特征值 0 对应不随时间衰减的稳态解。"
+  stem: "微分方程组 du/dt = A u 中，特征值 0 对应不随时间变化的解。"
   answer: true
   transfer: false
   sources:
