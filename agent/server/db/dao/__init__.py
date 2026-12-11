@@ -6,6 +6,7 @@ from .llm_call import LlmCallDao
 from .mastery import MasteryDao
 from .message import MessageDao
 from .note import NoteDao
+from .notebook import NotebookDao
 from .session import SessionDao
 from .setting import SettingDao
 
@@ -16,6 +17,7 @@ __all__ = [
     "MasteryDao",
     "MessageDao",
     "NoteDao",
+    "NotebookDao",
     "SessionDao",
     "SettingDao",
     "build_where",

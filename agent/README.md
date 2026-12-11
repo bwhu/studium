@@ -73,6 +73,11 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 | POST | `/api/chat/stream` | 流式对话 |
 | POST | `/api/sessions/{id}/stop` | 停止当前回合 |
 | GET | `/api/costs` | 今日、本月、累计费用，以及调用次数、输入与输出 token |
+| GET | `/api/notebook` | 学生笔记列表，可按概念筛选，只返回摘要 |
+| GET | `/api/notebook/{id}` | 单条笔记，含正文 |
+| POST | `/api/notebook` | 新建笔记，可绑定概念与会话 |
+| PATCH | `/api/notebook/{id}` | 更新标题或正文 |
+| DELETE | `/api/notebook/{id}` | 删除笔记 |
 | GET | `/api/settings` | 模型设置（密钥掩码） |
 | PUT | `/api/settings` | 更新密钥、模型、接口地址、单价 |
 | GET | `/health` | 服务状态、版本与密钥来源 |

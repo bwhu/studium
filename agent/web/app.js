@@ -1,5 +1,6 @@
 const state = {
   courseId: null,
+  conceptId: null,
   sessionId: null,
   outline: null,
   sessions: [],
@@ -768,12 +769,233 @@ async function selectSession(sessionId) {
 
 let conceptRequest = 0;
 
+const NOTEBOOK_SAVE_DELAY = 900;
+const notebook = {
+  entries: [],
+  current: null,
+  dirty: false,
+  saving: false,
+  timer: null,
+  preview: false,
+  request: 0,
+};
+
+function notebookConcept() {
+  if (!state.conceptId) return null;
+  for (const module of (state.outline && state.outline.modules) || []) {
+    for (const concept of module.concepts) {
+      if (concept.id === state.conceptId) return concept;
+    }
+  }
+  return null;
+}
+
+function notebookTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (value) => String(value).padStart(2, "0");
+  const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const today = new Date();
+  return date.toDateString() === today.toDateString()
+    ? clock
+    : `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${clock}`;
+}
+
+function renderNotebookList() {
+  const concept = notebookConcept();
+  $("nb-scope").textContent = concept ? concept.name : "全部笔记";
+  const list = $("nb-entries");
+  list.innerHTML = "";
+  $("nb-empty").classList.toggle("hidden", notebook.entries.length > 0);
+  for (const entry of notebook.entries) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "nb-entry" + (notebook.current && notebook.current.id === entry.id ? " active" : "");
+    const title = entry.title || "未命名笔记";
+    const excerpt = entry.excerpt || "空白草稿";
+    button.innerHTML =
+      `<span class="nb-entry-title">${escapeHtml(title)}</span>` +
+      `<span class="nb-entry-excerpt">${escapeHtml(excerpt)}</span>` +
+      `<span class="nb-entry-meta">${escapeHtml(notebookTime(entry.updated_at))}` +
+      (entry.chars ? ` · ${entry.chars} 字` : "") +
+      "</span>";
+    button.addEventListener("click", () => openNotebookEntry(entry.id));
+    list.append(button);
+  }
+}
+
+async function loadNotebook() {
+  if (!state.courseId) return;
+  const token = ++notebook.request;
+  const query = new URLSearchParams({ course_id: state.courseId, limit: "60" });
+  if (state.conceptId) query.set("concept_id", state.conceptId);
+  try {
+    const data = await api(`/api/notebook?${query.toString()}`);
+    if (token !== notebook.request) return;
+    notebook.entries = data.entries;
+    renderNotebookList();
+  } catch (error) {
+    setStatus(`笔记载入失败：${error.message}`);
+  }
+}
+
+function updateNotebookStats() {
+  const text = $("nb-body").value;
+  const lines = text ? text.split("\n").length : 0;
+  $("nb-stats").textContent = `${text.length} 字 · ${lines} 行`;
+}
+
+function renderNotebookPreview() {
+  const text = $("nb-body").value;
+  $("nb-preview").innerHTML = text.trim() ? renderRich(text) : '<p class="muted">还没有内容。</p>';
+}
+
+function showNotebookEditor() {
+  $("nb-list").classList.add("hidden");
+  $("nb-editor").classList.remove("hidden");
+}
+
+function showNotebookList() {
+  notebook.current = null;
+  $("nb-editor").classList.add("hidden");
+  $("nb-list").classList.remove("hidden");
+  renderNotebookList();
+}
+
+async function openNotebookEntry(entryId) {
+  await flushNotebook();
+  try {
+    const entry = await api(`/api/notebook/${entryId}`);
+    notebook.current = entry;
+    notebook.dirty = false;
+    notebook.preview = false;
+    $("nb-title").value = entry.title || "";
+    $("nb-body").value = entry.body || "";
+    $("nb-preview").classList.add("hidden");
+    $("nb-body").classList.remove("hidden");
+    $("nb-preview-toggle").textContent = "预览";
+    $("nb-state").textContent = `已保存 ${notebookTime(entry.updated_at)}`;
+    updateNotebookStats();
+    showNotebookEditor();
+    $("nb-body").focus();
+  } catch (error) {
+    setStatus(`打开笔记失败：${error.message}`);
+  }
+}
+
+async function newNotebookEntry() {
+  if (!state.courseId) return;
+  await flushNotebook();
+  try {
+    const entry = await api("/api/notebook", {
+      method: "POST",
+      body: JSON.stringify({
+        course_id: state.courseId,
+        concept_id: state.conceptId || null,
+        session_id: state.sessionId || null,
+        title: "",
+        body: "",
+      }),
+    });
+    notebook.entries.unshift(entry);
+    await openNotebookEntry(entry.id);
+    renderNotebookList();
+  } catch (error) {
+    setStatus(`新建笔记失败：${error.message}`);
+  }
+}
+
+function markNotebookDirty() {
+  if (!notebook.current) return;
+  notebook.dirty = true;
+  $("nb-state").textContent = "未保存";
+  updateNotebookStats();
+  if (notebook.preview) renderNotebookPreview();
+  clearTimeout(notebook.timer);
+  notebook.timer = setTimeout(() => flushNotebook(), NOTEBOOK_SAVE_DELAY);
+}
+
+async function flushNotebook() {
+  clearTimeout(notebook.timer);
+  notebook.timer = null;
+  if (!notebook.current || !notebook.dirty || notebook.saving) return;
+  const entryId = notebook.current.id;
+  const title = $("nb-title").value.trim();
+  const body = $("nb-body").value;
+  notebook.saving = true;
+  $("nb-state").textContent = "保存中…";
+  try {
+    const entry = await api(`/api/notebook/${entryId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title, body }),
+    });
+    const unchanged = $("nb-title").value.trim() === title && $("nb-body").value === body;
+    if (notebook.current && notebook.current.id === entryId) {
+      notebook.current = entry;
+      notebook.dirty = !unchanged;
+      $("nb-state").textContent = unchanged ? `已保存 ${notebookTime(entry.updated_at)}` : "未保存";
+    }
+    const index = notebook.entries.findIndex((item) => item.id === entry.id);
+    if (index >= 0) notebook.entries[index] = entry;
+    else notebook.entries.unshift(entry);
+    renderNotebookList();
+  } catch (error) {
+    $("nb-state").textContent = "保存失败";
+    setStatus(`笔记保存失败：${error.message}`);
+  } finally {
+    notebook.saving = false;
+    if (notebook.dirty && notebook.timer === null) {
+      notebook.timer = setTimeout(() => flushNotebook(), 400);
+    }
+  }
+}
+
+function toggleNotebookPreview() {
+  notebook.preview = !notebook.preview;
+  $("nb-preview-toggle").textContent = notebook.preview ? "编辑" : "预览";
+  $("nb-body").classList.toggle("hidden", notebook.preview);
+  $("nb-preview").classList.toggle("hidden", !notebook.preview);
+  if (notebook.preview) renderNotebookPreview();
+  else $("nb-body").focus();
+}
+
+async function backToNotebookList() {
+  await flushNotebook();
+  showNotebookList();
+}
+
+async function deleteNotebookEntry() {
+  const entry = notebook.current;
+  if (!entry) return;
+  const confirmed = await askConfirm({
+    title: "删除这条笔记",
+    text: "这条笔记会立刻删除，无法恢复。",
+    okLabel: "删除",
+  });
+  if (!confirmed) return;
+  try {
+    await api(`/api/notebook/${entry.id}`, { method: "DELETE" });
+    notebook.entries = notebook.entries.filter((item) => item.id !== entry.id);
+    notebook.dirty = false;
+    clearTimeout(notebook.timer);
+    notebook.timer = null;
+    showNotebookList();
+    setStatus("笔记已删除");
+  } catch (error) {
+    setStatus(`删除失败：${error.message}`);
+  }
+}
+
 function activateTab(name) {
   for (const tab of document.querySelectorAll(".tab")) {
     tab.classList.toggle("active", tab.dataset.tab === name);
   }
   $("concept-panel").classList.toggle("hidden", name !== "concept");
+  $("notebook-panel").classList.toggle("hidden", name !== "notebook");
   $("usage-panel").classList.toggle("hidden", name !== "usage");
+  if (name === "notebook") loadNotebook();
+  else flushNotebook();
 }
 
 const MASTERY_ORDER = ["untouched", "heard", "solve", "prove", "transfer"];
@@ -854,6 +1076,7 @@ async function resetMastery(conceptId, target, currentState, trigger) {
 
 async function loadConcept(conceptId) {
   const token = ++conceptRequest;
+  state.conceptId = conceptId;
   activateTab("concept");
   const data = await api(`/api/courses/${state.courseId}/concepts/${conceptId}`);
   if (token !== conceptRequest) return;
@@ -1332,6 +1555,26 @@ function bind() {
   $("trace-close").addEventListener("click", closeTraceModal);
   $("trace-modal").addEventListener("click", (event) => {
     if (event.target.id === "trace-modal") closeTraceModal();
+  });
+  $("nb-new").addEventListener("click", newNotebookEntry);
+  $("nb-back").addEventListener("click", backToNotebookList);
+  $("nb-delete").addEventListener("click", deleteNotebookEntry);
+  $("nb-preview-toggle").addEventListener("click", toggleNotebookPreview);
+  $("nb-title").addEventListener("input", markNotebookDirty);
+  $("nb-body").addEventListener("input", markNotebookDirty);
+  $("nb-body").addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const body = $("nb-body");
+    const start = body.selectionStart;
+    const end = body.selectionEnd;
+    body.value = `${body.value.slice(0, start)}  ${body.value.slice(end)}`;
+    body.selectionStart = start + 2;
+    body.selectionEnd = start + 2;
+    markNotebookDirty();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushNotebook();
   });
   document.addEventListener("copy", copySelection);
   document.addEventListener("click", (event) => {

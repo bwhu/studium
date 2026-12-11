@@ -18,7 +18,7 @@ from .context import ContextManager
 from .core_client import JsonLinesAdapter
 from .db import Database, DbError
 from .db.clock import iso, utc_now
-from .db.entity import MessageEntity, SessionEntity
+from .db.entity import MessageEntity, NotebookEntryEntity, SessionEntity
 from .llm_proxy import LlmProxy
 from .loader import CourseLoadError, load_courses
 from .models import MASTERY_ORDER
@@ -62,6 +62,14 @@ class SettingsUpdate(BaseModel):
     clear_api_key: bool = False
 
 
+class NotebookWrite(BaseModel):
+    course_id: str | None = None
+    concept_id: str | None = None
+    session_id: str | None = None
+    title: str | None = None
+    body: str | None = None
+
+
 def _sse(event: dict) -> str:
     return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
 
@@ -89,6 +97,24 @@ def _session_title(session: SessionEntity, preview: str | None, indexes: dict) -
     if preview and session.title in (None, "", default):
         return _title_from_text(preview)
     return session.title or session.id
+
+
+def _notebook_json(entry: NotebookEntryEntity, with_body: bool = False) -> dict:
+    body = entry.body or ""
+    first = next((line.strip() for line in body.splitlines() if line.strip()), "")
+    data = {
+        "id": entry.id,
+        "course_id": entry.course_id,
+        "concept_id": entry.concept_id,
+        "title": entry.title or "",
+        "excerpt": first[:120],
+        "chars": len(body),
+        "created_at": iso(entry.created_at),
+        "updated_at": iso(entry.updated_at),
+    }
+    if with_body:
+        data["body"] = body
+    return data
 
 
 def _title_from_text(text: str, limit: int = 24) -> str:
@@ -397,6 +423,73 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     @app.get("/api/costs")
     async def costs(request: Request):
         return await asyncio.to_thread(request.app.state.db.billing.summary)
+
+    @app.get("/api/notebook")
+    async def notebook_list(
+        request: Request,
+        course_id: str | None = None,
+        concept_id: str | None = None,
+        limit: int = 50,
+    ):
+        state = request.app.state
+        course = (course_id or "").strip() or next(iter(state.indexes), None)
+        if not course or course not in state.indexes:
+            raise HTTPException(404, "course not found")
+        concept = (concept_id or "").strip() or None
+        if concept is not None and concept not in state.indexes[course].concepts:
+            raise HTTPException(404, "concept not found")
+        entries = await asyncio.to_thread(
+            state.db.notebook.list, course, concept, min(max(limit, 1), 200)
+        )
+        return {"course_id": course, "concept_id": concept, "entries": [_notebook_json(item) for item in entries]}
+
+    @app.get("/api/notebook/{entry_id}")
+    async def notebook_get(entry_id: int, request: Request):
+        entry = await asyncio.to_thread(request.app.state.db.notebook.get, entry_id)
+        if not entry:
+            raise HTTPException(404, "entry not found")
+        return _notebook_json(entry, with_body=True)
+
+    @app.post("/api/notebook")
+    async def notebook_create(payload: NotebookWrite, request: Request):
+        state = request.app.state
+        course = (payload.course_id or "").strip() or next(iter(state.indexes), None)
+        if not course or course not in state.indexes:
+            raise HTTPException(404, "course not found")
+        concept = (payload.concept_id or "").strip() or None
+        if concept is not None and concept not in state.indexes[course].concepts:
+            raise HTTPException(400, "concept not found")
+        session_id = (payload.session_id or "").strip() or None
+        if session_id is not None:
+            session = await asyncio.to_thread(state.db.sessions.get, session_id)
+            if not session:
+                raise HTTPException(400, "session not found")
+        title = (payload.title or "").strip()[:160]
+        body = payload.body or ""
+        entry = await asyncio.to_thread(
+            state.db.notebook.create, course, concept, session_id, title, body
+        )
+        return _notebook_json(entry, with_body=True)
+
+    @app.patch("/api/notebook/{entry_id}")
+    async def notebook_update(entry_id: int, payload: NotebookWrite, request: Request):
+        state = request.app.state
+        current = await asyncio.to_thread(state.db.notebook.get, entry_id)
+        if not current:
+            raise HTTPException(404, "entry not found")
+        title = current.title if payload.title is None else payload.title.strip()[:160]
+        body = current.body if payload.body is None else payload.body
+        entry = await asyncio.to_thread(state.db.notebook.update, entry_id, title, body)
+        if entry is None:
+            raise HTTPException(404, "entry not found")
+        return _notebook_json(entry, with_body=True)
+
+    @app.delete("/api/notebook/{entry_id}")
+    async def notebook_delete(entry_id: int, request: Request):
+        deleted = await asyncio.to_thread(request.app.state.db.notebook.delete, entry_id)
+        if not deleted:
+            raise HTTPException(404, "entry not found")
+        return {"deleted": True, "id": entry_id}
 
     @app.delete("/api/sessions/{session_id}")
     async def delete_session(session_id: str, request: Request):

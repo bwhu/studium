@@ -5,10 +5,12 @@ from .pool import ConnectionPool, DbError
 from .repository import (
     BillingRepository,
     MySqlBillingRepository,
+    MySqlNotebookRepository,
     MySqlProgressRepository,
     MySqlSessionRepository,
     MySqlSettingsRepository,
     MySqlTranscriptRepository,
+    NotebookRepository,
     ProgressRepository,
     SessionRepository,
     SettingsRepository,
@@ -28,6 +30,7 @@ class Database:
         self.transcript: TranscriptRepository = MySqlTranscriptRepository(self.pool)
         self.progress: ProgressRepository = MySqlProgressRepository(self.pool)
         self.billing: BillingRepository = MySqlBillingRepository(self.pool)
+        self.notebook: NotebookRepository = MySqlNotebookRepository(self.pool)
         self.settings: SettingsRepository = MySqlSettingsRepository(self.pool)
 
     def migrate(self) -> SchemaReport:
@@ -52,6 +55,7 @@ __all__ = [
     "DbConfig",
     "DbError",
     "Database",
+    "NotebookRepository",
     "ProgressRepository",
     "SchemaError",
     "SchemaReport",

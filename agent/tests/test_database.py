@@ -16,6 +16,7 @@ EXPECTED_TABLES = {
     "mastery",
     "attempts",
     "study_notes",
+    "notebook_entries",
     "llm_calls",
     "settings",
     "schema_versions",
@@ -39,7 +40,7 @@ def test_schema_records_version(db: Database) -> None:
             )
         }
     assert row["checksum"] == db.schema.checksum()
-    assert int(row["entity_count"]) == 7
+    assert int(row["entity_count"]) == 8
     assert tables == EXPECTED_TABLES
 
 
@@ -194,3 +195,32 @@ def test_entity_validation_rejects_field_mismatch() -> None:
 
     with pytest.raises(SchemaError):
         validate_entity(Broken)
+
+
+def test_notebook_entries_roundtrip(db: Database) -> None:
+    db.sessions.create("s-note", "linalg")
+    first = db.notebook.create("linalg", "elimination", "s-note", "消元草稿", "第二行减第一行")
+    assert first.id is not None
+    assert first.title == "消元草稿"
+    assert first.session_id == "s-note"
+    assert [item.id for item in db.notebook.list("linalg", "elimination")] == [first.id]
+    assert db.notebook.list("linalg", "vectors-and-linear-equations") == []
+    assert [item.id for item in db.notebook.list("linalg")] == [first.id]
+    updated = db.notebook.update(first.id, "消元草稿", "第二行减去第一行的 1/2")
+    assert updated is not None
+    assert updated.body.endswith("1/2")
+    assert updated.updated_at >= first.updated_at
+    assert db.notebook.get(first.id).title == "消元草稿"
+    assert db.notebook.delete(first.id) is True
+    assert db.notebook.get(first.id) is None
+    assert db.notebook.delete(first.id) is False
+
+
+def test_notebook_survives_session_delete(db: Database) -> None:
+    db.sessions.create("s-nb", "linalg")
+    entry = db.notebook.create("linalg", None, "s-nb", "课程级草稿", "内容")
+    assert db.sessions.delete("s-nb") is True
+    kept = db.notebook.get(entry.id)
+    assert kept is not None
+    assert kept.session_id is None
+    assert kept.title == "课程级草稿"

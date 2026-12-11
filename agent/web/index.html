@@ -73,10 +73,37 @@
     <aside id="detail" class="detail">
       <div class="detail-tabs">
         <button class="tab active" data-tab="concept">概念</button>
+        <button class="tab" data-tab="notebook">笔记</button>
         <button class="tab" data-tab="usage">用量</button>
       </div>
       <div id="concept-panel" class="detail-panel">
         <p class="muted">选择左侧概念查看正文与来源。</p>
+      </div>
+      <div id="notebook-panel" class="detail-panel hidden">
+        <div id="nb-list" class="nb-view">
+          <div class="nb-bar">
+            <span id="nb-scope" class="nb-scope">全部笔记</span>
+            <button id="nb-new" class="ghost small">新建</button>
+          </div>
+          <p id="nb-empty" class="nb-empty muted">
+            把推导、错题、自己的例子记在这里。公式用 <code>$x^2$</code> 或 <code>$$...$$</code> 写，切到预览就能看到排版后的样子。
+          </p>
+          <div id="nb-entries" class="nb-entries"></div>
+        </div>
+        <div id="nb-editor" class="nb-view hidden">
+          <div class="nb-bar">
+            <button id="nb-back" class="ghost small">返回</button>
+            <span id="nb-state" class="nb-state"></span>
+            <button id="nb-delete" class="ghost small nb-delete">删除</button>
+          </div>
+          <input id="nb-title" class="nb-title" type="text" maxlength="160" placeholder="标题，可以留空">
+          <div class="nb-tools">
+            <button id="nb-preview-toggle" class="ghost small">预览</button>
+            <span id="nb-stats" class="nb-stats"></span>
+          </div>
+          <textarea id="nb-body" class="nb-body" spellcheck="false" placeholder="在这里写推导、草稿、错题。公式用 $x^2$ 或 $$...$$，切到预览就能看到渲染结果。"></textarea>
+          <div id="nb-preview" class="nb-body nb-preview hidden"></div>
+        </div>
       </div>
       <div id="usage-panel" class="detail-panel hidden">
         <dl class="usage-facts">

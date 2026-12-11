@@ -934,6 +934,46 @@ def test_api_lifespan_and_outline(db_config, tmp_path: Path) -> None:
         assert client.delete(f"/api/sessions/{session['id']}").status_code == 404
 
 
+def test_notebook_api_roundtrip(db_config, tmp_path: Path) -> None:
+    config = replace(
+        load_config(root=ROOT),
+        database=db_config,
+        data_dir=tmp_path,
+        courses_dir=ROOT / "courses",
+    )
+    app = create_app(config)
+    with TestClient(app) as client:
+        session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
+        created = client.post(
+            "/api/notebook",
+            json={
+                "course_id": "linalg",
+                "concept_id": "elimination",
+                "session_id": session["id"],
+                "title": "消元草稿",
+                "body": "第二行减去第一行的一半",
+            },
+        )
+        assert created.status_code == 200, created.text
+        entry = created.json()
+        assert entry["concept_id"] == "elimination"
+        assert entry["excerpt"] == "第二行减去第一行的一半"
+        listed = client.get("/api/notebook", params={"course_id": "linalg", "concept_id": "elimination"}).json()
+        assert [item["id"] for item in listed["entries"]] == [entry["id"]]
+        assert "body" not in listed["entries"][0], "列表只给摘要，正文按需取"
+        detail = client.get(f"/api/notebook/{entry['id']}").json()
+        assert detail["body"] == "第二行减去第一行的一半"
+        patched = client.patch(f"/api/notebook/{entry['id']}", json={"body": "第二行减去第一行的 $\\frac{1}{2}$"})
+        assert patched.status_code == 200, patched.text
+        assert patched.json()["title"] == "消元草稿", "只改正文时标题保持不变"
+        assert "\\frac{1}{2}" in patched.json()["body"]
+        assert client.post(
+            "/api/notebook", json={"course_id": "linalg", "concept_id": "unknown-concept"}
+        ).status_code == 400
+        assert client.delete(f"/api/notebook/{entry['id']}").status_code == 200
+        assert client.get(f"/api/notebook/{entry['id']}").status_code == 404
+
+
 def test_core_loop_tool_round(monkeypatch) -> None:
     responses = [
         {

@@ -28,6 +28,7 @@ server/db/
 │   ├── mastery.py       # MasteryEntity
 │   ├── attempt.py       # AttemptEntity
 │   ├── note.py          # StudyNoteEntity
+│   ├── notebook.py      # NotebookEntryEntity
 │   ├── llm_call.py      # LlmCallEntity
 │   └── setting.py       # SettingEntity
 ├── dao/
@@ -158,15 +159,16 @@ DDL 在 MySQL 中隐式提交，同步过程不是全有或全无。失败时已
 | `messages` | `id BIGINT AUTO_INCREMENT` | 消息，`payload JSON` |
 | `mastery` | `(course_id, concept_id)` | 概念掌握状态 |
 | `attempts` | `id BIGINT AUTO_INCREMENT` | 每次作答 |
-| `study_notes` | `id BIGINT AUTO_INCREMENT` | 学习备注 |
+| `study_notes` | `id BIGINT AUTO_INCREMENT` | 学习备注，教师写 |
+| `notebook_entries` | `id BIGINT AUTO_INCREMENT` | 学生笔记与演算草稿 |
 | `llm_calls` | `id BIGINT AUTO_INCREMENT` | 模型调用与计费 |
 | `settings` | `` `key` `` | 运行时配置项 |
 
 列类型选择：时间用 `DATETIME(6)`，JSON 用原生 `JSON`，布尔用 `TINYINT(1)`，自增主键用 `BIGINT`。字符串长度：会话与课程 id 64，概念与题号 128，角色 16，模型与工具名 64。`content` 用 `MEDIUMTEXT`。
 
-外键有四条：`messages.session_id → sessions.id` 用 `ON DELETE CASCADE`，删除会话时连带删除消息；`attempts.session_id`、`study_notes.session_id`、`llm_calls.session_id` 用 `ON DELETE SET NULL`，删除会话后作答、备注与计费记录保留，`session_id` 置空。
+外键有五条：`messages.session_id → sessions.id` 用 `ON DELETE CASCADE`，删除会话时连带删除消息；`attempts.session_id`、`study_notes.session_id`、`notebook_entries.session_id`、`llm_calls.session_id` 用 `ON DELETE SET NULL`，删除会话后作答、备注、学生笔记与计费记录保留，`session_id` 置空。
 
-索引七条，见 3.1 与各实体定义：`messages(session_id, id)`、`attempts(course_id, problem_id, id)`、`attempts(session_id, course_id, id)`、`study_notes(course_id, id)`、`llm_calls(created_at)`、`llm_calls(session_id, id)`、`sessions(course_id, started_at)`。
+索引八条，见 3.1 与各实体定义：`messages(session_id, id)`、`attempts(course_id, problem_id, id)`、`attempts(session_id, course_id, id)`、`study_notes(course_id, id)`、`notebook_entries(course_id, concept_id, updated_at)`、`llm_calls(created_at)`、`llm_calls(session_id, id)`、`sessions(course_id, started_at)`。
 
 ## 5. 连接层
 
@@ -252,6 +254,7 @@ JSON 列由 `_serialize` 处理：值是 `dict` 或 `list` 时 `json.dumps`，�
 | `MasteryDao` | `list_by_course`、`upsert` |
 | `AttemptDao` | `list_recent`、`list_by_problems`、`list_by_session`、`list_by_problem`、`distinct_problem_ids` |
 | `NoteDao` | `list_recent` |
+| `NotebookDao` | `list_recent` |
 | `LlmCallDao` | `summary`、`list_by_session` |
 | `SettingDao` | `get_many`、`list_all`、`upsert`、`remove` |
 
@@ -277,6 +280,7 @@ class SessionRepository(Protocol):
 | `SessionRepository` | `MySqlSessionRepository` | 会话创建、读取、列表、改名、删除 |
 | `TranscriptRepository` | `MySqlTranscriptRepository` | 消息追加、更新、历史、摘要激活 |
 | `ProgressRepository` | `MySqlProgressRepository` | 掌握状态、作答、备注 |
+| `NotebookRepository` | `MySqlNotebookRepository` | 学生笔记的读取、新建、更新、删除 |
 | `BillingRepository` | `MySqlBillingRepository` | 调用记录、费用汇总 |
 | `SettingsRepository` | `MySqlSettingsRepository` | 配置项读写 |
 
@@ -421,8 +425,8 @@ Windows 上免安装的官方 zip 包是一种省事的做法，把程序与数�
 
 覆盖项 24 条，分四个文件：
 
-- `test_database.py`：迁移幂等、结构版本记录、会话读写与删除、消息追加与摘要激活、级联删除、掌握 upsert、作答与已见题号、费用区间、设置读写、备注、外键补建、池关闭后拒绝借出、实体字段校验。
-- `test_agent.py`：种子课程载入、五种判分、工具箱作答与出题、API 生命周期与大纲、Core 循环工具回合。
+- `test_database.py`：迁移幂等、结构版本记录、会话读写与删除、消息追加与摘要激活、级联删除、掌握 upsert、作答与已见题号、费用区间、设置读写、备注、笔记读写与删除会话后保留、外键补建、池关闭后拒绝借出、实体字段校验。
+- `test_agent.py`：种子课程载入、五种判分、工具箱作答与出题、API 生命周期与大纲、笔记接口往返、Core 循环工具回合。
 - `test_settings.py`：密钥掩码、写入与解析、优先级与清除、输入校验、代理未配置、设置接口往返。
 - `test_e2e.py`：假模型服务 + 真实 MySQL，走完整浏览器请求、宿主、独立 Core、工具执行、流式返回与消息落库。
 
