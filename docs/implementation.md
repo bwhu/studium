@@ -149,7 +149,7 @@ python -m server.validate courses/linalg --strict
 
 | 名称 | 签名 | 行为 |
 |---|---|---|
-| `problem_pick` | `(course_id, concept_id, type=None, difficulty=None, n=3, exclude_seen=true) -> list[ProblemBrief]` | 优先返回整个课程里未作答题，不返回答案与评分要点 |
+| `problem_pick` | `(course_id, concept_id, type=None, difficulty=None, n=3, exclude_seen=true) -> list[ProblemBrief]` | 优先返回该概念里没做过的题，不返回答案与评分要点；「做过」只算回退时间点之后的作答 |
 | `problem_grade` | `(course_id, problem_id, answer) -> GradeResult` | 记录作答并按题型判分 |
 | `verify_compute` | `(course_id, expr, expect) -> VerifyResult` | 验证讲解中的算例，仅声明 sympy 的课程可用 |
 
@@ -197,11 +197,11 @@ class GradeResult(TypedDict):
 
 | 名称 | 签名 | 行为 |
 |---|---|---|
-| `progress_get` | `(course_id) -> dict[str, MasteryRecord]` | 返回概念掌握记录 |
+| `progress_get` | `(course_id) -> dict[str, MasteryRecord]` | 返回概念掌握记录，`attempts_summary` 里按概念给出每题最近一次的结果、难度、回退作废条数与重做条数 |
 | `progress_update` | `(course_id, concept_id, state, evidence) -> MasteryRecord` | 校验升级条件后前进或保持 |
 | `session_note` | `(course_id, note) -> None` | 写入 `study_notes` |
 | `study_notes_get` | `(course_id, limit=20) -> list[StudyNote]` | 读取最近的学习备注 |
-| `attempts_recent` | `(course_id, concept_id, limit=20) -> list[AttemptRecord]` | 读取概念下的最近作答与错误 |
+| `attempts_recent` | `(course_id, concept_id, limit=20) -> list[AttemptRecord]` | 读取概念下的最近作答与错误，回退之前的记录带 `stale: true` |
 
 掌握状态单向递进：
 
@@ -218,7 +218,9 @@ untouched → heard → solve → prove → transfer
 
 draft 课程允许 `heard`，拒绝 `solve`、`prove`、`transfer`。`progress_update` 不直接信任模型给出的 evidence，而是从 `attempts` 重查相关作答。
 
-回退由学生本人在界面上发起，接口是 `POST /api/courses/{id}/concepts/{cid}/mastery/reset`，只能把状态改到比当前更低的一档，不注册为模型工具。回退时把 `reset_at` 写进 `mastery.evidence`，并追加一条学习备注说明从哪一档退到哪一档、学生给的理由是什么。升级核验只认 `reset_at` 之后产生的作答：`_latest_objective` 与 `prove`、`transfer` 的核验都按这个时间点过滤，`_attempts_recent` 仍然返回全部历史。`progress_update` 写新状态时保留原有的 `reset_at`，避免一次 `heard` 升级把回退记录冲掉。
+回退由学生本人在界面上发起，接口是 `POST /api/courses/{id}/concepts/{cid}/mastery/reset`，只能把状态改到比当前更低的一档，不注册为模型工具。回退时把 `reset_at` 写进 `mastery.evidence`，并追加一条学习备注说明从哪一档退到哪一档、学生给的理由是什么。
+
+回退同时重置这个概念的作业进度：`problem_pick` 判断一道题「做过」只认 `reset_at` 之后的作答，回退之后这个概念里原先做过的题重新算作没做过，可以重新出、重新判，用来重建证据。作答记录不删除，`attempts_recent` 仍然返回全部历史，回退之前的那几条带 `stale: true`，教师能看出它们已失效。`progress_get` 的 `attempts_summary` 按概念给出 `attempts_total`、`attempts_stale` 与 `valid_after_reset`，`latest` 只列仍然算数的题，教师据此能分清「回退作废了几条」与「回退之后重做了几条」。升级核验只认 `reset_at` 之后的作答：`_latest_objective` 与 `prove`、`transfer` 的核验都按这个时间点过滤。`progress_update` 写新状态时保留原有的 `reset_at`，避免一次 `heard` 升级把回退记录冲掉。
 
 ## 4. Agent Core 协议
 

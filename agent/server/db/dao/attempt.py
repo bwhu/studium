@@ -28,13 +28,6 @@ class AttemptDao(BaseDao[AttemptEntity]):
             limit=limit,
         )
 
-    def distinct_problem_ids(self, conn: PooledConnection, course_id: str) -> set[str]:
-        rows = conn.fetch_all(
-            "SELECT DISTINCT `problem_id` FROM `attempts` WHERE `course_id` = %s",
-            (course_id,),
-        )
-        return {str(row["problem_id"]) for row in rows}
-
     def list_by_problems(
         self, conn: PooledConnection, course_id: str, problem_ids: list[str], limit: int = 200
     ) -> list[AttemptEntity]:

@@ -392,6 +392,10 @@ class ToolBox:
             sources.append(item)
         return {"concept_id": concept_id, "sources": sources}
 
+    def _seen_problems(self, course_id: str, concept_id: str) -> set[str]:
+        floor = self._reset_floor(course_id, concept_id)
+        return {attempt.problem_id for attempt, _ in self._concept_attempts(course_id, concept_id, since=floor)}
+
     def _problem_pick(
         self,
         course_id: str,
@@ -410,7 +414,7 @@ class ToolBox:
             problems = [item for item in problems if item.type == type]
         if difficulty:
             problems = [item for item in problems if item.difficulty == difficulty]
-        seen = self.db.progress.seen_problems(course_id) if exclude_seen else set()
+        seen = self._seen_problems(course_id, concept_id) if exclude_seen else set()
         unseen = [item for item in problems if item.id not in seen]
         chosen = (unseen or problems)[: min(max(n, 1), 5)]
         by_type: dict[str, int] = {}
@@ -568,8 +572,11 @@ class ToolBox:
         records = self.db.progress.mastery_map(course_id)
         evidence: dict[str, dict] = {}
         for concept_id in index.concepts:
+            floor = self._reset_floor(course_id, concept_id)
+            pairs = self._concept_attempts(course_id, concept_id)
+            stale = sum(1 for attempt, _ in pairs if floor and to_utc(attempt.created_at) < floor)
             latest, hardest = self._latest_objective(course_id, concept_id)
-            if not latest:
+            if not latest and not pairs:
                 continue
             correct = [problem for attempt, problem in latest.values() if attempt.correct is True]
             evidence[concept_id] = {
@@ -584,6 +591,9 @@ class ToolBox:
                 "correct_distinct": len(correct),
                 "hardest_difficulty": hardest,
                 "hardest_covered": any(problem.difficulty >= hardest for problem in correct),
+                "attempts_total": len(pairs),
+                "attempts_stale": stale,
+                "valid_after_reset": len(pairs) - stale,
             }
         return {
             "concepts": {
@@ -752,6 +762,7 @@ class ToolBox:
                 if attempt.problem_id in index.problems
             ]
         for attempt, problem in pairs:
+            floor = self._reset_floor(course_id, problem.concept_id)
             items.append(
                 {
                     "problem_id": attempt.problem_id,
@@ -760,6 +771,7 @@ class ToolBox:
                     "passed": attempt.passed or [],
                     "failed": attempt.failed or [],
                     "created_at": iso(attempt.created_at),
+                    "stale": bool(floor and to_utc(attempt.created_at) < floor),
                 }
             )
             if len(items) >= min(max(limit, 1), 50):

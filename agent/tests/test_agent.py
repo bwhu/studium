@@ -242,6 +242,59 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
     assert len(db.progress.problem_attempts("linalg", "vectors-004")) == 2
 
 
+def test_rollback_makes_done_problems_pickable_again(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-repick", index.meta.id)
+    for problem_id, expr in (("vectors-001", "[5, 3]"), ("vectors-002", "2")):
+        asyncio.run(
+            toolbox.dispatch(
+                "problem_grade",
+                {"course_id": "linalg", "problem_id": problem_id, "answer": {"type": "compute", "expr": expr}},
+                session.id,
+            )
+        )
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick", {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "n": 3}, session.id
+        )
+    )
+    assert "vectors-001" not in {item["id"] for item in picked["problems"]}
+
+    db.progress.set_mastery(
+        "linalg",
+        "vectors-and-linear-equations",
+        "untouched",
+        {"source": "student", "reset_from": "solve", "reset_at": iso(utc_now())},
+    )
+    picked = asyncio.run(
+        toolbox.dispatch(
+            "problem_pick", {"course_id": "linalg", "concept_id": "vectors-and-linear-equations", "n": 3}, session.id
+        )
+    )
+    ids = {item["id"] for item in picked["problems"]}
+    assert {"vectors-001", "vectors-002"} <= ids, "回退之后这些题重新算作没做过"
+    assert picked["repeated"] is False
+    recent = asyncio.run(
+        toolbox.dispatch(
+            "attempts_recent", {"course_id": "linalg", "concept_id": "vectors-and-linear-equations"}, session.id
+        )
+    )
+    assert recent["attempts"]
+    assert all(item["stale"] is True for item in recent["attempts"]), "回退之前的记录仍可查，但标明已失效"
+    progress = asyncio.run(toolbox.dispatch("progress_get", {"course_id": "linalg"}, session.id))
+    summary = progress["attempts_summary"]["vectors-and-linear-equations"]
+    assert summary["attempts_total"] == 2
+    assert summary["attempts_stale"] == 2
+    assert summary["valid_after_reset"] == 0
+    assert summary["latest"] == []
+
+
 def test_rollback_discards_earlier_attempts_as_evidence(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
@@ -618,6 +671,9 @@ def test_progress_get_shows_evidence_summary(db: Database) -> None:
     assert summary["hardest_covered"] is False
     assert summary["latest"][0]["problem_id"] == "vectors-001"
     assert summary["latest"][0]["correct"] is True
+    assert summary["attempts_total"] == 1
+    assert summary["attempts_stale"] == 0
+    assert summary["valid_after_reset"] == 1
 
 
 def test_progress_update_reports_already_reached(db: Database) -> None:

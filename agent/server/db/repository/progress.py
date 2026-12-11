@@ -39,8 +39,6 @@ class ProgressRepository(Protocol):
 
     def problem_attempts(self, course_id: str, problem_id: str, limit: int = 20) -> list[AttemptEntity]: ...
 
-    def seen_problems(self, course_id: str) -> set[str]: ...
-
     def add_note(self, session_id: str | None, course_id: str, note: str) -> StudyNoteEntity: ...
 
     def recent_notes(self, course_id: str, limit: int = 20) -> list[StudyNoteEntity]: ...
@@ -130,10 +128,6 @@ class MySqlProgressRepository:
     def problem_attempts(self, course_id: str, problem_id: str, limit: int = 20) -> list[AttemptEntity]:
         with self.pool.connection() as conn:
             return self.attempts.list_by_problem(conn, course_id, problem_id, limit)
-
-    def seen_problems(self, course_id: str) -> set[str]:
-        with self.pool.connection() as conn:
-            return self.attempts.distinct_problem_ids(conn, course_id)
 
     def add_note(self, session_id: str | None, course_id: str, note: str) -> StudyNoteEntity:
         entity = StudyNoteEntity(
