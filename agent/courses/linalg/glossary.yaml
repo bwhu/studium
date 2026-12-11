@@ -126,6 +126,10 @@ terms:
     introduced_at: matrix-multiplication
     definition: '对角线上全是 $1$、其余位置全是 $0$ 的方阵，记作 $I$，乘任何矩阵都不改变它。'
     example: '$\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}$，右乘同样不变。'
+  - term: 分块矩阵
+    introduced_at: matrix-multiplication
+    definition: '用若干条横线与竖线把矩阵切成几块，每一块本身是一个小矩阵；尺寸对得上的分块矩阵可以按块的乘法相乘。'
+    example: '把 $\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}$ 切成 $\begin{bmatrix}A_1&A_2\end{bmatrix}$，其中 $A_1=\begin{bmatrix}1&2\\4&5\end{bmatrix}$、$A_2=\begin{bmatrix}3\\6\end{bmatrix}$，乘以同样切法的 $\begin{bmatrix}B_1\\B_2\end{bmatrix}$ 得 $A_1B_1+A_2B_2$。'
 
   # 4 LU 分解
   - term: LU 分解
@@ -307,6 +311,10 @@ terms:
     introduced_at: gram-schmidt
     definition: '逐列减去它在前面那些向量上的投影，把一组线性无关的向量变成两两正交、长度为一的一组。'
     example: '对 $\begin{bmatrix}1\\1\end{bmatrix}$ 与 $\begin{bmatrix}1\\0\end{bmatrix}$ 做一次，第二列减去第一列上一半的投影，方向变成 $\begin{bmatrix}1\\-1\end{bmatrix}$。'
+  - term: 标准正交
+    introduced_at: gram-schmidt
+    definition: '一组向量两两正交且每个的长度都是 $1$；以它们为列的矩阵 $Q$ 满足 $Q^{T}Q=I$。'
+    example: '$\begin{bmatrix}1/\sqrt{2}\\1/\sqrt{2}\end{bmatrix}$ 与 $\begin{bmatrix}1/\sqrt{2}\\-1/\sqrt{2}\end{bmatrix}$ 标准正交，内积是 $\frac{1}{2}-\frac{1}{2}=0$。'
   - term: 正交矩阵
     introduced_at: gram-schmidt
     definition: '列向量两两正交且长度都是 $1$ 的方阵 $Q$，满足 $Q^{T}Q=I$，转置就起到反方向的作用。'

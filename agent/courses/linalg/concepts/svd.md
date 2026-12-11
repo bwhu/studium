@@ -15,7 +15,7 @@ review: approved
 
 $$A=U\Sigma V^{T},$$
 
-其中 $U$ 是 $m$ 阶正交矩阵，$V$ 是 $n$ 阶正交矩阵，$\Sigma$ 是 $m\times n$ 的对角矩阵，对角元素
+这个分解称为奇异值分解，简称 SVD。其中 $U$ 是 $m$ 阶正交矩阵，$V$ 是 $n$ 阶正交矩阵，$\Sigma$ 是 $m\times n$ 的对角矩阵，对角元素
 
 $$\sigma_1\geq\sigma_2\geq\cdots\geq 0$$
 

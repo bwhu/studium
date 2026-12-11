@@ -215,12 +215,14 @@ def structural_issues(pack: CoursePack) -> list[ValidationIssue]:
 
 
 def _mentions(body: str, item: GlossaryTerm, names: list[str]) -> bool:
-    own = max(len(name) for name in [item.term, *item.aliases])
+    own = [item.term, *item.aliases]
     masked = body
     for name in names:
-        if len(name) > own:
+        if name in own:
+            continue
+        if len(name) > len(item.term) and any(mine in name for mine in own):
             masked = masked.replace(name, "〇")
-    return any(name in masked for name in [item.term, *item.aliases])
+    return any(name in masked for name in own)
 
 
 def _glossary_issues(pack: CoursePack) -> list[ValidationIssue]:
@@ -258,12 +260,12 @@ def _glossary_issues(pack: CoursePack) -> list[ValidationIssue]:
                 )
             )
         intro = pack.concepts[item.introduced_at]
-        intro_text = intro.meta.name + "\n" + intro.body
-        if not _mentions(intro_text, item, names):
+        first_section = next(iter(intro.sections.values()), intro.body)
+        if not _mentions(first_section, item, names):
             issues.append(
                 ValidationIssue(
                     code="V13",
-                    message=f"concept {item.introduced_at} introduces {item.term!r} but never mentions it",
+                    message=f"concept {item.introduced_at} introduces {item.term!r} but its first section never defines it",
                 )
             )
         for earlier in order[: position[item.introduced_at]]:

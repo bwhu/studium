@@ -115,6 +115,11 @@ def _problem(item: dict) -> Problem:
     )
 
 
+def _first_section(text: str) -> str:
+    match = re.search(r"^##[ \t]+.+?[ \t]*\n(.*?)(?=^##[ \t]+|\Z)", text, re.S | re.M)
+    return match.group(1) if match else text
+
+
 def _cycle(edges: dict[str, tuple[str, ...]]) -> list[str] | None:
     state: dict[str, int] = {}
 
@@ -139,13 +144,15 @@ def _cycle(edges: dict[str, tuple[str, ...]]) -> list[str] | None:
 
 
 def mentions_term(text: str, item: GlossaryTerm, glossary: list[GlossaryTerm]) -> bool:
-    longest = max(len(name) for name in item.names())
+    own = item.names()
     masked = text
     for other in glossary:
+        if other is item:
+            continue
         for name in other.names():
-            if len(name) > longest:
+            if len(name) > len(item.term) and any(mine in name for mine in own):
                 masked = masked.replace(name, "〇")
-    return any(name in masked for name in item.names())
+    return any(name in masked for name in own)
 
 
 def load_course(root: Path) -> CourseIndex:
@@ -327,9 +334,8 @@ def load_course(root: Path) -> CourseIndex:
             continue
         position = order.index(item.introduced_at)
         intro = concepts[item.introduced_at]
-        intro_body = intro.name + "\n" + intro.section_text(100000)[0]
-        if not mentions_term(intro_body, item, glossary):
-            issues.append(f"V13 {item.introduced_at}: introduces {item.term} but never mentions it")
+        if not mentions_term(_first_section(intro.section_text(100000)[0]), item, glossary):
+            issues.append(f"V13 {item.introduced_at}: first section never defines {item.term}")
         for earlier in order[:position]:
             body = concepts[earlier].section_text(100000)[0]
             if mentions_term(body, item, glossary):

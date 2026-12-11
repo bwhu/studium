@@ -11,7 +11,7 @@ review: approved
 
 ## definition
 
-$A\vec{x}=\vec{b}$ 无解时，改求使误差长度 $\lVert\vec{b}-A\vec{x}\rVert$ 最小的 $\hat{\vec{x}}$，这个 $\hat{\vec{x}}$ 称为最小二乘解。它满足正规方程
+$A\vec{x}=\vec{b}$ 无解时，改求使误差长度 $\lVert\vec{b}-A\vec{x}\rVert$ 最小的 $\hat{\vec{x}}$，这个 $\hat{\vec{x}}$ 称为最小二乘解。差向量 $\vec{b}-A\vec{x}$ 称为误差向量。它满足正规方程
 
 $$A^{T}A\hat{\vec{x}}=A^{T}\vec{b},$$
 
