@@ -408,6 +408,9 @@ def test_lesson_plan_groups_terms_by_where_they_are_taught(db: Database) -> None
     assert plan["prereq_ready"] is True
     new_terms = {item["term"] for item in plan["terms"]["new"]}
     assert {"增广矩阵", "初等行变换", "主元", "乘数", "回代"} <= new_terms
+    every_new = {item["term"]: item for item in plan["terms"]["new"]}
+    assert all(item["example"] for item in every_new.values()), "每个新词都带一个带数字的例子"
+    assert "\\begin{bmatrix}2&1&5" in every_new["增广矩阵"]["example"]
     recap_terms = {item["term"] for item in plan["terms"]["recap"]}
     assert "矩阵" in recap_terms
     assert "系数矩阵" in recap_terms
@@ -512,6 +515,7 @@ def test_loader_rejects_term_used_before_its_lesson(tmp_path: Path) -> None:
                 "  - term: 秩",
                 "    introduced_at: two",
                 "    definition: 主元的个数。",
+                "    example: 矩阵 [[1,2],[2,4]] 消元后只剩一个主元，秩是 1。",
             ]
         ),
         encoding="utf-8",
@@ -522,6 +526,25 @@ def test_loader_rejects_term_used_before_its_lesson(tmp_path: Path) -> None:
         assert any("V11 one: uses 秩 before two" in issue for issue in exc.issues), exc.issues
     else:
         raise AssertionError("a term used before its lesson must be rejected")
+
+    (root / "glossary.yaml").write_text(
+        "\n".join(
+            [
+                "course: demo",
+                "terms:",
+                "  - term: 秩",
+                "    introduced_at: two",
+                "    definition: 主元的个数。",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    try:
+        load_course(root)
+    except CourseLoadError as exc:
+        assert any("V14 秩: introduced terms need a worked example" in issue for issue in exc.issues), exc.issues
+    else:
+        raise AssertionError("an introduced term without a worked example must be rejected")
 
 
 def test_grade_reports_the_problem_it_judged(db: Database) -> None:

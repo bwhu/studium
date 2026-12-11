@@ -238,12 +238,15 @@ def load_course(root: Path) -> CourseIndex:
                 seen_terms.add(term)
                 assumed = bool(item.get("assumed", False))
                 aliases = tuple(str(alias).strip() for alias in item.get("aliases") or [] if str(alias).strip())
+                example = str(item.get("example") or "").strip() or None
                 introduced_at = item.get("introduced_at")
                 introduced_at = str(introduced_at) if introduced_at is not None else None
                 if introduced_at is None and not assumed:
                     issues.append(f"V12 {term}: neither introduced_at nor assumed")
                 if introduced_at is not None and assumed:
                     issues.append(f"V12 {term}: cannot be both introduced and assumed")
+                if introduced_at is not None and example is None:
+                    issues.append(f"V14 {term}: introduced terms need a worked example")
                 if introduced_at is not None and introduced_at not in concepts:
                     issues.append(f"V12 {term}: unknown concept {introduced_at}")
                     introduced_at = None
@@ -254,6 +257,7 @@ def load_course(root: Path) -> CourseIndex:
                         introduced_at=introduced_at,
                         assumed=assumed,
                         aliases=aliases,
+                        example=example,
                     )
                 )
 

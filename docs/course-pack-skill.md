@@ -353,6 +353,7 @@ problems:
 | V11 | 概念正文没有使用后面才定义的术语 |
 | V12 | 术语表条目来源合法：`introduced_at` 指向存在的概念，或者标记 `assumed` |
 | V13 | `introduced_at` 指向的概念在标题或正文里真的提到这个术语 |
+| V14 | `introduced_at` 不为空的术语都带 `example`，即一个带具体数字的例子 |
 
 发布校验额外执行：
 

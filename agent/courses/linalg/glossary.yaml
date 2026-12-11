@@ -52,342 +52,434 @@ terms:
     en: vector
     introduced_at: vectors-and-linear-equations
     definition: '$\mathbb{R}^n$ 中的向量是 $n$ 个实数排成的有序数组，通常竖着写成一列，例如 $\vec{v}=\begin{bmatrix}1\\2\end{bmatrix}$。'
+    example: '$\vec{v}=\begin{bmatrix}1\\2\end{bmatrix}$ 是 $\mathbb{R}^2$ 的向量，第一分量是 $1$，第二分量是 $2$。'
   - term: 分量
     introduced_at: vectors-and-linear-equations
     definition: '向量里按位置排列的每一个数，第 $i$ 个数叫第 $i$ 个分量。'
+    example: '向量 $\begin{bmatrix}3\\-1\end{bmatrix}$ 的两个分量是 $3$ 与 $-1$。'
   - term: 矩阵
     en: matrix
     introduced_at: vectors-and-linear-equations
     definition: '把数排成矩形数组就叫矩阵，$m$ 行 $n$ 列记作 $m\times n$ 矩阵；每一列可以看成一个向量，只写一列的数组是它最简单的特例。'
+    example: '$\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 是 $2\times 2$ 矩阵，$\begin{bmatrix}1&2&3\end{bmatrix}$ 是 $1\times 3$ 矩阵。'
   - term: 线性组合
     introduced_at: vectors-and-linear-equations
     definition: '把若干向量各自乘上一个数再相加，得到的向量叫这些向量的线性组合，乘上去的那些数叫组合系数。'
+    example: '$2\begin{bmatrix}1\\2\end{bmatrix}+3\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}2\\7\end{bmatrix}$，组合系数是 $2$ 与 $3$。'
   - term: 系数矩阵
     introduced_at: vectors-and-linear-equations
     definition: '把线性方程组里每个未知数的系数按列排成的矩阵，记作 $A$。'
+    example: '方程组 $2x+y=5$ 与 $x-y=1$ 的系数矩阵是 $\begin{bmatrix}2&1\\1&-1\end{bmatrix}$。'
   - term: 右端向量
     introduced_at: vectors-and-linear-equations
     definition: '线性方程组等号右边的常数按方程顺序排成的向量，记作 $\vec{b}$。'
+    example: '同一方程组的右端向量是 $\begin{bmatrix}5\\1\end{bmatrix}$，第一行取 $5$，第二行取 $1$。'
   - term: 线性方程组
     introduced_at: vectors-and-linear-equations
     definition: '若干个含同一组未知数的一次方程联立，每个方程都是一组系数乘未知数再相加等于一个常数。'
+    example: '$2x+y=5$ 与 $x-y=1$ 联立，是含两个未知数、两个方程的线性方程组。'
 
   # 2 消元
   - term: 增广矩阵
     introduced_at: elimination
     definition: '把系数矩阵 $A$ 与右端向量 $\vec{b}$ 并排写成一个数组，中间用竖线隔开，记作 $[A\mid\vec{b}]$；每一行的竖线左边是方程的系数，右边是等号右边的常数。'
+    example: '方程组 $2x+y=5$ 与 $x-y=1$ 的增广矩阵是 $\begin{bmatrix}2&1&5\\1&-1&1\end{bmatrix}$，竖线画在第三列之前。'
   - term: 初等行变换
     introduced_at: elimination
     definition: '对矩阵的行做三种操作：交换两行、把一行乘以非零数、把一行的倍数加到另一行。'
+    example: '把 $\begin{bmatrix}2&1\\1&-1\end{bmatrix}$ 的第二行减去第一行的一半，得到 $\begin{bmatrix}2&1\\0&-\frac{3}{2}\end{bmatrix}$。'
   - term: 消元
     introduced_at: elimination
     definition: '用初等行变换把系数部分化成上三角形式的过程，做完以后从最后一个方程开始逐个解出未知数。'
+    example: '对 $\begin{bmatrix}2&1\\1&-1\end{bmatrix}$ 用第一行消去第二行的第一列，得到上三角矩阵 $\begin{bmatrix}2&1\\0&-\frac{3}{2}\end{bmatrix}$。'
   - term: 主元
     introduced_at: elimination
     definition: '消元之后每一行最左边的非零元素，它所在的列叫主元列。'
+    example: '$\begin{bmatrix}2&1\\0&-\frac{3}{2}\end{bmatrix}$ 的两个主元是 $2$ 与 $-\frac{3}{2}$。'
   - term: 乘数
     introduced_at: elimination
     definition: '用第 $i$ 行的主元消去第 $j$ 行同一列的元素时，被消去的那个元素除以主元得到的倍数，就是第 $j$ 行要减去的第 $i$ 行的倍数。'
+    example: '第二行第一列是 $1$，主元是 $2$，乘数就是 $\frac{1}{2}$，所以第二行减去第一行的一半。'
   - term: 上三角矩阵
     introduced_at: elimination
     definition: '主对角线下方全是零的方阵，形状像三角形，最后一行只剩一个非零元素。'
+    example: '$\begin{bmatrix}2&1\\0&3\end{bmatrix}$ 是上三角矩阵，$\begin{bmatrix}0&1\\2&0\end{bmatrix}$ 不是。'
   - term: 回代
     introduced_at: elimination
     definition: '化成上三角之后，从最后一个方程解出最后一个未知数，再逐个往上代入求出其余的。'
+    example: '从 $-\frac{3}{2}y=-\frac{3}{2}$ 得 $y=1$，再代回 $2x+y=5$ 得 $x=2$。'
   - term: 解集
     introduced_at: elimination
     definition: '满足方程组的全部取值构成的集合；一个解、无穷多个解，都是解集的一种。'
+    example: '方程 $x+y=2$ 的解集是全部满足 $y=2-x$ 的数对，$(1,1)$ 与 $(0,2)$ 都在其中。'
   - term: 同解
     introduced_at: elimination
     definition: '两个方程组的解集完全相同，称为同解。'
+    example: '$x+y=2$ 与 $2x+2y=4$ 的解集都是 $y=2-x$，两个方程组同解。'
 
   # 3 矩阵乘法
   - term: 矩阵乘法
     introduced_at: matrix-multiplication
     definition: '$AB$ 的第 $i$ 行第 $j$ 列元素，是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列对应元素相乘再相加；也可以读成用 $A$ 去乘 $B$ 的每一列，得到 $A$ 各列的组合。'
+    example: '$\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}=\begin{bmatrix}1\cdot5+2\cdot6\\3\cdot5+4\cdot6\end{bmatrix}=\begin{bmatrix}17\\39\end{bmatrix}$。'
   - term: 单位矩阵
     introduced_at: matrix-multiplication
     definition: '对角线上全是 $1$、其余位置全是 $0$ 的方阵，记作 $I$，乘任何矩阵都不改变它。'
+    example: '$\begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}=\begin{bmatrix}5\\6\end{bmatrix}$，右乘同样不变。'
 
   # 4 LU 分解
   - term: LU 分解
     introduced_at: lu-factorization
     definition: '把矩阵写成 $A=LU$，$L$ 是对角线为 $1$ 的下三角矩阵，$U$ 是消元之后得到的上三角矩阵，$L$ 里存的就是各步的乘数。'
+    example: '$\begin{bmatrix}2&1\\8&7\end{bmatrix}=\begin{bmatrix}1&0\\4&1\end{bmatrix}\begin{bmatrix}2&1\\0&3\end{bmatrix}$，乘数 $4$ 存在 $L$ 的左下角。'
   - term: 下三角矩阵
     introduced_at: lu-factorization
     definition: '主对角线上方全是零的方阵。'
+    example: '$\begin{bmatrix}1&0\\4&1\end{bmatrix}$ 是下三角矩阵，$\begin{bmatrix}1&4\\0&1\end{bmatrix}$ 是上三角矩阵。'
 
   # 5 转置、置换与向量空间
   - term: 转置
     introduced_at: transposes-and-vector-spaces
     definition: '把矩阵的行与列互换得到的新矩阵，记作 $A^{T}$；$A$ 的第 $i$ 行就是 $A^{T}$ 的第 $i$ 列。'
+    example: '$\begin{bmatrix}1&2\\3&4\end{bmatrix}^{T}=\begin{bmatrix}1&3\\2&4\end{bmatrix}$，第一行变成第一列。'
   - term: 对称矩阵
     introduced_at: transposes-and-vector-spaces
     definition: '满足 $A^{T}=A$ 的方阵，沿主对角线翻折后不变。'
+    example: '$\begin{bmatrix}2&6\\6&18\end{bmatrix}$ 转置后还是自己，是对称矩阵；$\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 不是。'
   - term: 置换矩阵
     introduced_at: transposes-and-vector-spaces
     definition: '每行每列恰好有一个 $1$、其余全是 $0$ 的方阵；左乘它等于把矩阵的行重新排序。'
+    example: '$\begin{bmatrix}0&1\\1&0\end{bmatrix}\begin{bmatrix}1&2\\3&4\end{bmatrix}=\begin{bmatrix}3&4\\1&2\end{bmatrix}$，两行换了个位置。'
   - term: 向量空间
     introduced_at: transposes-and-vector-spaces
     definition: '一族向量，对加法与数乘封闭：其中任意两个相加、任意一个乘任意数，结果仍在族里。'
+    example: '$\mathbb{R}^2$ 里任意两个向量相加、任意向量乘任意数都还在 $\mathbb{R}^2$ 里。'
   - term: 子空间
     introduced_at: transposes-and-vector-spaces
     definition: '落在某个向量空间内部、自身也满足加法与数乘封闭的一族向量。'
+    example: '$\mathbb{R}^2$ 中过原点、斜率为 $2$ 的那条直线上的全部向量构成一个子空间；不过原点的直线不是。'
 
   # 6 列空间与零空间
   - term: 列空间
     introduced_at: column-space-and-nullspace
     definition: '$A$ 的各列的全部线性组合构成的子空间，记作 $C(A)$；它就是 $A\vec{x}$ 能取到的全部向量。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的两列成比例，列空间就是过 $\begin{bmatrix}1\\2\end{bmatrix}$ 的那条直线。'
   - term: 零空间
     introduced_at: column-space-and-nullspace
     definition: '满足 $A\vec{x}=\vec{0}$ 的全部 $\vec{x}$ 构成的子空间，记作 $N(A)$。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的零空间由 $\begin{bmatrix}-2\\1\end{bmatrix}$ 的全部倍数组成。'
   - term: 张成
     introduced_at: column-space-and-nullspace
     definition: '一族向量的全部线性组合构成的子空间，叫这族向量张成的空间。'
+    example: '$\begin{bmatrix}1\\0\end{bmatrix}$ 与 $\begin{bmatrix}0\\1\end{bmatrix}$ 张成整个 $\mathbb{R}^2$。'
   - term: 秩
     en: rank
     introduced_at: column-space-and-nullspace
     definition: '消元结束后主元的个数，记作 $r$；它说明 $A$ 的各列里真正起作用的列有几列。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 消元后变成 $\begin{bmatrix}1&2\\0&0\end{bmatrix}$，只剩一个主元，秩是 $1$。'
 
   # 7 求解 Ax=0
   - term: 齐次方程组
     introduced_at: solving-ax-0
     definition: '右端全是零的方程组 $A\vec{x}=\vec{0}$；它总有零解，解集就是零空间。'
+    example: '$x+2y=0$ 与 $2x+4y=0$ 是齐次方程组，$x=-2$、$y=1$ 是它的一个非零解。'
   - term: 自由变量
     introduced_at: solving-ax-0
     definition: '消元后没有主元的那些列对应的未知数，取值可以随便挑，其余未知数由它们决定。'
+    example: '$x+2y=0$ 中主元在第一列，$y$ 是自由变量，取 $1$ 或取 $5$ 都行。'
   - term: 主变量
     introduced_at: solving-ax-0
     definition: '主元所在的列对应的未知数，由自由变量的取值算出来。'
+    example: '$x+2y=0$ 中 $x$ 是主变量，$y$ 取 $1$ 时 $x=-2$。'
   - term: 基础解系
     introduced_at: solving-ax-0
     definition: '让每个自由变量轮流取 $1$、其余自由变量取 $0$ 算出的那组解；零空间的每个向量都能由它们组合得到。'
+    example: '$x+2y=0$ 只有 $y$ 一个自由变量，取 $y=1$ 得 $\begin{bmatrix}-2\\1\end{bmatrix}$，它就是基础解系里的向量。'
 
   # 8 求解 Ax=b
   - term: 非齐次方程组
     introduced_at: solving-ax-b
     definition: '右端不全为零的方程组 $A\vec{x}=\vec{b}$。'
+    example: '$x+2y=3$ 与 $2x+4y=6$ 右端不全为零，是非齐次方程组。'
   - term: 特解
     introduced_at: solving-ax-b
     definition: '非齐次方程组的一个具体解，满足 $A\vec{x}_p=\vec{b}$。'
+    example: '$x+2y=3$ 取 $y=0$ 得 $x=3$，$\begin{bmatrix}3\\0\end{bmatrix}$ 是一个特解。'
   - term: 通解
     introduced_at: solving-ax-b
     definition: '特解加上零空间的任意向量，就得到非齐次方程组的全部解。'
+    example: '特解 $\begin{bmatrix}3\\0\end{bmatrix}$ 加上 $\begin{bmatrix}-2\\1\end{bmatrix}$ 的任意倍数，例如取 $2$ 得 $\begin{bmatrix}-1\\2\end{bmatrix}$。'
   - term: 相容
     introduced_at: solving-ax-b
     definition: '方程组有解称为相容，没有解称为不相容；相容的条件是 $\vec{b}$ 落在 $A$ 的列空间里。'
+    example: '$x+2y=3$ 与 $2x+4y=6$ 相容；把右端第二个数改成 $7$ 就不相容。'
 
   # 9 线性无关、基与维数
   - term: 线性无关
     introduced_at: independence-basis-dimension
     definition: '一组向量里没有任何一个能写成其余向量的线性组合；等价地，它们组合出零向量时所有系数必须为零。'
+    example: '$\begin{bmatrix}1\\0\end{bmatrix}$ 与 $\begin{bmatrix}0\\1\end{bmatrix}$ 的任意组合要等于零向量，两个系数都只能是 $0$。'
   - term: 线性相关
     introduced_at: independence-basis-dimension
     definition: '一组向量里至少有一个能写成其余向量的线性组合，等价于它们有一个系数不全为零的组合等于零向量。'
+    example: '$\begin{bmatrix}1\\2\end{bmatrix}$ 与 $\begin{bmatrix}2\\4\end{bmatrix}$ 相关，$2$ 倍第一个减第二个等于零向量。'
   - term: 基
     en: basis
     introduced_at: independence-basis-dimension
     definition: '一个子空间里的一组向量，既线性无关，又能张成整个子空间；子空间里每个向量写成它们的组合时系数唯一。'
+    example: '$\begin{bmatrix}1\\0\end{bmatrix}$ 与 $\begin{bmatrix}0\\1\end{bmatrix}$ 是 $\mathbb{R}^2$ 的一组基；只取前一个只能张成横轴，不是基。'
   - term: 维数
     introduced_at: independence-basis-dimension
     definition: '一个子空间的基里向量的个数，记作 $\dim$。'
+    example: '$\mathbb{R}^2$ 的基有两个向量，维数是 $2$；$\mathbb{R}^3$ 里过原点的平面维数是 $2$。'
 
   # 10 四个基本子空间
   - term: 行空间
     introduced_at: four-fundamental-subspaces
     definition: '$A$ 的各行的全部线性组合构成的子空间，记作 $C(A^{T})$。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 两行成比例，行空间是过 $\begin{bmatrix}1\\2\end{bmatrix}$ 的直线。'
   - term: 左零空间
     introduced_at: four-fundamental-subspaces
     definition: '满足 $A^{T}\vec{y}=\vec{0}$ 的全部 $\vec{y}$，也就是 $A^{T}$ 的零空间，记作 $N(A^{T})$。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的左零空间由 $\begin{bmatrix}-2\\1\end{bmatrix}$ 的倍数组成，因为 $1\cdot(-2)+2\cdot1=0$。'
   - term: 正交补
     introduced_at: four-fundamental-subspaces
     definition: '一个子空间里每个向量都与之垂直的那些向量构成的子空间；零空间是行空间的正交补，左零空间是列空间的正交补。'
+    example: '行空间由 $\begin{bmatrix}1\\2\end{bmatrix}$ 张成，零空间由 $\begin{bmatrix}-2\\1\end{bmatrix}$ 张成，两者内积是 $-2+2=0$。'
 
   # 11 矩阵空间与秩一矩阵
   - term: 秩一矩阵
     introduced_at: matrix-spaces-rank-one
     definition: '秩等于 $1$ 的矩阵，每一行都是同一行的倍数，可以写成一个列向量乘一个行向量。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}$，秩是 $1$。'
 
   # 12 图、网络与关联矩阵
   - term: 关联矩阵
     introduced_at: graphs-and-incidence-matrices
     definition: '行对应边、列对应顶点的矩阵；每条边那一行在它两端顶点的位置分别写 $1$ 与 $-1$，其余为零。'
+    example: '两个顶点一条边的图，关联矩阵是 $\begin{bmatrix}-1&1\end{bmatrix}$。'
 
   # 14 正交向量与子空间
   - term: 内积
     introduced_at: orthogonality
     definition: '两个同维向量对应分量相乘再相加得到的数，记作 $x^{T}y$。'
+    example: '$\begin{bmatrix}1\\2\end{bmatrix}$ 与 $\begin{bmatrix}3\\4\end{bmatrix}$ 的内积是 $1\cdot3+2\cdot4=11$。'
   - term: 正交
     introduced_at: orthogonality
     definition: '两个向量的内积为零称为正交，几何上就是互相垂直。'
+    example: '$\begin{bmatrix}1\\2\end{bmatrix}$ 与 $\begin{bmatrix}2\\-1\end{bmatrix}$ 的内积是 $2-2=0$，两者正交。'
   - term: 长度
     introduced_at: orthogonality
     definition: '向量各分量平方求和再开方，记作 $\lVert x\rVert$，就是它到原点的距离。'
+    example: '$\begin{bmatrix}3\\4\end{bmatrix}$ 的长度是 $\sqrt{9+16}=5$。'
   - term: 正交子空间
     introduced_at: orthogonality
     definition: '两个子空间互相垂直：第一个里任意向量与第二个里任意向量的内积都是零。'
+    example: '横轴上的 $\begin{bmatrix}1\\0\end{bmatrix}$ 与纵轴上的 $\begin{bmatrix}0\\1\end{bmatrix}$ 内积是 $0$，横轴与纵轴正交。'
 
   # 15 向子空间的投影
   - term: 投影
     introduced_at: projections-onto-subspaces
     definition: '把一个向量拆成落在某条直线或某个子空间里的部分，加上与它垂直的部分，前一部分就是投影。'
+    example: '把 $\begin{bmatrix}1\\2\end{bmatrix}$ 投影到横轴得到 $\begin{bmatrix}1\\0\end{bmatrix}$，剩下的 $\begin{bmatrix}0\\2\end{bmatrix}$ 与横轴垂直。'
   - term: 投影矩阵
     introduced_at: projections-onto-subspaces
     definition: '把任意向量都映成它在某个子空间上的投影的矩阵 $P$，满足 $P^2=P$ 且 $P^{T}=P$。'
+    example: '投影到横轴的矩阵是 $\begin{bmatrix}1&0\\0&0\end{bmatrix}$，它把 $\begin{bmatrix}1\\2\end{bmatrix}$ 变成 $\begin{bmatrix}1\\0\end{bmatrix}$。'
 
   # 16 最小二乘
   - term: 最小二乘
     introduced_at: least-squares
     definition: '方程组没有精确解时，找一个让误差向量长度最小的近似解，记作 $\hat{x}$。'
+    example: '用一条过原点的直线拟合点 $(1,2)$ 与 $(2,3)$，斜率取 $\frac{8}{5}$ 时误差的平方和最小。'
   - term: 正规方程
     introduced_at: least-squares
     definition: '$A^{T}A\hat{x}=A^{T}b$，最小二乘解满足的方程，$A$ 不是方阵时也能写出它。'
+    example: '同一例子中 $A=\begin{bmatrix}1\\2\end{bmatrix}$、$b=\begin{bmatrix}2\\3\end{bmatrix}$，$A^{T}A=5$、$A^{T}b=8$，解得斜率 $\frac{8}{5}$。'
   - term: 误差向量
     introduced_at: least-squares
     definition: '$b-A\hat{x}$，最小二乘要求它与 $A$ 的列空间垂直。'
+    example: '斜率取 $\frac{8}{5}$ 时误差向量是 $\begin{bmatrix}2-\frac{8}{5}\\3-\frac{16}{5}\end{bmatrix}=\begin{bmatrix}\frac{2}{5}\\-\frac{1}{5}\end{bmatrix}$。'
 
   # 17 正交矩阵与 Gram-Schmidt
   - term: 格拉姆-施密特正交化
     aliases: [Gram-Schmidt]
     introduced_at: gram-schmidt
     definition: '逐列减去它在前面那些向量上的投影，把一组线性无关的向量变成两两正交、长度为一的一组。'
+    example: '对 $\begin{bmatrix}1\\1\end{bmatrix}$ 与 $\begin{bmatrix}1\\0\end{bmatrix}$ 做一次，第二列减去第一列上一半的投影，方向变成 $\begin{bmatrix}1\\-1\end{bmatrix}$。'
   - term: 正交矩阵
     introduced_at: gram-schmidt
     definition: '列向量两两正交且长度都是 $1$ 的方阵 $Q$，满足 $Q^{T}Q=I$，转置就起到反方向的作用。'
+    example: '$\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ 的两列长度都是 $1$，内积是 $0$。'
 
   # 18 行列式的性质
   - term: 行列式
     introduced_at: determinant-properties
     definition: '方阵对应的一个数，记作 $\det A$；交换两行它变号，一行乘 $c$ 它整个乘 $c$，等于零时方阵的列线性相关。'
+    example: '$\det\begin{bmatrix}1&2\\3&4\end{bmatrix}=1\cdot4-2\cdot3=-2$。'
   - term: 奇异矩阵
     introduced_at: determinant-properties
     definition: '行列式为零的方阵；它的列线性相关，$Ax=0$ 有非零解。'
+    example: '$\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的行列式是 $1\cdot4-2\cdot2=0$，它是奇异矩阵。'
 
   # 19 行列式公式与余子式
   - term: 余子式
     introduced_at: determinant-formulas
     definition: '划掉第 $i$ 行与第 $j$ 列后剩下的小矩阵的行列式，记作 $M_{ij}$；配上符号 $(-1)^{i+j}$ 之后叫代数余子式。'
+    example: '$\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 中划掉第一行第二列只剩 $3$，余子式 $M_{12}=3$，代数余子式是 $-3$。'
   - term: 置换
     introduced_at: transposes-and-vector-spaces
     definition: '把 $1$ 到 $n$ 重新排一次顺序；行列式可以写成对所有置换求和，每项取每行每列各一个元素相乘，符号由置换的奇偶决定。'
+    example: '把 $1,2,3$ 排成 $2,3,1$ 是一个置换，它等于两次交换，是偶置换，代入行列式时取正号。'
 
   # 20 克拉默法则与体积
   - term: 克拉默法则
     introduced_at: cramers-rule
     definition: '$A$ 是方阵且行列式不为零时，$Ax=b$ 的第 $i$ 个未知数等于把 $A$ 的第 $i$ 列换成 $b$ 之后的行列式，再除以 $\det A$。'
+    example: '解 $2x+y=5$ 与 $x-y=1$，$x=\frac{\det\begin{bmatrix}5&1\\1&-1\end{bmatrix}}{\det\begin{bmatrix}2&1\\1&-1\end{bmatrix}}=\frac{-6}{-3}=2$。'
   - term: 逆矩阵
     introduced_at: cramers-rule
     definition: '满足 $A^{-1}A=I$ 的矩阵，只有行列式不为零的方阵才有；用它可以把 $Ax=b$ 的解写成 $x=A^{-1}b$。'
+    example: '$\begin{bmatrix}2&1\\1&-1\end{bmatrix}^{-1}=\frac{1}{-3}\begin{bmatrix}-1&-1\\-1&2\end{bmatrix}$，乘回原矩阵得到单位矩阵。'
   - term: 伴随矩阵
     introduced_at: cramers-rule
     definition: '把每个位置的代数余子式排成矩阵再转置得到的矩阵，用它写出 $A^{-1}=\frac{1}{\det A}\operatorname{adj}A$。'
+    example: '$\begin{bmatrix}2&1\\1&-1\end{bmatrix}$ 的代数余子式矩阵是 $\begin{bmatrix}-1&-1\\-1&2\end{bmatrix}$，对称，转置后不变。'
 
   # 21 特征值与特征向量
   - term: 特征值
     en: eigenvalue
     introduced_at: eigenvalues-and-eigenvectors
     definition: '使得 $Ax=\lambda x$ 对某个非零 $x$ 成立的数 $\lambda$；它让 $A-\lambda I$ 变成奇异矩阵。'
+    example: '$\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 作用在 $\begin{bmatrix}1\\0\end{bmatrix}$ 上还是 $\begin{bmatrix}1\\0\end{bmatrix}$ 的 $2$ 倍，特征值是 $2$ 与 $3$。'
   - term: 特征向量
     introduced_at: eigenvalues-and-eigenvectors
     definition: '被 $A$ 作用后方向不变、只被拉长 $\lambda$ 倍的向量 $x$；同一个特征值对应的特征向量连同零向量构成零空间 $N(A-\lambda I)$。'
+    example: '对 $\begin{bmatrix}2&0\\0&3\end{bmatrix}$，$\begin{bmatrix}1\\0\end{bmatrix}$ 对应特征值 $2$，$\begin{bmatrix}0\\1\end{bmatrix}$ 对应 $3$。'
   - term: 特征多项式
     introduced_at: eigenvalues-and-eigenvectors
     definition: '$\det(A-\lambda I)$ 展开得到的关于 $\lambda$ 的多项式，它的根就是全部特征值。'
+    example: '$\det\begin{bmatrix}2-\lambda&0\\0&3-\lambda\end{bmatrix}=(2-\lambda)(3-\lambda)$，两个根是 $2$ 与 $3$。'
   - term: 迹
     introduced_at: eigenvalues-and-eigenvectors
     definition: '矩阵主对角线上元素之和，等于全部特征值之和。'
+    example: '$\begin{bmatrix}2&5\\1&3\end{bmatrix}$ 的迹是 $2+3=5$，它的两个特征值之和也是 $5$。'
 
   # 22 对角化与矩阵幂
   - term: 对角化
     introduced_at: diagonalization
     definition: '把方阵写成 $A=S\Lambda S^{-1}$，$S$ 的列是特征向量，$\Lambda$ 是对角线上排着特征值的对角矩阵。'
+    example: '$\begin{bmatrix}2&1\\0&3\end{bmatrix}=\begin{bmatrix}1&1\\0&1\end{bmatrix}\begin{bmatrix}2&0\\0&3\end{bmatrix}\begin{bmatrix}1&-1\\0&1\end{bmatrix}$。'
   - term: 对角矩阵
     introduced_at: diagonalization
     definition: '除主对角线外全是零的矩阵；用它乘一个向量，等于把每个分量单独乘一个数。'
+    example: '$\begin{bmatrix}2&0\\0&3\end{bmatrix}\begin{bmatrix}5\\7\end{bmatrix}=\begin{bmatrix}10\\21\end{bmatrix}$。'
   - term: 可对角化
     introduced_at: diagonalization
     definition: '方阵有足够多的线性无关特征向量，能凑成 $S$ 的列，从而写成对角化的形式。'
+    example: '$\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 只有一个特征值 $1$，只有一个特征向量方向，凑不出 $S$，不可对角化。'
 
   # 23 微分方程与矩阵指数
   - term: 矩阵指数
     introduced_at: differential-equations-exp
     definition: '$e^{At}=I+At+\frac{(At)^2}{2!}+\cdots$；用它可以把微分方程 $\frac{du}{dt}=Au$ 的解写成 $u(t)=e^{At}u(0)$。'
+    example: '$A=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ 满足 $A^2=0$，所以 $e^{At}=I+At=\begin{bmatrix}1&t\\0&1\end{bmatrix}$。'
 
   # 24 马尔可夫矩阵与傅里叶级数
   - term: 马尔可夫矩阵
     introduced_at: markov-and-fourier
     definition: '每个元素非负、每列加起来等于 $1$ 的方阵；它描述状态按固定比例转移的过程，最大特征值是 $1$。'
+    example: '$\begin{bmatrix}0.9&0.2\\0.1&0.8\end{bmatrix}$ 每列和为 $1$，元素都非负。'
   - term: 稳态
     introduced_at: markov-and-fourier
     definition: '过程反复进行后不再变化的状态向量，它就是特征值 $1$ 对应的特征向量。'
+    example: '同一个矩阵反复作用，状态趋向 $\begin{bmatrix}\frac{2}{3}\\\frac{1}{3}\end{bmatrix}$，再作用一次还是它。'
   - term: 傅里叶级数
     introduced_at: markov-and-fourier
     definition: '把函数写成 $\sin$ 与 $\cos$ 的无穷和，每一项的系数由函数与对应三角函数的积分算出。'
+    example: '方波可以写成 $\sin t+\frac{1}{3}\sin 3t+\frac{1}{5}\sin 5t+\cdots$。'
 
   # 25 对称矩阵与正定性
   - term: 正定矩阵
     introduced_at: symmetric-positive-definite
     definition: '对称矩阵 $S$ 若对一切非零向量都有 $x^{T}Sx>0$，称为正定；等价于全部特征值为正、消元时全部主元为正。'
+    example: '$\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 对任意非零 $\begin{bmatrix}x\\y\end{bmatrix}$ 都给出 $2x^2+3y^2>0$。'
   - term: 半正定
     introduced_at: symmetric-positive-definite
     definition: '对一切向量都有 $x^{T}Sx\ge 0$ 的对称矩阵，允许有零特征值。'
+    example: '$\begin{bmatrix}1&0\\0&0\end{bmatrix}$ 给出的表达式是 $x^2$，永不为负，取 $\begin{bmatrix}0\\1\end{bmatrix}$ 时为 $0$。'
 
   # 26 复矩阵与快速傅里叶变换
   - term: 复矩阵
     introduced_at: complex-matrices-fft
     definition: '元素是复数的矩阵；转置的同时取共轭叫共轭转置，记作 $A^{H}$。'
+    example: '$\begin{bmatrix}1&i\\0&1\end{bmatrix}$ 的共轭转置是 $\begin{bmatrix}1&0\\-i&1\end{bmatrix}$。'
   - term: 埃尔米特矩阵
     aliases: [厄米矩阵]
     introduced_at: complex-matrices-fft
     definition: '满足 $A^{H}=A$ 的复方阵，是实对称矩阵在复数上的推广，特征值都是实数。'
+    example: '$\begin{bmatrix}1&i\\-i&2\end{bmatrix}$ 取共轭转置后还是自己。'
   - term: 傅里叶矩阵
     introduced_at: complex-matrices-fft
     definition: '元素为 $F_{jk}=\omega^{jk}$、其中 $\omega=e^{-2\pi i/n}$ 的 $n$ 阶方阵；用它乘一个向量就完成离散傅里叶变换。'
+    example: '$n=4$ 时 $\omega=-i$，第二行依次是 $1$、$-i$、$-1$、$i$。'
   - term: 快速傅里叶变换
     introduced_at: complex-matrices-fft
     definition: '利用傅里叶矩阵的重复结构把计算量从 $n^2$ 降到 $n\log n$ 的算法。'
+    example: '$n=4$ 时直接乘要 $16$ 次乘加，用这个算法只要 $4\log_2 4=8$ 次。'
 
   # 27 正定矩阵与极小值
   - term: 二次型
     introduced_at: positive-definite-minima
     definition: '形如 $x^{T}Ax$ 的标量表达式，展开后是各分量的二次齐次多项式。'
+    example: '$A=\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 的二次型是 $2x_1^2+3x_2^2$。'
 
   # 28 相似矩阵与若尔当形
   - term: 相似矩阵
     introduced_at: similar-matrices-jordan
     definition: '存在可逆矩阵 $M$ 使 $B=M^{-1}AM$，称 $B$ 与 $A$ 相似；它们描述同一个线性变换在两组不同基下的写法，特征值相同。'
+    example: '$\begin{bmatrix}2&1\\0&3\end{bmatrix}$ 与 $\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 相似，特征值都是 $2$ 与 $3$。'
   - term: 若尔当形
     introduced_at: similar-matrices-jordan
     definition: '不能对角化的矩阵最接近对角形的标准形式：对角线上是特征值，紧挨对角线上方是 $1$，其余为零。'
+    example: '$\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 本身就是一个二阶若尔当块，特征值 $1$ 重复两次。'
 
   # 29 奇异值分解
   - term: 奇异值
     introduced_at: svd
     definition: '$A^{T}A$ 的特征值开平方，记作 $\sigma_i$；它是 $A$ 把向量拉长或压短的最大倍数。'
+    example: '$\begin{bmatrix}3&0\\0&2\end{bmatrix}$ 的奇异值是 $3$ 与 $2$。'
   - term: 奇异值分解
     introduced_at: svd
     definition: '把任意矩阵写成 $A=U\Sigma V^{T}$，$U$ 与 $V$ 的列两两正交且长度为一，$\Sigma$ 对角线上是奇异值。'
+    example: '$\begin{bmatrix}3&0\\0&2\end{bmatrix}=I\begin{bmatrix}3&0\\0&2\end{bmatrix}I$，两个正交矩阵都取单位矩阵。'
 
   # 30 线性变换与变换矩阵
   - term: 线性变换
     introduced_at: linear-transformations
     definition: '从向量到向量的映射 $T$，满足 $T(u+v)=T(u)+T(v)$ 与 $T(cu)=cT(u)$；矩阵乘法就是一种线性变换。'
+    example: '把每个向量绕原点转 $90$ 度是线性变换，左乘 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 把 $\begin{bmatrix}1\\0\end{bmatrix}$ 变成 $\begin{bmatrix}0\\1\end{bmatrix}$。'
   - term: 变换矩阵
     introduced_at: linear-transformations
     definition: '把线性变换写成矩阵乘法时用的矩阵；它的各列是基向量被变换之后得到的像。'
+    example: '同一旋转的变换矩阵是 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$，第一列是 $\begin{bmatrix}1\\0\end{bmatrix}$ 转过去的位置。'
 
   # 31 基变换与图像压缩
   - term: 基变换
     introduced_at: change-of-basis
     definition: '同一个向量或同一个线性变换在两组不同基下的写法不同，把一种写法换成另一种叫基变换；换向量用 $M$，换变换矩阵用 $M^{-1}AM$。'
+    example: '$\begin{bmatrix}2\\0\end{bmatrix}=1\begin{bmatrix}1\\1\end{bmatrix}+1\begin{bmatrix}1\\-1\end{bmatrix}$，在新基下的坐标是 $1$ 与 $1$。'
 
   # 32 左逆、右逆与伪逆
   - term: 伪逆
     introduced_at: pseudoinverse
     definition: '对任意矩阵都能定义的 $A^{+}$；在 $A$ 的列空间上把 $Ax$ 送回长度最小的那个 $x$，其余方向送零。'
+    example: '$\begin{bmatrix}1&0\\0&1\\0&0\end{bmatrix}$ 的伪逆是 $\begin{bmatrix}1&0&0\\0&1&0\end{bmatrix}$。'
   - term: 左逆
     introduced_at: pseudoinverse
     definition: '列线性无关时 $(A^{T}A)^{-1}A^{T}$，乘在 $A$ 左边得到 $I$。'
+    example: '$A=\begin{bmatrix}1\\1\end{bmatrix}$ 的左逆是 $\begin{bmatrix}\frac{1}{2}&\frac{1}{2}\end{bmatrix}$，乘上去得到 $1$。'
   - term: 右逆
     introduced_at: pseudoinverse
     definition: '行线性无关时 $A^{T}(AA^{T})^{-1}$，乘在 $A$ 右边得到 $I$。'
+    example: '$A=\begin{bmatrix}1&1\end{bmatrix}$ 的右逆是 $\begin{bmatrix}\frac{1}{2}\\\frac{1}{2}\end{bmatrix}$，乘上去得到 $1$。'

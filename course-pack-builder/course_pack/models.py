@@ -203,6 +203,7 @@ class GlossaryTerm(StrictModel):
     aliases: list[str] = Field(default_factory=list)
     forbidden: list[str] = Field(default_factory=list)
     definition: str | None = Field(default=None, min_length=1, max_length=500)
+    example: str | None = Field(default=None, min_length=1, max_length=500)
     introduced_at: str | None = None
     assumed: bool = False
 

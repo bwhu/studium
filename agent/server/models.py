@@ -165,6 +165,7 @@ class GlossaryTerm:
     introduced_at: str | None = None
     assumed: bool = False
     aliases: tuple[str, ...] = ()
+    example: str | None = None
 
     def names(self) -> tuple[str, ...]:
         return (self.term, *self.aliases)
@@ -176,6 +177,7 @@ class GlossaryTerm:
             "introduced_at": self.introduced_at,
             "assumed": self.assumed,
             "aliases": list(self.aliases),
+            "example": self.example,
         }
 
 

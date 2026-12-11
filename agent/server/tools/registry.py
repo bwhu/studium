@@ -325,7 +325,7 @@ class ToolBox:
         for item in index.glossary:
             if not mentions_term(body, item, index.glossary):
                 continue
-            entry = {"term": item.term, "definition": item.definition}
+            entry = {"term": item.term, "definition": item.definition, "example": item.example}
             if item.assumed:
                 background.append(entry)
                 continue

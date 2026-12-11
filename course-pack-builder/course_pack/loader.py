@@ -250,6 +250,13 @@ def _glossary_issues(pack: CoursePack) -> list[ValidationIssue]:
             continue
         if item.introduced_at not in position:
             continue
+        if not item.example:
+            issues.append(
+                ValidationIssue(
+                    code="V14",
+                    message=f"glossary term {item.term!r} is introduced but has no worked example",
+                )
+            )
         intro = pack.concepts[item.introduced_at]
         intro_text = intro.meta.name + "\n" + intro.body
         if not _mentions(intro_text, item, names):
