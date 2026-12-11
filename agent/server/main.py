@@ -70,6 +70,10 @@ class NotebookWrite(BaseModel):
     body: str | None = None
 
 
+class SessionUpdate(BaseModel):
+    title: str
+
+
 def _sse(event: dict) -> str:
     return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
 
@@ -402,6 +406,21 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         title = payload.get("title") or request.app.state.indexes[course_id].meta.title
         session = await asyncio.to_thread(request.app.state.db.sessions.create, session_id, course_id, title)
         return _session_json(session)
+
+    @app.patch("/api/sessions/{session_id}")
+    async def rename_session(session_id: str, payload: SessionUpdate, request: Request):
+        state = request.app.state
+        title = payload.title.strip()
+        if not title:
+            raise HTTPException(400, "标题不能为空")
+        session = await asyncio.to_thread(state.db.sessions.get, session_id)
+        if not session:
+            raise HTTPException(404, "session not found")
+        await asyncio.to_thread(state.db.sessions.rename, session_id, title[:80])
+        updated = await asyncio.to_thread(state.db.sessions.get, session_id)
+        counts = await asyncio.to_thread(state.db.transcript.counts, [session_id])
+        turns = await asyncio.to_thread(state.db.transcript.turn_counts, [session_id])
+        return _session_json(updated, counts.get(session_id, 0), updated.title, turns.get(session_id, 0))
 
     @app.get("/api/sessions/{session_id}/messages")
     async def session_messages(session_id: str, request: Request):

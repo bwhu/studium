@@ -671,7 +671,7 @@ async function loadSessions() {
     const button = document.createElement("button");
     button.className = `session-item${session.id === state.sessionId ? " active" : ""}`;
     button.dataset.sessionId = session.id;
-    button.title = session.title || session.id;
+    button.title = "双击修改标题";
     const name = document.createElement("span");
     name.className = "session-name";
     name.textContent = session.title || session.id;
@@ -679,7 +679,16 @@ async function loadSessions() {
     meta.className = "session-meta";
     meta.textContent = sessionMeta(session);
     button.append(name, meta);
-    button.addEventListener("click", () => selectSession(session.id));
+    let clickTimer = null;
+    button.addEventListener("click", () => {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => selectSession(session.id), 200);
+    });
+    button.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+      clearTimeout(clickTimer);
+      startRenameSession(session, button, name);
+    });
     const remove = document.createElement("button");
     remove.className = "session-remove";
     remove.type = "button";
@@ -694,6 +703,51 @@ async function loadSessions() {
     root.append(row);
   }
   return state.sessions;
+}
+
+function startRenameSession(session, button, name) {
+  if (button.querySelector(".session-rename")) return;
+  const input = document.createElement("input");
+  input.className = "session-rename";
+  input.type = "text";
+  input.maxLength = 80;
+  input.value = session.title || "";
+  input.setAttribute("aria-label", "会话标题");
+  name.replaceWith(input);
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = async (commit) => {
+    if (done) return;
+    done = true;
+    const value = input.value.trim();
+    input.replaceWith(name);
+    if (!commit || !value || value === (session.title || "")) return;
+    try {
+      const updated = await api(`/api/sessions/${session.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title: value }),
+      });
+      session.title = updated.title;
+      name.textContent = updated.title;
+      if (state.sessionId === session.id) $("session-title").textContent = updated.title;
+      setStatus("会话标题已更新");
+    } catch (error) {
+      setStatus(`改名失败：${error.message}`);
+    }
+  };
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finish(true);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener("blur", () => finish(true));
+  input.addEventListener("click", (event) => event.stopPropagation());
+  input.addEventListener("dblclick", (event) => event.stopPropagation());
 }
 
 async function deleteSession(sessionId) {

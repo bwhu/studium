@@ -67,6 +67,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 | GET | `/api/courses/{id}/concepts/{cid}` | 概念正文与来源 |
 | POST | `/api/courses/{id}/concepts/{cid}/mastery/reset` | 学生主动回退掌握状态，只能回退到更低的状态，回退前的作答不再作为升级证据 |
 | POST | `/api/sessions` | 新建会话 |
+| PATCH | `/api/sessions/{id}` | 修改会话标题，去首尾空白、最长 80 字 |
 | GET | `/api/sessions` | 历史会话 |
 | GET | `/api/sessions/{id}/messages` | 会话消息 |
 | DELETE | `/api/sessions/{id}` | 删除会话，消息连带删除，作答、备注与计费记录保留 |

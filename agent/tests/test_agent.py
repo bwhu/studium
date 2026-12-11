@@ -974,6 +974,29 @@ def test_notebook_api_roundtrip(db_config, tmp_path: Path) -> None:
         assert client.get(f"/api/notebook/{entry['id']}").status_code == 404
 
 
+def test_session_rename_api(db_config, tmp_path: Path) -> None:
+    config = replace(
+        load_config(root=ROOT),
+        database=db_config,
+        data_dir=tmp_path,
+        courses_dir=ROOT / "courses",
+    )
+    app = create_app(config)
+    with TestClient(app) as client:
+        session = client.post("/api/sessions", json={"course_id": "linalg"}).json()
+        renamed = client.patch(f"/api/sessions/{session['id']}", json={"title": "  消元复习  "})
+        assert renamed.status_code == 200, renamed.text
+        assert renamed.json()["title"] == "消元复习", "首尾空白要去掉"
+        listed = client.get("/api/sessions", params={"course_id": "linalg"}).json()["sessions"]
+        assert listed[0]["title"] == "消元复习"
+        assert client.patch(f"/api/sessions/{session['id']}", json={"title": "   "}).status_code == 400
+        assert client.patch("/api/sessions/missing-session", json={"title": "改名"}).status_code == 404
+        long_title = "长" * 120
+        capped = client.patch(f"/api/sessions/{session['id']}", json={"title": long_title})
+        assert capped.status_code == 200
+        assert len(capped.json()["title"]) == 80
+
+
 def test_core_loop_tool_round(monkeypatch) -> None:
     responses = [
         {
