@@ -19,7 +19,7 @@
   concept: differential-equations-exp
   type: compute
   difficulty: 3
-  stem: "对同一个矩阵，计算它的行列式，用这个值说明它是否奇异。"
+  stem: "矩阵 A = [[-1, 2], [1, -2]] 的行列式是多少？用这个值说明它是否奇异。"
   answer_kind: scalar
   answer_expr: "0"
   answer: "0"
@@ -84,4 +84,15 @@
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 24, page: 2}
+  review: approved
+
+- id: de-007
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 2
+  stem: "矩阵指数 e^{At} 在 t = 0 时等于单位矩阵。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 24, page: 1}
   review: approved

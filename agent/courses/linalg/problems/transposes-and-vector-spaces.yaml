@@ -19,7 +19,7 @@
   concept: transposes-and-vector-spaces
   type: compute
   difficulty: 2
-  stem: "承接上一题，R^T R 的第一行第二列元素是多少？"
+  stem: "对 R = [[1, 2], [3, 4], [5, 6]]，乘积 R^T R 的第一行第二列元素是多少？"
   answer_kind: scalar
   answer_expr: "44"
   answer: "44"

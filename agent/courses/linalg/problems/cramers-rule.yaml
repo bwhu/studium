@@ -85,3 +85,20 @@
   sources:
     - {kind: notes, resource: ocw1806, lecture: 21, page: 3}
   review: approved
+
+- id: cr-007
+  concept: cramers-rule
+  type: compute
+  difficulty: 2
+  stem: "A = [[1, 1], [1, 2]] 的行列式是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "1*2 - 1*1"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 21, page: 1}
+  review: approved

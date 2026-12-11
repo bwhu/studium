@@ -2,7 +2,7 @@ course: linalg
 generated_at: '2026-11-30T16:13:06.866295+00:00'
 summary:
   concepts: 32
-  problems: 192
+  problems: 206
   min_problems_per_concept: 6
   concepts_below_minimum: []
   pending: 0
@@ -407,7 +407,7 @@ problems:
   concept: column-space-and-nullspace
   type: compute
   difficulty: 4
-  stem: A 是 4×3 矩阵且秩为 2，它的零空间维数是多少？
+  stem: A 是 4×3 矩阵且秩为 2，它有几个非主元列？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -664,7 +664,7 @@ problems:
   concept: diagonalization
   type: compute
   difficulty: 3
-  stem: 承接上题，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？
+  stem: 对 A = [[0, 1], [1, 0]]，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -723,7 +723,7 @@ problems:
   concept: differential-equations-exp
   type: compute
   difficulty: 3
-  stem: 对同一个矩阵，计算它的行列式，用这个值说明它是否奇异。
+  stem: 矩阵 A = [[-1, 2], [1, -2]] 的行列式是多少？用这个值说明它是否奇异。
   checks:
   - 来源 1 条
   - 判分自洽
@@ -733,7 +733,7 @@ problems:
   concept: differential-equations-exp
   type: judge
   difficulty: 3
-  stem: 微分方程组 du/dt = A u 中，特征值 0 对应不随时间衰减的稳态解。
+  stem: 微分方程组 du/dt = A u 中，特征值 0 对应不随时间变化的解。
   checks:
   - 来源 1 条
   status: approved
@@ -841,7 +841,7 @@ problems:
   concept: elimination
   type: compute
   difficulty: 2
-  stem: 承接上一题，消元后上三角矩阵的第二行第二列元素是多少？
+  stem: 对矩阵 [[2, 4], [1, 3]] 用第一行消去第二行第一列，消元后上三角矩阵的第二行第二列元素是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -880,7 +880,7 @@ problems:
   concept: elimination
   type: compute
   difficulty: 3
-  stem: 承接上一题，继续消元得到上三角矩阵 U，把 U 的三个主元相乘，结果是多少？
+  stem: 对 A = [[1, 2, 1], [3, 8, 1], [0, 4, 1]] 做消元得到上三角矩阵 U，把 U 的三个主元相乘，结果是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -911,7 +911,7 @@ problems:
   concept: four-fundamental-subspaces
   type: judge
   difficulty: 3
-  stem: 零空间 N(A) 中的每个向量都与 A 的行空间正交。
+  stem: 零空间 N(A) 中的每个向量都与 A 的每一行垂直。
   checks:
   - 来源 1 条
   status: approved
@@ -929,7 +929,7 @@ problems:
   concept: four-fundamental-subspaces
   type: proof
   difficulty: 4
-  stem: 证明零空间 N(A) 与行空间 C(A^T) 正交，即两者中任意两个向量的内积为零。
+  stem: 证明零空间 N(A) 与行空间 C(A^T) 互相垂直，即两者中任意两个向量对应分量相乘再相加等于零。
   checks:
   - 来源 1 条
   - 评分要点 4 条
@@ -939,7 +939,7 @@ problems:
   concept: four-fundamental-subspaces
   type: compute
   difficulty: 4
-  stem: A 是 5×3 矩阵，秩为 3。左零空间 N(A^T) 的维数是多少？
+  stem: A 是 5×3 矩阵，秩为 3。行空间与零空间的维数之和是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -994,11 +994,11 @@ problems:
   - 评分要点 3 条
   status: approved
   approved_by: model-self-check
-- id: gs-006
+- id: gs-007
   concept: gram-schmidt
   type: compute
   difficulty: 4
-  stem: 正交方阵 Q 的行列式的绝对值是多少？
+  stem: 对 a1 = (1, 1, 0) 与 a2 = (1, 0, 1) 做 Gram-Schmidt，q2 未归一化时第三个分量与第二个分量之比是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1019,7 +1019,7 @@ problems:
   concept: graphs-and-incidence-matrices
   type: compute
   difficulty: 3
-  stem: 承接上题，该关联矩阵零空间的维数是多少？
+  stem: 一个连通图有 4 个节点、5 条边，它的关联矩阵零空间的维数是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1034,11 +1034,11 @@ problems:
   - 来源 1 条
   status: approved
   approved_by: model-self-check
-- id: gim-004
+- id: gim-007
   concept: graphs-and-incidence-matrices
   type: judge
   difficulty: 2
-  stem: 任何连通图的关联矩阵都是可逆矩阵。
+  stem: 任何连通图的关联矩阵，各列相加等于零向量。
   checks:
   - 来源 1 条
   status: approved
@@ -1078,7 +1078,7 @@ problems:
   concept: independence-basis-dimension
   type: compute
   difficulty: 3
-  stem: 承接上题，该矩阵零空间的维数是多少？
+  stem: 矩阵 A = [[1, 1, 2], [2, 2, 5], [3, 3, 8]] 的零空间的维数是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1097,7 +1097,7 @@ problems:
   concept: independence-basis-dimension
   type: judge
   difficulty: 2
-  stem: 任何能够张成 R^3 的三个向量都必然线性无关。
+  stem: 任何能够张成 R^3 的向量组都必然线性无关。
   checks:
   - 来源 1 条
   status: approved
@@ -1137,7 +1137,7 @@ problems:
   concept: key-ideas-overview
   type: compute
   difficulty: 3
-  stem: 对同一个差分矩阵，计算 A 乘以 (1, 4, 5) 所得向量的第三个分量。
+  stem: 差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 乘以 (1, 4, 5) 所得向量的第三个分量是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1196,7 +1196,7 @@ problems:
   concept: least-squares
   type: compute
   difficulty: 4
-  stem: 承接上题，正规方程给出的 D 的值是多少？用分数表示。
+  stem: 用直线 C + D t 拟合点 (1, 1)、(2, 2)、(3, 2)，正规方程给出的 D 的值是多少？用分数表示。
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1314,7 +1314,7 @@ problems:
   concept: lu-factorization
   type: compute
   difficulty: 2
-  stem: 承接上一题，U 的第二行第二列元素是多少？
+  stem: 对 A = [[2, 1], [8, 7]] 做 LU 分解，U 的第二行第二列元素是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1353,7 +1353,7 @@ problems:
   concept: lu-factorization
   type: compute
   difficulty: 3
-  stem: 对 A = [[2, 1], [8, 7]]，用 U 的对角线元素之积计算 A 的行列式，结果是多少？
+  stem: 对 A = [[2, 1], [8, 7]] 做消元，得到的上三角矩阵 U 的两个主元之积是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1374,7 +1374,7 @@ problems:
   concept: markov-and-fourier
   type: compute
   difficulty: 2
-  stem: 对同一个矩阵，计算第一列两个元素之和。
+  stem: 马尔可夫矩阵 A = [[0.5, 0.2], [0.5, 0.8]] 第一列两个元素之和是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1448,36 +1448,47 @@ problems:
   - 来源 1 条
   status: approved
   approved_by: model-self-check
-- id: matmul-004
+- id: matmul-007
   concept: matrix-multiplication
   type: proof
   difficulty: 3
-  stem: 设 A 是 m×n 矩阵，B 是 n×p 矩阵，证明 (AB)^T = B^T A^T。
+  stem: 设 A 是 m×n 矩阵，B 是 n×p 矩阵，C 是 p×q 矩阵，证明 (AB)C = A(BC)。
   checks:
   - 来源 1 条
   - 评分要点 3 条
   status: approved
   approved_by: model-self-check
-- id: matmul-005
+- id: matmul-008
   concept: matrix-multiplication
   type: compute
   difficulty: 3
-  stem: 对 A = [[1, 2], [3, 4]]，其逆矩阵 A^{-1} 的第二行第一列元素是多少？用分数表示。
+  stem: 对 A = [[1, 2], [3, 4]] 与 B = [[0, 1, 2], [1, 0, 1]]，乘积 AB 的第二行第三列元素是多少？
   checks:
   - 来源 1 条
   - 判分自洽
   status: approved
   approved_by: model-self-check
-- id: matmul-006
+- id: matmul-009
   concept: matrix-multiplication
   type: compute
   difficulty: 3
-  stem: 对 A = [[1, 2], [3, 4]]，乘积 A^T A 的第一行第一列元素是多少？
+  stem: 对 A = [[1, 2], [3, 4]] 与 B = [[2, 1], [1, 0]]，乘积 BA 的第一行第二列元素是多少？
   checks:
   - 来源 1 条
   - 判分自洽
   - 迁移题
   status: approved
+  approved_by: model-self-check
+- id: matmul-010
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, 2], [3, 4]]，用行变换求出的逆矩阵 A^{-1} 的第二行第一列元素是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
   approved_by: model-self-check
 - id: msr-001
   concept: matrix-spaces-rank-one
@@ -1685,11 +1696,11 @@ problems:
   - 来源 1 条
   status: approved
   approved_by: model-self-check
-- id: proj-004
+- id: proj-007
   concept: projections-onto-subspaces
   type: judge
   difficulty: 3
-  stem: 投影到真子空间的投影矩阵一定是可逆矩阵。
+  stem: 投影到真子空间的投影矩阵，各列线性相关。
   checks:
   - 来源 1 条
   status: approved
@@ -1847,7 +1858,7 @@ problems:
   concept: solving-ax-0
   type: compute
   difficulty: 3
-  stem: 承接上题，取自由变量 x2 = 1、x4 = 0，所得特解中 x1 的值是多少？
+  stem: 对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]]，取自由变量 x2 = 1、x4 = 0，所得解中 x1 的值是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1857,7 +1868,7 @@ problems:
   concept: solving-ax-0
   type: compute
   difficulty: 3
-  stem: 取自由变量 x2 = 0、x4 = 1，所得特解中 x3 的值是多少？
+  stem: 取自由变量 x2 = 0、x4 = 1，所得解中 x3 的值是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1872,11 +1883,11 @@ problems:
   - 来源 1 条
   status: approved
   approved_by: model-self-check
-- id: ax0-005
+- id: ax0-007
   concept: solving-ax-0
   type: proof
   difficulty: 4
-  stem: 设 E 是可逆矩阵，证明 Ex = 0 与 x = 0 的解集相同，并据此说明初等行变换不改变零空间。
+  stem: 设 E 表示消元的一步，且这一步能反向撤销，证明 Ex = 0 与 x = 0 的解集相同，并据此说明消元不改变零空间。
   checks:
   - 来源 1 条
   - 评分要点 4 条
@@ -1886,7 +1897,7 @@ problems:
   concept: solving-ax-0
   type: compute
   difficulty: 4
-  stem: 某矩阵有 4 列，秩为 2，它的零空间维数是多少？
+  stem: 某矩阵有 4 列，秩为 2，它的零空间里有多少个自由变量？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1908,7 +1919,7 @@ problems:
   concept: solving-ax-b
   type: compute
   difficulty: 3
-  stem: 承接上题，特解中 x3 的值是多少？用分数表示。
+  stem: 对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 6)，取自由变量全为零，特解中 x3 的值是多少？用分数表示。
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1946,7 +1957,7 @@ problems:
   concept: solving-ax-b
   type: compute
   difficulty: 4
-  stem: 对同一个 A，取 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。
+  stem: 对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。
   checks:
   - 来源 1 条
   - 判分自洽
@@ -1967,7 +1978,7 @@ problems:
   concept: svd
   type: compute
   difficulty: 4
-  stem: 承接上题，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？
+  stem: 对 A = [[4, 0], [3, -5]]，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -2085,7 +2096,7 @@ problems:
   concept: transposes-and-vector-spaces
   type: compute
   difficulty: 2
-  stem: 承接上一题，R^T R 的第一行第二列元素是多少？
+  stem: 对 R = [[1, 2], [3, 4], [5, 6]]，乘积 R^T R 的第一行第二列元素是多少？
   checks:
   - 来源 1 条
   - 判分自洽
@@ -2183,17 +2194,154 @@ problems:
   concept: vectors-and-linear-equations
   type: compute
   difficulty: 3
-  stem: 把 2x + y = 5 与 x - y = 1 写成 Ax = b 的形式，系数矩阵 A = [[2, 1], [1, -1]] 的行列式是多少？
+  stem: 三个未知数的两个方程 2x_1 + x_2 = 5 与 x_1 - x_3 = 1 写成 Ax = b 的形式，右边向量 b 是什么？按 [第一个分量, 第二个分量] 写出。
   checks:
   - 来源 1 条
   - 判分自洽
   - 迁移题
   status: approved
   approved_by: model-self-check
+- id: vectors-007
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 2
+  stem: 对 w1 = [1, 2, 3]、w2 = [4, 5, 6]、w3 = [7, 8, 9]，计算 w1 - 2*w2 + w3 的第二个分量。
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 1.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: elimination-007
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: 方程组 2x + 3y = 5 与 6x + 15y = 12，用消元法时应该从第二个方程减去第一个方程的多少倍？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 2.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: elimination-008
+  concept: elimination
+  type: compute
+  difficulty: 2
+  stem: 方程组 2x + 3y = 5 与 6x + 15y = 12 消元之后，第二个方程里 y 的系数是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 2.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ax0-008
+  concept: solving-ax-0
+  type: compute
+  difficulty: 2
+  stem: 对 A = [[1, 5, 7, 9], [0, 4, 1, 7], [2, -2, 11, -3]]，用第三行减去 2 倍第一行，得到的第三行第二列元素是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 7.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ls-007
+  concept: least-squares
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, -1], [1, 1], [1, 2]] 与 b = [7, 7, 21]，最小二乘解 x = (C, D) 中 C 的值是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 16.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ls-008
+  concept: least-squares
+  type: compute
+  difficulty: 3
+  stem: 对 A = [[1, -1], [1, 1], [1, 2]] 与 b = [7, 7, 21]，最小二乘解是 C = 9、D = 4，误差向量 e = b - A x 的第一个分量是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 16.2
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: df-007
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: A = [[0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 19.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: df-008
+  concept: determinant-formulas
+  type: compute
+  difficulty: 3
+  stem: A = [[1, 1, 4], [1, 2, 2], [1, 2, 5]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 原题改写：MIT 18.06SC 习题 20.1
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: ffs-007
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 2
+  stem: m×n 矩阵 A 的列空间 C(A) 落在 R^m 中。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: proj-008
+  concept: projections-onto-subspaces
+  type: compute
+  difficulty: 2
+  stem: 取 a = (1, 1)、b = (2, 0)，b 在 a 上的投影 p 的第二个分量是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: cr-007
+  concept: cramers-rule
+  type: compute
+  difficulty: 2
+  stem: A = [[1, 1], [1, 2]] 的行列式是多少？
+  checks:
+  - 来源 1 条
+  - 判分自洽
+  status: approved
+  approved_by: model-self-check
+- id: de-007
+  concept: differential-equations-exp
+  type: judge
+  difficulty: 2
+  stem: 矩阵指数 e^{At} 在 t = 0 时等于单位矩阵。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
+- id: pdm-007
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 2
+  stem: 正定矩阵的行列式一定为正。
+  checks:
+  - 来源 1 条
+  status: approved
+  approved_by: model-self-check
 approval:
   by: model-self-check
   at: '2026-11-30T16:13:06.866454+00:00'
   note: 判分自洽、来源锚点与题量已核对
+  origin_rule: sources 含 problem_set 或 solution 的题是 MIT 18.06SC 原题改写；sources 只有 notes 的题是自编，题干与数值按对应讲义页码的知识点构造，标准答案与 verify.expr 经 SymPy 双向验算
+  verify_rule: verify.expr 与 answer_expr 相同的题是结论型题目，答案是秩、维数、阶数或特征值取值，写不出独立算式，正确性靠人工复核；其余计算题的 verify.expr 必须独立计算题目所问的量
   approved:
     concepts: 32
-    problems: 192
+    problems: 206

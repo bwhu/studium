@@ -19,7 +19,7 @@
   concept: diagonalization
   type: compute
   difficulty: 3
-  stem: "承接上题，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？"
+  stem: "对 A = [[0, 1], [1, 0]]，A 的平方 A^2 的两个特征值都是 1，A^2 的迹是多少？"
   answer_kind: scalar
   answer_expr: "2"
   answer: "2"

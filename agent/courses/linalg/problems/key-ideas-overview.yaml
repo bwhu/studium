@@ -20,7 +20,7 @@
   concept: key-ideas-overview
   type: compute
   difficulty: 3
-  stem: "对同一个差分矩阵，计算 A 乘以 (1, 4, 5) 所得向量的第三个分量。"
+  stem: "差分矩阵 A = [[1, 0, 0], [-1, 1, 0], [0, -1, 1]] 乘以 (1, 4, 5) 所得向量的第三个分量是多少？"
   answer_kind: scalar
   answer_expr: "1"
   answer: "1"

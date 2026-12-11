@@ -84,3 +84,20 @@
   sources:
     - {kind: notes, resource: ocw1806, lecture: 16, page: 3}
   review: approved
+
+- id: proj-008
+  concept: projections-onto-subspaces
+  type: compute
+  difficulty: 2
+  stem: "取 a = (1, 1)、b = (2, 0)，b 在 a 上的投影 p 的第二个分量是多少？"
+  answer_kind: scalar
+  answer_expr: "1"
+  answer: "1"
+  verify:
+    kind: sympy
+    expr: "(2*1 + 0*1)/(1*1 + 1*1) * 1"
+    expect: "1"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 16, page: 1}
+  review: approved

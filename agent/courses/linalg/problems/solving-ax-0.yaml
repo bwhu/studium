@@ -19,7 +19,7 @@
   concept: solving-ax-0
   type: compute
   difficulty: 3
-  stem: "承接上题，取自由变量 x2 = 1、x4 = 0，所得解中 x1 的值是多少？"
+  stem: "对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]]，取自由变量 x2 = 1、x4 = 0，所得解中 x1 的值是多少？"
   answer_kind: scalar
   answer_expr: "-2"
   answer: "-2"
@@ -90,4 +90,21 @@
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 7, page: 3}
+  review: approved
+
+- id: ax0-008
+  concept: solving-ax-0
+  type: compute
+  difficulty: 2
+  stem: "对 A = [[1, 5, 7, 9], [0, 4, 1, 7], [2, -2, 11, -3]]，用第三行减去 2 倍第一行，得到的第三行第二列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "-12"
+  answer: "-12"
+  verify:
+    kind: sympy
+    expr: "-2 - 2*5"
+    expect: "-12"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 7, page: 1}
   review: approved

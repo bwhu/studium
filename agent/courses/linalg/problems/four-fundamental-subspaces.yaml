@@ -73,15 +73,26 @@
   concept: four-fundamental-subspaces
   type: compute
   difficulty: 4
-  stem: "A 是 5×3 矩阵，秩为 3。左零空间 N(A^T) 的维数是多少？"
+  stem: "A 是 5×3 矩阵，秩为 3。行空间与零空间的维数之和是多少？"
   answer_kind: scalar
-  answer_expr: "2"
-  answer: "2"
+  answer_expr: "3"
+  answer: "3"
   verify:
     kind: sympy
-    expr: "5 - 3"
-    expect: "2"
+    expr: "3 + (3 - 3)"
+    expect: "3"
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 10, page: 2}
+  review: approved
+
+- id: ffs-007
+  concept: four-fundamental-subspaces
+  type: judge
+  difficulty: 2
+  stem: "m×n 矩阵 A 的列空间 C(A) 落在 R^m 中。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 10, page: 1}
   review: approved

@@ -457,9 +457,9 @@ Content-Type: application/json
 6. 串联 FastAPI、工具执行、SSE、存储和停止回合。
 7. 实现前端与完整公式渲染。
 8. 用真实学习对话调整六份提示词，并跑端到端测试。
-9. 使用资产 Skill 制作并发布完整线性代数课程包：OCW 整包归档、35 讲索引、799 万字符文本抽取、32 概念 193 题整编、发布校验通过。
+9. 使用资产 Skill 制作并发布完整线性代数课程包：OCW 整包归档、35 讲索引、799 万字符文本抽取、32 概念 206 题整编、发布校验通过。
 
-第 9 步已经完成。归档产物在 `agent/_sources/linalg/`：48,252,886 字节的 `18.06sc-fall-2011.zip`、解包后的 2542 个文件、`manifest.json` 与 `index.json`。抽取产物在 `_sources/linalg/extracted/`，共 422 份纯文本、7,988,447 个字符，其中 265 份来自 PDF、157 份来自字幕。课程包在 `agent/courses/linalg/`，32 个概念分布在三个模块，193 道题按 compute 102、judge 59、proof 32 分布，`review.yaml` 逐条记录了审核依据与批准来源。
+第 9 步已经完成。归档产物在 `agent/_sources/linalg/`：48,252,886 字节的 `18.06sc-fall-2011.zip`、解包后的 2542 个文件、`manifest.json` 与 `index.json`。抽取产物在 `_sources/linalg/extracted/`，共 422 份纯文本、7,988,447 个字符，其中 265 份来自 PDF、157 份来自字幕。课程包在 `agent/courses/linalg/`，32 个概念分布在三个模块，206 道题按 compute 112、judge 62、proof 32 分布，`review.yaml` 逐条记录了审核依据与批准来源。
 
 ## 12. 替换 Core
 

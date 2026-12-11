@@ -19,7 +19,7 @@
   concept: svd
   type: compute
   difficulty: 4
-  stem: "承接上题，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？"
+  stem: "对 A = [[4, 0], [3, -5]]，A^T A = [[25, -15], [-15, 25]] 的特征值为 40 与 10，较大的奇异值的平方是多少？"
   answer_kind: scalar
   answer_expr: "40"
   answer: "40"

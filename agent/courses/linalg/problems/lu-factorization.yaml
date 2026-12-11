@@ -19,7 +19,7 @@
   concept: lu-factorization
   type: compute
   difficulty: 2
-  stem: "承接上一题，U 的第二行第二列元素是多少？"
+  stem: "对 A = [[2, 1], [8, 7]] 做 LU 分解，U 的第二行第二列元素是多少？"
   answer_kind: scalar
   answer_expr: "3"
   answer: "3"

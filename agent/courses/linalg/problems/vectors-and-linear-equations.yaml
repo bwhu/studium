@@ -8,7 +8,7 @@
   answer: "[5, 3]"
   verify:
     kind: sympy
-    expr: "[5, 3]"
+    expr: "2*[1, 2] + [3, -1]"
     expect: "[5, 3]"
   transfer: false
   sources:
@@ -25,7 +25,7 @@
   answer: "2"
   verify:
     kind: sympy
-    expr: "2"
+    expr: "(5 + 1)/3"
     expect: "2"
   transfer: false
   sources:
@@ -89,4 +89,21 @@
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 1, page: 1}
+  review: approved
+
+- id: vectors-007
+  concept: vectors-and-linear-equations
+  type: compute
+  difficulty: 2
+  stem: "对 w1 = [1, 2, 3]、w2 = [4, 5, 6]、w3 = [7, 8, 9]，计算 w1 - 2*w2 + w3 的第二个分量。"
+  answer_kind: scalar
+  answer_expr: "0"
+  answer: "0"
+  verify:
+    kind: sympy
+    expr: "2 - 2*5 + 8"
+    expect: "0"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 1, page: 1}
   review: approved

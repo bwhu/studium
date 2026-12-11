@@ -19,13 +19,13 @@
   concept: solving-ax-b
   type: compute
   difficulty: 3
-  stem: "承接上题，特解中 x3 的值是多少？用分数表示。"
+  stem: "对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 6)，取自由变量全为零，特解中 x3 的值是多少？用分数表示。"
   answer_kind: scalar
   answer_expr: "3/2"
   answer: "3/2"
   verify:
     kind: sympy
-    expr: "3/2"
+    expr: "(5 - 2*1)/(6 - 2*2)"
     expect: "3/2"
   transfer: false
   sources:
@@ -72,7 +72,7 @@
   concept: solving-ax-b
   type: compute
   difficulty: 4
-  stem: "对同一个 A，取 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。"
+  stem: "对 A = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]] 与 b = (1, 5, 7)，计算 b3 - b2 - b1 的值，用这个值判断方程组是否可解。"
   answer_kind: scalar
   answer_expr: "1"
   answer: "1"

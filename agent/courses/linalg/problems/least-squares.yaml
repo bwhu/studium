@@ -19,7 +19,7 @@
   concept: least-squares
   type: compute
   difficulty: 4
-  stem: "承接上题，正规方程给出的 D 的值是多少？用分数表示。"
+  stem: "用直线 C + D t 拟合点 (1, 1)、(2, 2)、(3, 2)，正规方程给出的 D 的值是多少？用分数表示。"
   answer_kind: scalar
   answer_expr: "1/2"
   answer: "1/2"
@@ -84,4 +84,38 @@
   transfer: true
   sources:
     - {kind: notes, resource: ocw1806, lecture: 17, page: 3}
+  review: approved
+
+- id: ls-007
+  concept: least-squares
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, -1], [1, 1], [1, 2]] 与 b = [7, 7, 21]，最小二乘解 x = (C, D) 中 C 的值是多少？"
+  answer_kind: scalar
+  answer_expr: "9"
+  answer: "9"
+  verify:
+    kind: sympy
+    expr: "(6*35 - 2*42)/14"
+    expect: "9"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 17, page: 1}
+  review: approved
+
+- id: ls-008
+  concept: least-squares
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, -1], [1, 1], [1, 2]] 与 b = [7, 7, 21]，最小二乘解是 C = 9、D = 4，误差向量 e = b - A x 的第一个分量是多少？"
+  answer_kind: scalar
+  answer_expr: "2"
+  answer: "2"
+  verify:
+    kind: sympy
+    expr: "7 - (9 + 4*(-1))"
+    expect: "2"
+  transfer: false
+  sources:
+    - {kind: problem_set, resource: ocw1806, lecture: 17, page: 1}
   review: approved

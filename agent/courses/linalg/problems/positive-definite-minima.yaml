@@ -85,3 +85,14 @@
   sources:
     - {kind: notes, resource: ocw1806, lecture: 29, page: 2}
   review: approved
+
+- id: pdm-007
+  concept: positive-definite-minima
+  type: judge
+  difficulty: 2
+  stem: "正定矩阵的行列式一定为正。"
+  answer: true
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 29, page: 1}
+  review: approved

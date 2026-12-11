@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_seed_course_loads() -> None:
     index = load_course(ROOT / "courses" / "linalg")
     assert len(index.concepts) == 32
-    assert len(index.problems) == 193
+    assert len(index.problems) == 206
     assert index.meta.status == "ready"
     assert len(index.modules) == 3
     assert len(index.lectures) == 35
@@ -878,7 +878,7 @@ def test_pick_reports_bank_shape(db: Database) -> None:
             session.id,
         )
     )
-    assert picked["concept_by_type"]["compute"] == 4
+    assert picked["concept_by_type"]["compute"] == 5
     assert picked["concept_by_type"]["judge"] == 1
     assert picked["unseen_remaining"] >= len(picked["problems"])
     assert picked["repeated"] is False

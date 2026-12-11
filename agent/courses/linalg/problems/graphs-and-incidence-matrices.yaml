@@ -19,7 +19,7 @@
   concept: graphs-and-incidence-matrices
   type: compute
   difficulty: 3
-  stem: "承接上题，该关联矩阵零空间的维数是多少？"
+  stem: "一个连通图有 4 个节点、5 条边，它的关联矩阵零空间的维数是多少？"
   answer_kind: scalar
   answer_expr: "1"
   answer: "1"
