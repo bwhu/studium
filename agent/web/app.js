@@ -61,13 +61,26 @@ function renderRich(text) {
   source = source.replace(/\\\[([\s\S]+?)\\\]/g, (_, value) => keep(formula(value, true)));
   source = source.replace(/\$((?:\\\$|[^$\n])+?)\$/g, (_, value) => keep(formula(value.replace(/\\\$/g, "$"), false)));
   source = source.replace(/\\\(([\s\S]+?)\\\)/g, (_, value) => keep(formula(value, false)));
+  // CommonMark 要求闭合的 ** 后面是空白或标点、或者前面不是标点。中文句号后直接接汉字
+  // 时这条不成立，**定义。**消元 会被当成普通字符。成对的 ** 先摘出来直接生成 strong。
+  source = source.replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, (_, inner) => keep(`<strong>${escapeHtml(inner)}</strong>`));
   let html = markdown.render(source);
-  stash.forEach((value, index) => {
-    const token = `\uE000BLOCK${index}\uE000`;
-    const wrapped = `<p>${token}</p>`;
-    html = html.split(wrapped).join(value);
-    html = html.split(token).join(value);
-  });
+  let pending = true;
+  while (pending) {
+    pending = false;
+    stash.forEach((value, index) => {
+      const token = `\uE000BLOCK${index}\uE000`;
+      const wrapped = `<p>${token}</p>`;
+      if (html.includes(wrapped)) {
+        html = html.split(wrapped).join(value);
+        pending = true;
+      }
+      if (html.includes(token)) {
+        html = html.split(token).join(value);
+        pending = true;
+      }
+    });
+  }
   return html;
 }
 
