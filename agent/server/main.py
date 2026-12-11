@@ -142,6 +142,13 @@ def _close_open_calls(db, session_id: str, open_calls: dict[str, dict]) -> None:
         )
 
 
+def _clip(text: str | None, limit: int = 4000) -> tuple[str, bool]:
+    value = text or ""
+    if len(value) <= limit:
+        return value, False
+    return value[:limit], True
+
+
 def _turns(rows: list[MessageEntity]) -> list[dict]:
     turns: list[dict] = []
     current: dict | None = None
@@ -166,6 +173,9 @@ def _turns(rows: list[MessageEntity]) -> list[dict]:
                 }
                 turns.append(current)
             text = (row.content or "").strip()
+            reasoning = (row.payload.get("reasoning") or "").strip()
+            if reasoning:
+                current["segments"].append({"type": "reasoning", "content": reasoning})
             if text:
                 current["segments"].append({"type": "text", "content": row.content})
                 current["content"] = f"{current['content']}\n\n{row.content}".strip()
@@ -192,6 +202,9 @@ def _turns(rows: list[MessageEntity]) -> list[dict]:
                 )
                 if match is not None:
                     match["status"] = "error" if _tool_failed(row.content) else "ok"
+                    clipped, truncated = _clip(row.content)
+                    match["result"] = clipped
+                    match["result_truncated"] = truncated
                     break
     return turns
 
@@ -445,6 +458,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
             async def event_stream():
                 text_buffer: list[str] = []
+                reasoning_buffer: list[str] = []
                 calls: list[dict] = []
                 open_calls: dict[str, dict] = {}
                 assistant_message_id: int | None = None
@@ -458,6 +472,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             text_buffer.append(event.get("content", ""))
                             yield _sse(event)
                         elif event_type == "reasoning_delta":
+                            reasoning_buffer.append(event.get("content", ""))
                             yield _sse(event)
                         elif event_type == "tool_call":
                             call = {
@@ -471,7 +486,12 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             calls.append(call)
                             open_calls[event["id"]] = call
                             content = "".join(text_buffer)
-                            payload_data = {"role": "assistant", "content": content, "tool_calls": calls}
+                            payload_data = {
+                                "role": "assistant",
+                                "content": content,
+                                "reasoning": "".join(reasoning_buffer),
+                                "tool_calls": calls,
+                            }
                             if assistant_message_id is None:
                                 assistant_message_id = await asyncio.to_thread(
                                     state.db.transcript.append,
@@ -514,7 +534,16 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                 tool_call_id=event["id"],
                             )
                             open_calls.pop(event["id"], None)
-                            yield _sse({**event, "phase": "end", "is_error": is_error})
+                            preview, truncated = _clip(result_content)
+                            yield _sse(
+                                {
+                                    **event,
+                                    "phase": "end",
+                                    "is_error": is_error,
+                                    "result": preview,
+                                    "result_truncated": truncated,
+                                }
+                            )
                         elif event_type == "step":
                             content = "".join(text_buffer)
                             if assistant_message_id is not None:
@@ -522,9 +551,15 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                     state.db.transcript.update,
                                     assistant_message_id,
                                     content,
-                                    {"role": "assistant", "content": content, "tool_calls": calls},
+                                    {
+                                        "role": "assistant",
+                                        "content": content,
+                                        "reasoning": "".join(reasoning_buffer),
+                                        "tool_calls": calls,
+                                    },
                                 )
                             text_buffer = []
+                            reasoning_buffer = []
                             calls = []
                             assistant_message_id = None
                             yield _sse(event)
@@ -535,7 +570,12 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                                     state.db.transcript.update,
                                     assistant_message_id,
                                     content,
-                                    {"role": "assistant", "content": content, "tool_calls": calls},
+                                    {
+                                        "role": "assistant",
+                                        "content": content,
+                                        "reasoning": "".join(reasoning_buffer),
+                                        "tool_calls": calls,
+                                    },
                                 )
                             elif content:
                                 await asyncio.to_thread(

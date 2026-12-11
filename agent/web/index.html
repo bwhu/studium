@@ -89,6 +89,19 @@
     </aside>
   </div>
 
+  <div id="trace-modal" class="modal hidden">
+    <div class="modal-card trace-card" role="dialog" aria-modal="true" aria-labelledby="trace-title">
+      <header class="trace-head-bar">
+        <div>
+          <h3 id="trace-title">这一轮的过程</h3>
+          <p id="trace-meta" class="trace-meta"></p>
+        </div>
+        <button id="trace-close" class="ghost">关闭</button>
+      </header>
+      <div id="trace-body" class="trace-body"></div>
+    </div>
+  </div>
+
   <div id="confirm-modal" class="modal hidden">
     <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <h3 id="confirm-title">删除会话</h3>

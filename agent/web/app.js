@@ -269,7 +269,19 @@ function createTurn(options = {}) {
   title.textContent = "工具调用";
   const timer = document.createElement("span");
   timer.className = "trace-time";
-  head.append(title, timer);
+  const inspect = document.createElement("button");
+  inspect.type = "button";
+  inspect.className = "trace-inspect";
+  inspect.textContent = "过程";
+  inspect.title = "查看这一轮的思考、调用与返回";
+  inspect.addEventListener("click", (event) => {
+    event.stopPropagation();
+    openTraceModal(card, title.textContent, timer.textContent);
+  });
+  const tools = document.createElement("span");
+  tools.className = "trace-tools";
+  tools.append(timer, inspect);
+  head.append(title, tools);
   head.title = "展开或收起工具调用步骤";
   head.addEventListener("click", () => {
     if (document.documentElement.dataset.trace !== "folded") return;
@@ -291,10 +303,23 @@ function createTurn(options = {}) {
 
   const started = Date.now();
   const chips = new Map();
+  const timeline = [];
   let active = null;
   let count = 0;
   let clock = null;
   let closed = false;
+
+  const pushSegment = (segment) => {
+    timeline.push(segment);
+    return segment;
+  };
+  const lastOf = (type) => (timeline.length && timeline[timeline.length - 1].type === type ? timeline[timeline.length - 1] : null);
+  let traceTimer = null;
+  const touchTrace = () => {
+    if (traceSource !== card) return;
+    clearTimeout(traceTimer);
+    traceTimer = setTimeout(renderTraceBody, 300);
+  };
 
   const stamp = () => {
     title.textContent = count ? `工具调用 ${count} 次` : "工具调用";
@@ -310,6 +335,7 @@ function createTurn(options = {}) {
 
   const card = {
     wrap,
+    timeline,
     status(message) {
       if (traceMode !== "folded" && traceMode !== "hidden") reveal();
       live.classList.remove("hidden");
@@ -317,20 +343,33 @@ function createTurn(options = {}) {
       live.querySelector(".live-meta").textContent = `${Math.round((Date.now() - started) / 1000)}s`;
       scrollBottom();
     },
+    think(delta) {
+      let segment = lastOf("reasoning");
+      if (!segment) segment = pushSegment({ type: "reasoning", content: "" });
+      segment.content += delta;
+      touchTrace();
+    },
     text(delta) {
       if (!active) {
         active = { el: document.createElement("div"), raw: "" };
         active.el.className = "segment streaming";
         content.append(active.el);
+        pushSegment({ type: "text", content: "", el: active });
       }
       active.raw += delta;
       active.el.textContent = active.raw;
+      touchTrace();
       scrollBottom();
     },
     flushText() {
       if (!active) return;
       active.el.classList.remove("streaming");
       active.el.innerHTML = renderRich(active.raw);
+      const segment = timeline.find((item) => item.type === "text" && item.el === active);
+      if (segment) {
+        segment.content = active.raw;
+        delete segment.el;
+      }
       active = null;
     },
     toolStart(event) {
@@ -349,15 +388,36 @@ function createTurn(options = {}) {
         "</span>" +
         '<span class="step-note">执行中</span>';      steps.insertBefore(row, live);
       chips.set(event.id, row);
+      pushSegment({
+        type: "tool",
+        id: event.id,
+        no: count,
+        name: event.name,
+        label: toolLabel(event.name),
+        args: event.args || {},
+        status: "running",
+      });
+      touchTrace();
       stamp();
       scrollBottom();
     },
-    toolEnd(event, isError) {
+    toolEnd(event, isError, result) {
       const row = chips.get(event.id);
-      if (!row) return;
-      row.classList.remove("running");
-      row.classList.add(isError ? "error" : "done");
-      row.querySelector(".step-note").textContent = isError ? "失败" : "✓";
+      if (row) {
+        row.classList.remove("running");
+        row.classList.add(isError ? "error" : "done");
+        row.querySelector(".step-note").textContent = isError ? "失败" : "✓";
+      }
+      const segment = timeline
+        .slice()
+        .reverse()
+        .find((item) => item.type === "tool" && item.id === event.id);
+      if (segment) {
+        segment.status = isError ? "error" : "ok";
+        if (typeof result === "string") segment.result = result;
+        if (event.result_truncated) segment.result_truncated = true;
+      }
+      touchTrace();
       scrollBottom();
     },
     notice(message) {
@@ -380,8 +440,12 @@ function createTurn(options = {}) {
         row.classList.add("aborted");
         row.querySelector(".step-note").textContent = "已中断";
       }
+      for (const item of timeline) {
+        if (item.type === "tool" && item.status === "running") item.status = "aborted";
+      }
       if (count) stamp();
       else trace.classList.add("hidden");
+      if (traceSource === card) renderTraceBody();
       scrollBottom();
     },
   };
@@ -391,15 +455,131 @@ function createTurn(options = {}) {
 function renderTurn(turn) {
   const card = createTurn({ live: false });
   for (const segment of turn.segments || []) {
-    if (segment.type === "text") {
+    if (segment.type === "reasoning") {
+      card.think(segment.content);
+    } else if (segment.type === "text") {
       card.text(segment.content);
     } else if (segment.type === "tool") {
       card.toolStart({ id: segment.id, name: segment.name, args: segment.args });
-      card.toolEnd({ id: segment.id }, segment.status === "error");
+      card.toolEnd({ id: segment.id, result_truncated: segment.result_truncated }, segment.status === "error", segment.result);
     }
   }
   card.finish();
   return card;
+}
+
+let traceSource = null;
+
+function prettyPayload(value) {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "string") {
+    const text = value.trim();
+    if ((text.startsWith("{") && text.endsWith("}")) || (text.startsWith("[") && text.endsWith("]"))) {
+      try {
+        return JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  }
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
+function traceNode(segment, index) {
+  const item = document.createElement("section");
+  item.className = `tl-item ${segment.type}`;
+  const axis = document.createElement("div");
+  axis.className = "tl-axis";
+  const node = document.createElement("span");
+  node.className = "tl-node";
+  node.textContent = segment.type === "tool" ? String(segment.no || index + 1) : segment.type === "reasoning" ? "思" : "答";
+  axis.append(node);
+  const body = document.createElement("div");
+  body.className = "tl-body";
+  item.append(axis, body);
+
+  if (segment.type === "reasoning") {
+    body.innerHTML = '<div class="tl-head"><span class="tl-tag">思考</span></div>';
+    const text = document.createElement("p");
+    text.className = "tl-prose";
+    text.textContent = segment.content;
+    body.append(text);
+    return item;
+  }
+  if (segment.type === "text") {
+    body.innerHTML = '<div class="tl-head"><span class="tl-tag">回复</span></div>';
+    const text = document.createElement("div");
+    text.className = "tl-prose markdown";
+    text.innerHTML = renderRich(segment.content);
+    body.append(text);
+    return item;
+  }
+
+  const state = segment.status === "ok" ? "完成" : segment.status === "error" ? "失败" : segment.status === "aborted" ? "已中断" : "执行中";
+  const head = document.createElement("div");
+  head.className = "tl-head";
+  head.innerHTML =
+    `<span class="tl-tag">调用</span>` +
+    `<span class="tl-name">${escapeHtml(segment.label || segment.name)}</span>` +
+    `<code>${escapeHtml(segment.name)}</code>` +
+    `<span class="tl-state ${escapeHtml(segment.status || "running")}">${state}</span>`;
+  body.append(head);
+
+  const args = document.createElement("div");
+  args.className = "tl-block";
+  args.innerHTML = '<div class="tl-block-head">参数</div>';
+  const argsPre = document.createElement("pre");
+  argsPre.textContent = prettyPayload(segment.args) || "{}";
+  args.append(argsPre);
+  body.append(args);
+
+  const result = document.createElement("div");
+  result.className = "tl-block";
+  result.innerHTML = `<div class="tl-block-head">返回${segment.result_truncated ? "（已截断）" : ""}</div>`;
+  const resultPre = document.createElement("pre");
+  resultPre.textContent =
+    typeof segment.result === "string" && segment.result
+      ? prettyPayload(segment.result)
+      : segment.status === "running"
+        ? "等待返回"
+        : "";
+  result.append(resultPre);
+  body.append(result);
+  return item;
+}
+
+function renderTraceBody() {
+  const body = $("trace-body");
+  if (!body) return;
+  body.innerHTML = "";
+  const timeline = traceSource ? traceSource.timeline : [];
+  if (!timeline.length) {
+    body.innerHTML = '<p class="muted">这一轮没有调用工具，也没有可展开的思考记录。</p>';
+    return;
+  }
+  timeline.forEach((segment, index) => body.append(traceNode(segment, index)));
+}
+
+function openTraceModal(card, titleText, timeText) {
+  traceSource = card;
+  const count = card.timeline.filter((item) => item.type === "tool").length;
+  const parts = [titleText || `${count} 次工具调用`];
+  if (timeText) parts.push(`用时 ${timeText}`);
+  $("trace-title").textContent = "这一轮的过程";
+  $("trace-meta").textContent = parts.join(" · ");
+  $("trace-modal").classList.remove("hidden");
+  renderTraceBody();
+  $("trace-close").focus();
+}
+
+function closeTraceModal() {
+  $("trace-modal").classList.add("hidden");
+  traceSource = null;
 }
 
 async function loadCourses() {
@@ -860,10 +1040,11 @@ async function sendMessage(text) {
         if (event.type === "text_delta") {
           turn.text(event.content);
         } else if (event.type === "reasoning_delta") {
+          turn.think(event.content || "");
           turn.status("正在推理");
         } else if (event.type === "tool_call") {
           if (event.phase === "end") {
-            turn.toolEnd(event, Boolean(event.is_error));
+            turn.toolEnd(event, Boolean(event.is_error), event.result);
             turn.status(event.is_error ? `${toolLabel(event.name)}失败` : `${toolLabel(event.name)}完成`);
           } else {
             turn.toolStart(event);
@@ -1148,12 +1329,17 @@ function bind() {
   $("confirm-modal").addEventListener("click", (event) => {
     if (event.target.id === "confirm-modal") closeConfirm(false);
   });
+  $("trace-close").addEventListener("click", closeTraceModal);
+  $("trace-modal").addEventListener("click", (event) => {
+    if (event.target.id === "trace-modal") closeTraceModal();
+  });
   document.addEventListener("copy", copySelection);
   document.addEventListener("click", (event) => {
     if ($("state-menu") && !event.target.closest(".concept-head")) closeResetMenu();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && $("state-menu")) closeResetMenu();
+    if (event.key === "Escape" && !$("trace-modal").classList.contains("hidden")) closeTraceModal();
     if (event.key === "Escape" && !$("confirm-modal").classList.contains("hidden")) closeConfirm(false);
   });
   $("composer").addEventListener("submit", (event) => {

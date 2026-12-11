@@ -13,8 +13,9 @@ from server.config import load_config
 from server.core_client import JsonLinesAdapter
 from server.db import Database
 from server.db.clock import iso, utc_now
+from server.db.entity import MessageEntity
 from server.loader import CourseLoadError, load_course, mentions_term
-from server.main import _close_open_calls, create_app
+from server.main import _close_open_calls, _turns, create_app
 from server.models import GlossaryTerm
 from server.tools import ToolBox, ToolError
 from server.tools.grading import ComputeError, ComputeTimeout, compare_values
@@ -388,6 +389,85 @@ def test_api_mastery_reset_only_allows_a_lower_state(db_config, tmp_path: Path) 
         notes = database.progress.recent_notes("linalg", 5)
         assert any("回退到已讲解" in item.note for item in notes)
     database.close()
+
+
+def test_turns_keep_reasoning_and_tool_results() -> None:
+    now = utc_now()
+    assistant = MessageEntity(
+        id=1,
+        session_id="s-trace",
+        role="assistant",
+        content="",
+        tool_name=None,
+        tool_args=None,
+        tool_call_id=None,
+        payload={
+            "role": "assistant",
+            "content": "",
+            "reasoning": "先看课程结构，再取概念正文。",
+            "tool_calls": [
+                {
+                    "id": "c1",
+                    "type": "function",
+                    "function": {"name": "course_outline", "arguments": "{}"},
+                }
+            ],
+        },
+        created_at=now,
+    )
+    tool = MessageEntity(
+        id=2,
+        session_id="s-trace",
+        role="tool",
+        content='{"modules": []}',
+        tool_name="course_outline",
+        tool_args={},
+        tool_call_id="c1",
+        payload={"role": "tool", "tool_call_id": "c1", "content": '{"modules": []}'},
+        created_at=now,
+    )
+    turns = _turns([assistant, tool])
+    segments = turns[0]["segments"]
+    assert [item["type"] for item in segments] == ["reasoning", "tool"]
+    assert segments[0]["content"] == "先看课程结构，再取概念正文。"
+    assert segments[1]["status"] == "ok"
+    assert segments[1]["result"] == '{"modules": []}'
+    assert segments[1]["result_truncated"] is False
+
+
+def test_turns_mark_long_tool_results_as_truncated() -> None:
+    now = utc_now()
+    assistant = MessageEntity(
+        id=1,
+        session_id="s-trace",
+        role="assistant",
+        content="",
+        tool_name=None,
+        tool_args=None,
+        tool_call_id=None,
+        payload={
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {"id": "c1", "type": "function", "function": {"name": "concept_get", "arguments": "{}"}}
+            ],
+        },
+        created_at=now,
+    )
+    tool = MessageEntity(
+        id=2,
+        session_id="s-trace",
+        role="tool",
+        content="x" * 5000,
+        tool_name="concept_get",
+        tool_args={},
+        tool_call_id="c1",
+        payload={"role": "tool", "tool_call_id": "c1", "content": "x" * 5000},
+        created_at=now,
+    )
+    segment = _turns([assistant, tool])[0]["segments"][0]
+    assert len(segment["result"]) == 4000
+    assert segment["result_truncated"] is True
 
 
 def test_lesson_plan_groups_terms_by_where_they_are_taught(db: Database) -> None:
