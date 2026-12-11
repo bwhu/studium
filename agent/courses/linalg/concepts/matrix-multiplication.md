@@ -19,6 +19,10 @@ $$(AB)_{ij}=\sum_{k=1}^{n}A_{ik}B_{kj}.$$
 
 矩阵乘法要求左矩阵的列数等于右矩阵的行数。对角线上全是 $1$、其余位置全是 $0$ 的方阵叫单位矩阵，记作 $I$，任何矩阵乘上它都不改变。
 
+方阵 $A$ 如果存在同阶方阵 $B$ 使 $BA=I$ 且 $AB=I$，称 $A$ 可逆，$B$ 是 $A$ 的逆矩阵，记作 $A^{-1}$。逆矩阵存在时唯一：若 $B$ 与 $C$ 都满足，则 $B=BI=B(AC)=(BA)C=IC=C$。
+
+求逆可以直接用消元。把 $A$ 与单位矩阵并排写成 $[A\mid I]$，对这一整块做行变换，把左边的 $A$ 化成 $I$。右边随之变成什么，它就是 $A^{-1}$。
+
 ## intuition
 
 把 $B$ 的每一列看成 $\mathbb{R}^n$ 中的向量，$AB$ 的第 $j$ 列就是 $A$ 作用在 $B$ 第 $j$ 列上的结果。矩阵乘法因此表示两个映射的复合：先做 $B$ 表示的映射，再做 $A$ 表示的映射。
@@ -44,12 +48,32 @@ $$B=\begin{bmatrix}1&2\\0&1\\1&0\end{bmatrix}$$
 
 $$AB=\begin{bmatrix}4&4\\10&13\end{bmatrix}.$$
 
+同一套行变换可以用来求逆。取
+
+$$A=\begin{bmatrix}2&1\\1&1\end{bmatrix},$$
+
+先拼成 $[A\mid I]$：
+
+$$\left[\begin{array}{cc|cc}2&1&1&0\\1&1&0&1\end{array}\right].$$
+
+第一行乘以 $\frac{1}{2}$，得 $\left[\begin{array}{cc|cc}1&\frac{1}{2}&\frac{1}{2}&0\\1&1&0&1\end{array}\right]$。第二行减去第一行，得 $\left[\begin{array}{cc|cc}1&\frac{1}{2}&\frac{1}{2}&0\\0&\frac{1}{2}&-\frac{1}{2}&1\end{array}\right]$。第二行乘以 $2$，得 $\left[\begin{array}{cc|cc}1&\frac{1}{2}&\frac{1}{2}&0\\0&1&-1&2\end{array}\right]$。第一行减去第二行的一半，得 $\left[\begin{array}{cc|cc}1&0&1&-1\\0&1&-1&2\end{array}\right]$。
+
+左边已经是 $I$，右边就是
+
+$$A^{-1}=\begin{bmatrix}1&-1\\-1&2\end{bmatrix}.$$
+
+验算第一行第一列：$2\cdot 1+1\cdot(-1)=1$。
+
 ## counterexample
 
 $\begin{bmatrix}1&2\end{bmatrix}$ 与 $\begin{bmatrix}3&4\end{bmatrix}$ 都是 $1\times 2$ 矩阵。把这两个矩阵按顺序相乘没有定义，因为左矩阵有 $2$ 列，右矩阵只有 $1$ 行。矩阵乘法要求左矩阵的列数等于右矩阵的行数，这两个维度不匹配。
+
+还有一类方阵根本没有逆矩阵。$A=\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的第二行是第一行的 $2$ 倍，用第一行消去第二行时，第二行整行变成零。左边出现全零行，再做行变换也化不成 $I$，所以这个 $A$ 不存在逆矩阵。
 
 ## misconception
 
 常见错误是假设 $AB=BA$。矩阵乘法一般不交换。即使两个乘积都有定义，$AB$ 与 $BA$ 的维度也可能不同；维度相同时，元素也通常不相等。例如
 
 $$\begin{bmatrix}0&1\\0&0\end{bmatrix}\begin{bmatrix}0&0\\1&0\end{bmatrix}=\begin{bmatrix}1&0\\0&0\end{bmatrix},\qquad \begin{bmatrix}0&0\\1&0\end{bmatrix}\begin{bmatrix}0&1\\0&0\end{bmatrix}=\begin{bmatrix}0&0\\0&1\end{bmatrix}.$$
+
+另一个错误是以为所有方阵都有逆矩阵，或者以为长方形矩阵也能求逆。逆矩阵只对方阵定义，而且要把左边化成 $I$ 才存在；行变换做到一半出现全零行，就说明逆矩阵不存在。

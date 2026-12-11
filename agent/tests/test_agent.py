@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_seed_course_loads() -> None:
     index = load_course(ROOT / "courses" / "linalg")
     assert len(index.concepts) == 32
-    assert len(index.problems) == 192
+    assert len(index.problems) == 193
     assert index.meta.status == "ready"
     assert len(index.modules) == 3
     assert len(index.lectures) == 35
@@ -102,6 +102,7 @@ def test_pick_hides_problems_that_need_untouched_concepts(db: Database) -> None:
     toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
     index.problem_blockers["matmul-008"] = ("逆矩阵",)
     index.problem_blockers["matmul-009"] = ("转置",)
+    index.problem_blockers["matmul-010"] = ("逆矩阵",)
     picked = asyncio.run(
         toolbox.dispatch(
             "problem_pick",
@@ -112,8 +113,8 @@ def test_pick_hides_problems_that_need_untouched_concepts(db: Database) -> None:
     ids = [item["id"] for item in picked["problems"]]
     assert "matmul-008" not in ids
     assert "matmul-009" not in ids
-    assert picked["blocked_count"] == 2
-    assert {item["id"] for item in picked["blocked"]} == {"matmul-008", "matmul-009"}
+    assert picked["blocked_count"] == 3
+    assert {item["id"] for item in picked["blocked"]} == {"matmul-008", "matmul-009", "matmul-010"}
     latest, hardest = toolbox._latest_objective("linalg", "matrix-multiplication")
     assert hardest == 2, "难度门槛不能算上永远出不来的题"
     assert latest == {}

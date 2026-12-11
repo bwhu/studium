@@ -338,8 +338,8 @@ terms:
     definition: '$A$ 是方阵且行列式不为零时，$Ax=b$ 的第 $i$ 个未知数等于把 $A$ 的第 $i$ 列换成 $b$ 之后的行列式，再除以 $\det A$。'
     example: '解 $2x+y=5$ 与 $x-y=1$，$x=\frac{\det\begin{bmatrix}5&1\\1&-1\end{bmatrix}}{\det\begin{bmatrix}2&1\\1&-1\end{bmatrix}}=\frac{-6}{-3}=2$。'
   - term: 逆矩阵
-    introduced_at: cramers-rule
-    definition: '满足 $A^{-1}A=I$ 的矩阵，只有行列式不为零的方阵才有；用它可以把 $Ax=b$ 的解写成 $x=A^{-1}b$。'
+    introduced_at: matrix-multiplication
+    definition: '满足 $AA^{-1}=A^{-1}A=I$ 的方阵 $A$ 的逆矩阵 $A^{-1}$；用行变换把 $A$ 化成单位矩阵时它才存在，存在即唯一。'
     example: '$\begin{bmatrix}2&1\\1&-1\end{bmatrix}^{-1}=\frac{1}{-3}\begin{bmatrix}-1&-1\\-1&2\end{bmatrix}$，乘回原矩阵得到单位矩阵。'
   - term: 伴随矩阵
     introduced_at: cramers-rule

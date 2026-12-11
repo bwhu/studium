@@ -54,7 +54,7 @@
     - 交换求和次序，整理成 A 的第 i 行与 BC 的第 j 列对应元素相乘再相加，得到 A(BC) 的同一位置
   transfer: false
   sources:
-    - {kind: solution, resource: ocw1806, lecture: 3, page: 4}
+    - {kind: notes, resource: ocw1806, lecture: 3, page: 1}
   review: approved
 
 - id: matmul-008
@@ -71,7 +71,7 @@
     expect: "10"
   transfer: false
   sources:
-    - {kind: notes, resource: ocw1806, lecture: 3, page: 2}
+    - {kind: notes, resource: ocw1806, lecture: 3, page: 1}
   review: approved
 
 - id: matmul-009
@@ -88,5 +88,22 @@
     expect: "8"
   transfer: true
   sources:
-    - {kind: notes, resource: ocw1806, lecture: 3, page: 3}
+    - {kind: notes, resource: ocw1806, lecture: 3, page: 1}
+  review: approved
+
+- id: matmul-010
+  concept: matrix-multiplication
+  type: compute
+  difficulty: 3
+  stem: "对 A = [[1, 2], [3, 4]]，用行变换求出的逆矩阵 A^{-1} 的第二行第一列元素是多少？"
+  answer_kind: scalar
+  answer_expr: "3/2"
+  answer: "3/2"
+  verify:
+    kind: sympy
+    expr: "(-3)/(1*4 - 2*3)"
+    expect: "3/2"
+  transfer: false
+  sources:
+    - {kind: notes, resource: ocw1806, lecture: 3, page: 2}
   review: approved

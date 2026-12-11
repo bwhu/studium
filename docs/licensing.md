@@ -20,7 +20,7 @@ MIT 允许任何人把代码用于商业目的，允许闭源再分发，不要�
 | `agent/server/`、`agent/core/`、`agent/web/`（除 `katex/`、`vendor/`） | 宿主、Core 子进程、前端页面 | MIT | `LICENSE` |
 | `course-pack-builder/` | 课程资产工具与 Skill | MIT | `LICENSE` |
 | `docs/`、两份 README、`CHANGELOG.md` | 文档 | MIT | `LICENSE` |
-| `agent/courses/linalg/` | 32 个概念、192 道题、来源登记 | CC BY-NC-SA 4.0 | `agent/courses/linalg/LICENSE`、`ATTRIBUTION.md` |
+| `agent/courses/linalg/` | 32 个概念、193 道题、来源登记 | CC BY-NC-SA 4.0 | `agent/courses/linalg/LICENSE`、`ATTRIBUTION.md` |
 | `agent/web/katex/` | KaTeX 0.16.11 与字体 | MIT，Khan Academy | `agent/web/katex/LICENSE.txt` |
 | `agent/web/vendor/` | markdown-it 14.1.0 | MIT，Puzrin 与 Kocharin | `agent/web/vendor/LICENSE-markdown-it.txt` |
 | `agent/_sources/` | OCW 整站快照与抽取文本 | CC BY-NC-SA 4.0 | 不进版本库 |
