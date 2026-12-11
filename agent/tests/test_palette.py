@@ -25,7 +25,7 @@ def test_tokens_are_complete_and_well_formed():
     data = report()
     for row in data["rows"]:
         assert row["invalid"] == [], f"{row['id']} {row['face']} 存在非法色值"
-        assert row["tokens"] == 32, f"{row['id']} {row['face']} 的 token 数量为 {row['tokens']}"
+        assert row["tokens"] == 33, f"{row['id']} {row['face']} 的 token 数量为 {row['tokens']}"
 
 
 def test_contrast_stays_inside_declared_band():
@@ -80,3 +80,16 @@ def test_sidebar_blocks_stand_out_in_every_skin():
     assert len(data["rows"]) == 14, "七套皮肤各取浅色与深色两端"
     assert data["minBlock"] >= 12, f"区块底色与侧栏底色差异过小：{data['minBlock']}"
     assert data["minHover"] >= 10, f"悬停与区块底色差异过小：{data['minHover']}"
+
+
+def test_completed_concepts_use_a_soft_green_in_every_skin():
+    node = shutil.which("node")
+    assert node, "掌握色校验依赖 node，请先安装 Node.js"
+    script = ROOT / "scripts" / "mastery_colors_check.cjs"
+    result = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    data = json.loads(result.stdout)
+    assert data["token"] == "--mastery-done", "已掌握状态的圆点必须用专门的掌握色变量"
+    assert len(data["rows"]) == 14, "七套皮肤各取浅色与深色两端"
+    assert data["minRatio"] >= 3.0, f"掌握色与区块底色对比不足：{data['minRatio']}"
+    assert data["minGreenness"] >= 10, f"掌握色不够绿：{data['minGreenness']}"
+    assert data["neutralSpread"] <= 4, "默认皮肤是纯黑白灰，掌握色不能带彩"

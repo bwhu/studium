@@ -149,8 +149,7 @@ button { cursor: pointer; }
 .concept-item:hover { background: var(--hover); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); flex: none; }
 .dot.heard { background: var(--warn); }
-.dot.solve { background: var(--accent); }
-.dot.prove, .dot.transfer { background: var(--ok); }
+.dot.solve, .dot.prove, .dot.transfer { background: var(--mastery-done); }
 
 .session-list { display: flex; flex-direction: column; gap: 4px; }
 .session-list .empty-hint {

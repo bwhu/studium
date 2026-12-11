@@ -12,7 +12,7 @@
 
 - 配色数学层：颜色解析、混合、透明度、相对亮度与对比度五个纯函数，没有外部依赖。
 - 底稿层：每套皮肤声明十四个颜色，描述这套皮肤长什么样，不关心界面里有多少个变量。
-- 推导层：`schemeOf` 把底稿展开成三十二个 token，负责层级、边框、悬停、状态色这些派生关系。所有皮肤共用一套规则。
+- 推导层：`schemeOf` 把底稿展开成三十三个 token，负责层级、边框、悬停、状态色这些派生关系。所有皮肤共用一套规则。
 - 应用层：`boot` 在 `head` 里同步执行，把 token 写到 `documentElement` 的行内样式，并设置 `data-appearance`、`data-palette` 与 `color-scheme`。
 
 ## 底稿字段
@@ -24,7 +24,7 @@
 | `s0` 至 `s3` | 四级背景，从页面底色到最上浮的层 |
 | `sidebar` | 侧栏与右栏底色 |
 | `text` / `dim` / `faint` | 正文、次级、三级文字 |
-| `accent` | 强调色，用于选中态、掌握状态点、悬停 |
+| `accent` | 强调色，用于选中态、当前会话标记、悬停 |
 | `link` | 链接与焦点环 |
 | `code` | 代码块与工具链面板底色 |
 | `add` / `del` | 成功与错误语义色 |
@@ -34,7 +34,7 @@
 
 背景直接映射，推导层不擅自改动层级；悬停与激活把正文色按低比例混进 `s0`，深浅两端用不同系数；边框用正文色的透明叠加，让浮层能透出下方底色；文字三档不做插值，避免出现看起来一样深的中间档；状态色接到 `add`、`del`、`accent`；主按钮在深色端把正文色向白色混 12% 得到米白，浅色端直接用正文色。
 
-三十二个 token 分成六组。
+三十三个 token 分成六组。
 
 | 组 | token |
 | --- | --- |
@@ -42,8 +42,10 @@
 | 文字 | `--text` `--muted` `--faint` |
 | 强调 | `--accent` `--accent-soft` `--accent-line` `--link` `--focus` |
 | 分隔 | `--line` `--line-strong` `--hover` `--active` |
-| 状态 | `--ok` `--warn` `--bad` `--danger-bg` `--danger-line` `--danger-text` |
+| 状态 | `--ok` `--mastery-done` `--warn` `--bad` `--danger-bg` `--danger-line` `--danger-text` |
 | 组件 | `--user-bg` `--user-line` `--btn-fill` `--btn-text` `--scroll` `--scroll-hover` `--shadow` `--overlay` |
+
+`--mastery-done` 单独存在，不与 `--ok` 共用。已学完的掌握状态在课程结构里只是一枚 7 像素圆点，用 `add` 的原值在浅色端会暗成墨绿，读起来接近深灰；推导时把 `add` 向 `s0` 混入 10%，浅色端得到 `#61795a` 这类带当前底色调的灰绿，与纸白、暖墨、豆沙各底都不冲突，深色端沿用 `add` 的浅薄荷绿，default 皮肤保持正文灰阶、不引入色相。`scripts/mastery_colors_check.cjs` 从 `style.css` 读出 `.dot.solve` 实际引用的变量名，逐套皮肤核对与区块底色的对比度不低于 3、绿通道高于红蓝、default 保持无彩，`tests/test_palette.py` 对应断言守住这三条。
 
 `style.css` 里不再出现任何硬编码颜色，`::selection`、滚动条、工具链面板、弹层遮罩都读 token。新增界面元素时如果直接写死色值，切到浅色端就会出现一处深色残留。
 

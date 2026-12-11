@@ -169,6 +169,9 @@
     const hover = isDark ? 0.05 : 0.045;
     const active = isDark ? 0.09 : 0.08;
     const cream = mix(s.text, "#ffffff", 0.12);
+    const done = parseHex(s.add);
+    const isNeutral = Math.max(done.r, done.g, done.b) - Math.min(done.r, done.g, done.b) < 4;
+    const doneColor = isNeutral ? s.text : isDark ? s.add : mix(s.add, s.s0, 0.1);
     return {
       "--bg": s.s0,
       "--panel": s.s1,
@@ -188,6 +191,7 @@
       "--hover": mix(s.s0, s.text, hover),
       "--active": mix(s.s0, s.text, active),
       "--ok": s.add,
+      "--mastery-done": doneColor,
       "--warn": s.warn,
       "--bad": s.del,
       "--danger-bg": mix(s.s1, s.del, isDark ? 0.11 : 0.09),
