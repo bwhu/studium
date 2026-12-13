@@ -135,6 +135,21 @@ def test_grading_types_and_guard() -> None:
         raise AssertionError("unsafe expression accepted")
 
 
+def test_grading_accepts_semicolon_rows() -> None:
+    assert compare_values("4,4;10,13", "[[4,4],[10,13]]", "matrix").equal
+    assert compare_values("[[1,2];[3,4]]", "[[1,2],[3,4]]", "matrix").equal
+    assert compare_values("(1,2;3,4)", "[[1,2],[3,4]]", "matrix").equal
+    assert compare_values("1/2,0;0,1/3", "[[1/2,0],[0,1/3]]", "matrix").equal
+    assert compare_values("1 2; 3 4", "[[1,2],[3,4]]", "matrix").equal
+    assert not compare_values("4,4;10,12", "[[4,4],[10,13]]", "matrix").equal
+    try:
+        compare_values("1;__import__('os')", "[[1],[2]]", "matrix")
+    except ComputeError:
+        pass
+    else:
+        raise AssertionError("分号写法不能绕过语法白名单")
+
+
 def test_async_compare_times_out_without_blocking_loop(monkeypatch) -> None:
     import server.tools.grading as grading
 
@@ -290,6 +305,32 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
         )
     )
     assert len(picked["problems"]) == 2
+
+
+def test_grade_takes_the_semicolon_answer_as_written(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("rubric should not be called")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-semicolon", index.meta.id)
+    result = asyncio.run(
+        toolbox.dispatch(
+            "problem_grade",
+            {
+                "course_id": "linalg",
+                "problem_id": "matmul-001",
+                "answer": {"type": "compute", "expr": "4,4;10,13"},
+            },
+            session.id,
+        )
+    )
+    assert result["correct"] is True
+    assert result["detail"] == "两个矩阵相等"
+    saved = db.progress.problem_attempts("linalg", "matmul-001", 1)[0]
+    assert saved.submission == {"type": "compute", "expr": "4,4;10,13"}, "作答记录保存学生原话"
 
 
 def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:

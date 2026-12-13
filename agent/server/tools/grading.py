@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import asyncio
 import concurrent.futures
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -120,6 +121,37 @@ class _MatrixLiteral(ast.NodeTransformer):
         return ast.copy_location(call, node)
 
 
+_CELL_SPLIT = re.compile(r"[,\s]+")
+
+
+def _semicolon_rows(text: str) -> str:
+    body = text.strip()
+    if ";" not in body or "Matrix(" in body:
+        return text
+    inner = body
+    if len(inner) >= 2 and inner[0] == "[" and inner[-1] == "]":
+        inner = inner[1:-1].strip()
+    elif len(inner) >= 2 and inner[0] == "(" and inner[-1] == ")":
+        inner = inner[1:-1].strip()
+    rows: list[str] = []
+    for segment in inner.split(";"):
+        item = segment.strip()
+        if not item:
+            return text
+        if item.startswith("[") and item.endswith("]"):
+            rows.append(item)
+            continue
+        if any(mark in item for mark in "[]()"):
+            return text
+        cells = [cell for cell in _CELL_SPLIT.split(item) if cell]
+        if not cells:
+            return text
+        rows.append("[" + ", ".join(cells) + "]")
+    if len(rows) < 2:
+        return text
+    return "[" + ", ".join(rows) + "]"
+
+
 def _wrap_matrix_literals(text: str) -> str:
     tree = ast.parse(text, mode="eval")
     if not any(isinstance(node, ast.List) for node in ast.walk(tree)):
@@ -128,9 +160,10 @@ def _wrap_matrix_literals(text: str) -> str:
 
 
 def parse_value(text: str, kind: str) -> Any:
-    _check_ast(text)
-    normalized = _wrap_matrix_literals(text)
-    if normalized != text:
+    source = _semicolon_rows(text)
+    _check_ast(source)
+    normalized = _wrap_matrix_literals(source)
+    if normalized != source:
         _check_ast(normalized)
     try:
         value = parse_expr(

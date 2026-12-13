@@ -199,7 +199,7 @@ class GradeResult(TypedDict):
     detail: str
 ```
 
-`verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
+`verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。学生用分号分行也认，`4,4;10,13`、`[[1,2];[3,4]]`、`(1,2;3,4)` 与空格式的 `1 2; 3 4` 都先还原成嵌套列表再走同一条白名单校验，教师不需要替他改成标准写法。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
 
 资产生产侧 `course-pack-builder/course_pack/compute.py` 与宿主侧 `server/tools/grading.py` 保持同一套规则：AST 白名单同样包含 `ast.MatMult`，列表字面量同样包装成 `Matrix(...)`，矩阵容差同样按「绝对容差加相对容差乘以标准值」逐元素比较。发布校验 `python -m server.validate --strict` 比较 `verify.expr` 与 `answer_expr` 时传入题目声明的 `tolerance`，与运行时判分口径一致。
 
