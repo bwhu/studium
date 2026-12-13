@@ -24,6 +24,30 @@ from server.tools.grading import ComputeError, ComputeTimeout, compare_values
 ROOT = Path(__file__).resolve().parent.parent
 
 
+class GraderProxy:
+    """按学生原文查表给出判定，模拟第三方改卷，不调用真实模型。"""
+
+    def __init__(self, verdicts: dict[str, bool]):
+        self.verdicts = verdicts
+        self.payloads: list[dict] = []
+
+    async def complete(self, messages, purpose="grade", session_id=None):
+        assert purpose == "grade", "客观题只走改卷调用"
+        payload = json.loads(messages[-1]["content"])
+        self.payloads.append(payload)
+        correct = self.verdicts[payload["student_answer"]]
+        return json.dumps(
+            {
+                "correct": correct,
+                "verdict": "pass" if correct else "fail",
+                "summary": "答案与标准答案一致" if correct else "答案与标准答案不一致",
+                "next_step": "继续下一题" if correct else "回到这一步重算",
+                "detail": "两个答案等价" if correct else "两个答案不等价",
+            },
+            ensure_ascii=False,
+        )
+
+
 def test_seed_course_loads() -> None:
     index = load_course(ROOT / "courses" / "linalg")
     assert len(index.concepts) == 32
@@ -133,21 +157,6 @@ def test_grading_types_and_guard() -> None:
         pass
     else:
         raise AssertionError("unsafe expression accepted")
-
-
-def test_grading_accepts_semicolon_rows() -> None:
-    assert compare_values("4,4;10,13", "[[4,4],[10,13]]", "matrix").equal
-    assert compare_values("[[1,2];[3,4]]", "[[1,2],[3,4]]", "matrix").equal
-    assert compare_values("(1,2;3,4)", "[[1,2],[3,4]]", "matrix").equal
-    assert compare_values("1/2,0;0,1/3", "[[1/2,0],[0,1/3]]", "matrix").equal
-    assert compare_values("1 2; 3 4", "[[1,2],[3,4]]", "matrix").equal
-    assert not compare_values("4,4;10,12", "[[4,4],[10,13]]", "matrix").equal
-    try:
-        compare_values("1;__import__('os')", "[[1],[2]]", "matrix")
-    except ComputeError:
-        pass
-    else:
-        raise AssertionError("分号写法不能绕过语法白名单")
 
 
 def test_async_compare_times_out_without_blocking_loop(monkeypatch) -> None:
@@ -276,10 +285,7 @@ def test_lesson_round_needs_two_stuck_points(db: Database) -> None:
 
 def test_toolbox_grade_and_attempts(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True}), 12000)
     session = db.sessions.create("s1", index.meta.id)
     result = asyncio.run(
         toolbox.dispatch(
@@ -295,6 +301,8 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
     assert result["correct"] is True
     assert result["problem_id"] == "vectors-001"
     assert "2 乘以向量" in result["stem"]
+    assert result["summary"] and result["next_step"] and result["detail"]
+    assert result["hint_level"] == 1
     attempts = db.progress.recent_attempts("linalg")
     assert attempts[0].problem_id == "vectors-001"
     picked = asyncio.run(
@@ -307,14 +315,10 @@ def test_toolbox_grade_and_attempts(db: Database) -> None:
     assert len(picked["problems"]) == 2
 
 
-def test_grade_takes_the_semicolon_answer_as_written(db: Database) -> None:
+def test_grade_hands_the_raw_answer_to_the_grader(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
-
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    proxy = GraderProxy({"4,4;10,13": True})
+    toolbox = ToolBox({index.meta.id: index}, db, proxy, 12000)
     session = db.sessions.create("s-semicolon", index.meta.id)
     result = asyncio.run(
         toolbox.dispatch(
@@ -328,7 +332,11 @@ def test_grade_takes_the_semicolon_answer_as_written(db: Database) -> None:
         )
     )
     assert result["correct"] is True
-    assert result["detail"] == "两个矩阵相等"
+    payload = proxy.payloads[0]
+    assert payload["student_answer"] == "4,4;10,13", "学生原文原样交给改卷"
+    assert payload["standard_answer"] == "[[4, 4], [10, 13]]"
+    assert payload["type"] == "compute"
+    assert payload["stem"].startswith("计算")
     saved = db.progress.problem_attempts("linalg", "matmul-001", 1)[0]
     assert saved.submission == {"type": "compute", "expr": "4,4;10,13"}, "作答记录保存学生原话"
 
@@ -424,11 +432,7 @@ def test_rubric_notes_separate_partial_from_missing(db: Database) -> None:
 def test_rollback_makes_done_problems_pickable_again(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True, "2": True}), 12000)
     session = db.sessions.create("s-repick", index.meta.id)
     for problem_id, expr in (("vectors-001", "[5, 3]"), ("vectors-002", "2")):
         asyncio.run(
@@ -477,11 +481,9 @@ def test_rollback_makes_done_problems_pickable_again(db: Database) -> None:
 def test_rollback_discards_earlier_attempts_as_evidence(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox(
+        {index.meta.id: index}, db, GraderProxy({"[5, 3]": True, "2": True, "[5, 1]": True}), 12000
+    )
     session = db.sessions.create("s-reset", index.meta.id)
     answers = [
         ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
@@ -808,11 +810,7 @@ def test_loader_rejects_term_used_before_its_lesson(tmp_path: Path) -> None:
 def test_grade_reports_the_problem_it_judged(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[7, -1]": False}), 12000)
     session = db.sessions.create("s-mismatch", index.meta.id)
     result = asyncio.run(
         toolbox.dispatch(
@@ -826,19 +824,17 @@ def test_grade_reports_the_problem_it_judged(db: Database) -> None:
         )
     )
     assert result["correct"] is False
+    assert result["verdict"] == "fail"
     assert result["problem_id"] == "vectors-001"
     assert result["stem"].startswith("计算 2 乘以向量")
-    assert "两个矩阵的元素不相等" in result["detail"]
+    assert result["detail"] == "两个答案不等价"
+    assert result["next_step"]
 
 
 def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True, "2": True, "false": False}), 12000)
     session = db.sessions.create("s-upgrade", index.meta.id)
     for problem_id, answer in (
         ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
@@ -873,11 +869,12 @@ def test_upgrade_rejection_names_the_latest_result_per_problem(db: Database) -> 
 def test_redoing_a_wrong_problem_restores_the_evidence(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox(
+        {index.meta.id: index},
+        db,
+        GraderProxy({"[5, 3]": True, "2": True, "false": False, "true": True, "[5, 1]": True}),
+        12000,
+    )
     session = db.sessions.create("s-redo", index.meta.id)
     for problem_id, answer in (
         ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
@@ -932,11 +929,7 @@ def test_redoing_a_wrong_problem_restores_the_evidence(db: Database) -> None:
 def test_progress_get_shows_evidence_summary(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True}), 12000)
     session = db.sessions.create("s-evidence", index.meta.id)
     asyncio.run(
         toolbox.dispatch(
@@ -1013,11 +1006,7 @@ def test_pick_reports_bank_shape(db: Database) -> None:
 def test_pick_marks_repeats_once_everything_is_seen(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True, "2": True}), 12000)
     session = db.sessions.create("s-pick-repeat", index.meta.id)
     for problem_id, answer in (
         ("vectors-001", {"type": "compute", "expr": "[5, 3]"}),
@@ -1044,11 +1033,7 @@ def test_pick_marks_repeats_once_everything_is_seen(db: Database) -> None:
 def test_pick_excludes_problems_seen_in_other_sessions(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
 
-    class DummyProxy:
-        async def complete(self, *args, **kwargs):
-            raise AssertionError("rubric should not be called")
-
-    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    toolbox = ToolBox({index.meta.id: index}, db, GraderProxy({"[5, 3]": True}), 12000)
     first = db.sessions.create("s-old", index.meta.id)
     second = db.sessions.create("s-new", index.meta.id)
     concept_id = "vectors-and-linear-equations"

@@ -72,6 +72,15 @@ def test_rubric_prompt_judges_and_writes_the_student_message() -> None:
     assert "hint_level" in text
 
 
+def test_grader_prompt_reads_format_as_irrelevant() -> None:
+    text = (ROOT / "server" / "prompts" / "grader.md").read_text(encoding="utf-8")
+    assert "只看数学内容，不看书写形式" in text
+    assert "4,4;10,13" in text, "必须给出分号分行这个具体例子"
+    for field in ('`correct`', '`verdict`', '`summary`', '`next_step`', '`detail`'):
+        assert field in text
+    assert "不输出 JSON 以外的任何文字" in text
+
+
 def test_prompts_do_not_ask_the_student_to_confirm_the_basics() -> None:
     language = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
     assert "不预设学生水平" in language

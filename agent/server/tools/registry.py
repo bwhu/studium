@@ -103,8 +103,10 @@ class ToolBox:
         self.db = db
         self.llm = llm
         self.max_result_chars = max_result_chars
-        prompt_path = rubric_prompt_path or Path(__file__).resolve().parent.parent / "prompts" / "rubric.md"
+        prompt_dir = Path(__file__).resolve().parent.parent / "prompts"
+        prompt_path = rubric_prompt_path or prompt_dir / "rubric.md"
         self.rubric_prompt = prompt_path.read_text(encoding="utf-8")
+        self.grader_prompt = (prompt_dir / "grader.md").read_text(encoding="utf-8")
 
     def schemas(self) -> list[dict]:
         return [
@@ -533,23 +535,64 @@ class ToolBox:
             "blocked_count": len(blocked),
         }
 
-    async def _grade_answer(self, problem: Problem, answer: dict) -> tuple[bool | None, list[str], list[str], str]:
+    def _option_text(self, problem: Problem, index: int) -> str:
+        options = list(problem.options)
+        if not 0 <= index < len(options):
+            raise ToolError("INVALID_SUBMISSION", f"选项下标 {index} 超出范围")
+        return f"选项 {index}：{options[index]}"
+
+    def _answer_text(self, problem: Problem, answer: dict) -> str:
         if problem.type == "compute":
             if answer.get("type") != "compute" or not isinstance(answer.get("expr"), str):
-                raise ToolError("INVALID_SUBMISSION", "compute submission requires type=compute and expr")
-            result = await compare_values_async(
-                answer["expr"], problem.answer_expr or "", problem.answer_kind or "scalar", problem.tolerance
-            )
-            return result.equal, [], [], result.detail
+                raise ToolError("INVALID_SUBMISSION", "计算题要提交 type=compute 与 expr")
+            return answer["expr"]
         if problem.type == "choice":
             if answer.get("type") != "choice" or not isinstance(answer.get("index"), int):
-                raise ToolError("INVALID_SUBMISSION", "choice submission requires type=choice and index")
-            return answer["index"] == problem.answer, [], [], "choice index compared"
-        if problem.type == "judge":
-            if answer.get("type") != "judge" or not isinstance(answer.get("value"), bool):
-                raise ToolError("INVALID_SUBMISSION", "judge submission requires type=judge and value")
-            return answer["value"] == problem.answer, [], [], "boolean compared"
-        raise ToolError("INVALID_SUBMISSION", "proof and freeform are graded asynchronously")
+                raise ToolError("INVALID_SUBMISSION", "选择题要提交 type=choice 与 index")
+            return self._option_text(problem, answer["index"])
+        if answer.get("type") != "judge" or not isinstance(answer.get("value"), bool):
+            raise ToolError("INVALID_SUBMISSION", "判断题要提交 type=judge 与 value")
+        return "true" if answer["value"] else "false"
+
+    def _standard_text(self, problem: Problem) -> str:
+        if problem.type == "compute":
+            return problem.answer_expr or ""
+        if problem.type == "choice":
+            return self._option_text(problem, int(problem.answer))
+        return "true" if problem.answer is True else "false"
+
+    async def _model_grade(self, problem: Problem, answer: dict, session_id: str, level: int) -> dict:
+        student = self._answer_text(problem, answer)
+        payload = {
+            "problem_id": problem.id,
+            "type": problem.type,
+            "stem": problem.stem,
+            "options": list(problem.options),
+            "answer_kind": problem.answer_kind,
+            "tolerance": problem.tolerance,
+            "standard_answer": self._standard_text(problem),
+            "student_answer": student,
+            "hint_level": level,
+        }
+        raw = await self.llm.complete(
+            [
+                {"role": "system", "content": self.grader_prompt},
+                {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            ],
+            purpose="grade",
+            session_id=session_id,
+        )
+        data = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
+        correct = data["correct"]
+        verdict = data["verdict"]
+        summary = str(data["summary"]).strip()
+        next_step = str(data["next_step"]).strip()
+        detail = str(data.get("detail") or "").strip()
+        if not isinstance(correct, bool) or verdict not in {"pass", "fail"}:
+            raise ToolError("GRADER_FORMAT", "改卷结论的 correct 与 verdict 不合法")
+        if not summary or not next_step:
+            raise ToolError("GRADER_FORMAT", "改卷结论缺少 summary 或 next_step")
+        return {"correct": correct, "summary": summary, "next_step": next_step, "detail": detail}
 
     async def _problem_grade(
         self, session_id: str, course_id: str, problem_id: str, answer: dict, regrade: bool = False
@@ -577,10 +620,10 @@ class ToolBox:
                 "problem_id": problem.id,
                 "stem": problem.stem,
             }
+        level = self._hint_level(course_id, problem.id)
         if problem.type in {"proof", "freeform"}:
             if answer.get("type") != problem.type or not isinstance(answer.get("text"), str):
                 raise ToolError("INVALID_SUBMISSION", f"{problem.type} submission requires type and text")
-            level = self._hint_level(course_id, problem.id)
             passed, failed, assessment = await self._rubric_check(problem, answer["text"], session_id, level)
             correct = len(passed) >= math.ceil(len(problem.rubric) * 2 / 3)
             attempt = await asyncio.to_thread(
@@ -596,19 +639,25 @@ class ToolBox:
                 "problem_id": problem.id,
                 "stem": problem.stem,
             }
-        try:
-            correct, passed, failed, detail = await self._grade_answer(problem, answer)
-        except ComputeError as exc:
-            raise ToolError("COMPUTE_ERROR", str(exc)) from exc
+        graded = await self._model_grade(problem, answer, session_id, level)
         attempt = await asyncio.to_thread(
-            self.db.progress.record_attempt, session_id, course_id, problem.id, answer, correct, passed, failed
+            self.db.progress.record_attempt,
+            session_id,
+            course_id,
+            problem.id,
+            answer,
+            graded["correct"],
+            [],
+            [],
         )
         return {
             "attempt_id": attempt.id,
-            "correct": correct,
-            "passed": passed,
-            "failed": failed,
-            "detail": detail,
+            "correct": graded["correct"],
+            "verdict": "pass" if graded["correct"] else "fail",
+            "summary": graded["summary"],
+            "next_step": graded["next_step"],
+            "detail": graded["detail"],
+            "hint_level": level,
             "problem_id": problem.id,
             "stem": problem.stem,
         }

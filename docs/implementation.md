@@ -175,14 +175,12 @@ python -m server.validate courses/linalg --strict
 
 `problem_grade` 按 `problem.type` 校验提交结构，多余字段报错。各分支行为：
 
-- `choice`：比较选项索引。
-- `judge`：比较布尔值。
-- `compute`：按题目的 `answer_kind: scalar | vector | matrix` 解析学生 `expr` 与标准 `answer_expr`。标量使用 `.equals()` 或化简差值判断等价；向量与矩阵先转换为 sympy Matrix，再逐元素判断等价。声明 `tolerance` 的题目按对应类型做数值容差比较。题目的 `verify.expr` 只在资产发布校验时执行，不参与学生判分。
+- `compute`、`choice`、`judge`：把题干、标准答案、学生提交的原文与 `hint_level` 交给改卷模型，按 `server/prompts/grader.md` 判定等价。`grader.md` 写明只看数学内容不看书写格式：`[[4,4],[10,13]]`、`4,4;10,13`、`Matrix([[4,4],[10,13]])` 是同一个答案，分数与小数、展开式与因式、`sqrt(2)` 与 `2**0.5` 同样等价；选择题比选项内容，判断题比真假，题目给了容差的按容差比较。题目的 `verify.expr` 只在资产发布校验时执行，不参与学生判分。
 - `proof`、`freeform`：调用 `rubric_check`，逐条判定评分要点为 `covered`、`partial` 或 `missing`，附一句依据，不给整体分数。
 
-每次调用先写入 `attempts`，再返回结果。rubric 调用使用 `server/prompts/rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed` 存进作答记录；`correct` 按覆盖条数达到三分之二计算。
+每次调用先写入 `attempts`，再返回结果。判分调用使用 `server/prompts/grader.md` 或 `rubric.md`，经模型代理计费；当前 `session_id` 通过 `contextvars.ContextVar` 传递，不出现在工具参数里。`passed` 只装 `covered` 的要点，`partial` 与 `missing` 都进 `failed` 存进作答记录；`correct` 按覆盖条数达到三分之二计算。客观题没有要点清单，`passed` 与 `failed` 都为空。
 
-证明题与开放题的返回是一份成品判断：`verdict`（`pass` 或 `fail`）、`summary`（对整份答案的一句话判断）、`next_step`（学生接下来要做的那一个动作）与 `hint_level`。评分要点、逐条判定与覆盖条数都写进作答记录，不进入教师上下文，教师没有清单可以逐条转述，也没有对错可以自行改判。
+客观题与证明题的返回都是成品判断：`verdict`（`pass` 或 `fail`）、`summary`（对整份答案的一句话判断）、`next_step`（学生接下来要做的那一个动作）与 `hint_level`，客观题另带 `detail` 说明判定依据。教师没有清单可以逐条转述，也没有对错可以自行改判。
 
 `hint_level` 按这道题在回退时间点之后的作答次数确定：第一次是 1，只给方向；第二次是 2，给出下一步可照写的式子；第三次及以后是 3，给完整步骤。这个档位由工具计算并传给评分器，教师不参与决定。
 
@@ -199,7 +197,7 @@ class GradeResult(TypedDict):
     detail: str
 ```
 
-`verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。列表字面量在校验通过后由 AST 转换为 `Matrix(...)` 调用再解析，因此 `[[1,2],[3,4]] * [[5],[6]]` 与 `@` 写法都能算出矩阵乘积。学生用分号分行也认，`4,4;10,13`、`[[1,2];[3,4]]`、`(1,2;3,4)` 与空格式的 `1 2; 3 4` 都先还原成嵌套列表再走同一条白名单校验，教师不需要替他改成标准写法。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
+`verify_compute` 只验证 Agent 自己给出的算例，避免把判题与教学验算混成一条路径。学生答案、标准答案和验算式共用同一个受限解析器：先检查输入长度与 Python AST，只允许数字、算术运算、白名单符号、白名单函数和 Matrix 构造器，禁止属性访问、导入、lambda、下划线名称与任意函数调用；通过后再交给 `sympy.parsing.sympy_parser.parse_expr` 和受控命名空间。所有题型都由改卷模型判定，提交的原文原样交给它，书写格式不影响结论。符号化简与矩阵比较设置独立超时，超时返回 `COMPUTE_TIMEOUT`，不占用后续教学回合。
 
 资产生产侧 `course-pack-builder/course_pack/compute.py` 与宿主侧 `server/tools/grading.py` 保持同一套规则：AST 白名单同样包含 `ast.MatMult`，列表字面量同样包装成 `Matrix(...)`，矩阵容差同样按「绝对容差加相对容差乘以标准值」逐元素比较。发布校验 `python -m server.validate --strict` 比较 `verify.expr` 与 `answer_expr` 时传入题目声明的 `tolerance`，与运行时判分口径一致。
 
@@ -315,7 +313,7 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 
 ## 6. 教学提示词
 
-`server/prompts/` 下六个文件，其中五个按固定顺序拼成 system prompt。
+`server/prompts/` 下七个文件，其中五个按固定顺序拼成 system prompt。
 
 - `role.md`：教师身份、回答范围、资产工具的使用边界，写明课程正文是素材而不是讲稿。
 - `teaching.md`：一节课分三轮——铺垫（`lesson_plan` 取前置状态与术语分组，先交代词汇，再只讲定义）、展开（直觉、算例、反例）、收束（常见误解、来源、交还提问）——三轮走完才出题。每一轮讲完调用 `lesson_round` 取交接问句，工具是问句的唯一来源。
@@ -323,6 +321,7 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 - `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾问句只来自 `lesson_round` 的 `handoff`，工具没给就不写。
 - `language.md`：语言与输出规范，来自桌面的回答规范项目。禁止电报体，第一句给出答案，禁止虚拟对比句式与行业黑话，只写最终状态，区分教学提问与结尾钩子，公式使用 LaTeX 并统一向量记号（向量写 `\vec{v}`、零向量 `\vec{0}`、矩阵斜体大写、标量普通斜体，不用 `\boldsymbol` 与 `\mathbf`）。放在拼接顺序末尾，约束前四个文件产出的表达形式。
 - `rubric.md`：仅供 rubric 判分调用使用。一次调用同时完成两件事：逐条判定 `covered`、`partial`、`missing`，并写出 `summary`（对整份答案的一句话判断）与 `next_step`（学生接下来要做的那一个动作）。判定按论证是否成立，等价写法与另一种证明路线算覆盖，只复述结论算部分覆盖；`next_step` 的详细程度由工具传入的 `hint_level` 决定。理解判断留在工具内部完成，教师只转述结果。
+- `grader.md`：供客观题判分调用使用。给定题干、标准答案、学生提交的原文与 `hint_level`，只判两者是否等价，写出 `correct`、`verdict`、`summary`、`next_step` 与 `detail`。判分原则写在提示词里：只看数学内容，书写格式不影响结论。
 
 切换 Core 时，前五个文件导出为新 Core 可读取的系统指令；rubric 提示词留在宿主内部。
 
