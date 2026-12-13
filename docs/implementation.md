@@ -147,8 +147,13 @@ python -m server.validate courses/linalg --strict
 | `concept_get` | `(course_id, concept_id) -> ConceptPayload` | 返回正文、前置、来源与截断标记 |
 | `concept_prereq_chain` | `(course_id, concept_id) -> list[str]` | 返回前置闭包的拓扑序 |
 | `lesson_plan` | `(course_id, concept_id) -> LessonPlan` | 开课前的备课清单：前置与掌握状态、术语分组、正文段落顺序 |
+| `lesson_round` | `(course_id, concept_id, round, stuck_points=None) -> RoundHandoff` | 一轮讲完时取结尾的交接问句，返回 `due` 与 `handoff` |
 | `concept_search` | `(course_id, query, limit=5) -> list[SearchHit]` | 子串匹配，标题命中优先，返回命中片段 |
 | `source_locate` | `(course_id, concept_id) -> list[SourceRef]` | 返回原始资料位置 |
+
+`lesson_round` 是交接问句的唯一来源，教师不自己写结尾问句。工具按会话记录判断这一轮该不该交还，三种情况返回 `due: false`：学生这一条是提问，这一条消息只回答问题；这一轮在本会话里已经交还过；前面的轮次还没有交还。第三轮必须带两个具体卡点，`stuck_points` 不足两个时抛 `STUCK_POINTS_REQUIRED`。`due` 为真时返回 `handoff`，教师原样作为这条消息的最后一句发出。
+
+轮次状态不落新表，直接从 `messages` 里读：本会话中 `tool_name` 为 `lesson_round`、参数命中同一课程与概念、返回体 `due` 为真的行，构成已交还的轮次集合。
 
 ### 3.2 练习、作答与验算
 
@@ -313,9 +318,9 @@ Core 实现控制在三个文件内。协议测试使用假模型 HTTP 服务，
 `server/prompts/` 下六个文件，其中五个按固定顺序拼成 system prompt。
 
 - `role.md`：教师身份、回答范围、资产工具的使用边界，写明课程正文是素材而不是讲稿。
-- `teaching.md`：一节课分三轮——铺垫（`lesson_plan` 取前置状态与术语分组，先交代词汇，再只讲定义）、展开（直觉、算例、反例）、收束（常见误解、来源、交还提问）——三轮走完才出题。
+- `teaching.md`：一节课分三轮——铺垫（`lesson_plan` 取前置状态与术语分组，先交代词汇，再只讲定义）、展开（直觉、算例、反例）、收束（常见误解、来源、交还提问）——三轮走完才出题。每一轮讲完调用 `lesson_round` 取交接问句，工具是问句的唯一来源。
 - `grading.md`：出题、收集学生答案、调用判分、解释错误、申请状态升级的流程。
-- `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾不主动追加等待学生确认的问题。
+- `guards.md`：概念从 `concept_get` 获取；具体算例过 `verify_compute`；“显然”“容易看出”“类似可得”“略去细节”“读者自证”必须展开；先给提示，学生卡住两轮后给步骤；讲解必须给来源；结尾问句只来自 `lesson_round` 的 `handoff`，工具没给就不写。
 - `language.md`：语言与输出规范，来自桌面的回答规范项目。禁止电报体，第一句给出答案，禁止虚拟对比句式与行业黑话，只写最终状态，区分教学提问与结尾钩子，公式使用 LaTeX 并统一向量记号（向量写 `\vec{v}`、零向量 `\vec{0}`、矩阵斜体大写、标量普通斜体，不用 `\boldsymbol` 与 `\mathbf`）。放在拼接顺序末尾，约束前四个文件产出的表达形式。
 - `rubric.md`：仅供 rubric 判分调用使用。一次调用同时完成两件事：逐条判定 `covered`、`partial`、`missing`，并写出 `summary`（对整份答案的一句话判断）与 `next_step`（学生接下来要做的那一个动作）。判定按论证是否成立，等价写法与另一种证明路线算覆盖，只复述结论算部分覆盖；`next_step` 的详细程度由工具传入的 `hint_level` 决定。理解判断留在工具内部完成，教师只转述结果。
 

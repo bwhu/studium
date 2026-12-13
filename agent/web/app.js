@@ -197,6 +197,8 @@ const TOOL_LABEL = {
   course_outline: "课程大纲",
   concept_get: "概念正文",
   concept_prereq_chain: "前置链",
+  lesson_plan: "备课清单",
+  lesson_round: "轮次交接",
   concept_search: "概念检索",
   source_locate: "原文定位",
   problem_pick: "取题",

@@ -40,6 +40,55 @@ def _schema(name: str, description: str, properties: dict, required: list[str]) 
 
 COURSE_ID = {"type": "string", "description": "课程 id"}
 
+QUESTION_MARKS = (
+    "？",
+    "?",
+    "为什么",
+    "怎么",
+    "如何",
+    "哪里",
+    "哪儿",
+    "是否",
+    "是不是",
+    "能不能",
+    "可不可以",
+    "吗",
+)
+
+
+def _asks_question(text: str) -> bool:
+    body = (text or "").strip()
+    if not body:
+        return False
+    return any(mark in body for mark in QUESTION_MARKS)
+
+
+ROUND_HANDOFF = {
+    1: "这一段里如果有还不清楚的词，告诉我哪一个，我先讲那一个。",
+    2: "这个例子里你跟到哪一步，哪一步开始吃力，告诉我。",
+}
+
+
+def _closed_rounds(rows: list[Any], course_id: str, concept_id: str) -> set[int]:
+    closed: set[int] = set()
+    for row in rows:
+        if row.role != "tool" or row.tool_name != "lesson_round":
+            continue
+        args = row.tool_args or {}
+        if args.get("course_id") != course_id or args.get("concept_id") != concept_id:
+            continue
+        payload = json.loads(row.content or "{}")
+        if payload.get("due") is True:
+            closed.add(int(args.get("round", 0)))
+    return closed
+
+
+def _last_user_text(rows: list[Any]) -> str:
+    for row in reversed(rows):
+        if row.role == "user":
+            return row.content or ""
+    return ""
+
 
 class ToolBox:
     def __init__(
@@ -93,6 +142,17 @@ class ToolBox:
                     "limit": {"type": "integer", "minimum": 1, "maximum": 10},
                 },
                 ["course_id", "query"],
+            ),
+            _schema(
+                "lesson_round",
+                "一轮讲完时取这一轮结尾的交接问句。round 填刚讲完的那一轮。第三轮必须带 stuck_points，写这两轮里最容易卡住的两个具体位置。返回 due 为真时把 handoff 原样作为这条消息的最后一句发出，然后停下等学生；due 为假时这条消息以讲解内容结束，不写任何问句。",
+                {
+                    "course_id": COURSE_ID,
+                    "concept_id": {"type": "string"},
+                    "round": {"type": "integer", "minimum": 1, "maximum": 3},
+                    "stuck_points": {"type": "array", "items": {"type": "string"}},
+                },
+                ["course_id", "concept_id", "round"],
             ),
             _schema(
                 "source_locate",
@@ -196,6 +256,7 @@ class ToolBox:
             "lesson_plan": self._lesson_plan,
             "concept_search": self._concept_search,
             "source_locate": self._source_locate,
+            "lesson_round": lambda **kw: self._lesson_round(session_id=session_id, **kw),
             "problem_pick": self._problem_pick,
             "progress_get": self._progress_get,
             "progress_update": self._progress_update,
@@ -392,6 +453,43 @@ class ToolBox:
                 item["lecture_detail"] = lecture.to_dict()
             sources.append(item)
         return {"concept_id": concept_id, "sources": sources}
+
+    def _lesson_round(
+        self,
+        session_id: str,
+        course_id: str,
+        concept_id: str,
+        round: int,
+        stuck_points: list[str] | None = None,
+    ) -> dict:
+        index = self._index(course_id)
+        if concept_id not in index.concepts:
+            raise ToolError("CONCEPT_NOT_FOUND", f"unknown concept: {concept_id}")
+        rows = self.db.transcript.history(session_id)
+        if _asks_question(_last_user_text(rows)):
+            return {
+                "due": False,
+                "round": round,
+                "reason": "学生这一条是提问，这一条消息只回答问题，结尾不交还问句",
+            }
+        closed = _closed_rounds(rows, course_id, concept_id)
+        if round in closed:
+            return {"due": False, "round": round, "reason": "这一轮已经交还过问句，不再重复"}
+        missing = [item for item in range(1, round) if item not in closed]
+        if missing:
+            return {
+                "due": False,
+                "round": round,
+                "reason": f"第 {missing[0]} 轮还没有交还问句，先把那一轮讲完",
+            }
+        if round == 3:
+            points = [str(item).strip() for item in (stuck_points or []) if str(item).strip()]
+            if len(points) != 2:
+                raise ToolError("STUCK_POINTS_REQUIRED", "第三轮交还需要两个具体卡点")
+            handoff = f"这两轮里最容易卡住的是{points[0]}和{points[1]}。这两处是否需要我再拆一遍，还有哪里没说清？"
+        else:
+            handoff = ROUND_HANDOFF[round]
+        return {"due": True, "round": round, "handoff": handoff}
 
     def _seen_problems(self, course_id: str, concept_id: str) -> set[str]:
         floor = self._reset_floor(course_id, concept_id)

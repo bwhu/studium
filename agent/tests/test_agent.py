@@ -176,6 +176,89 @@ def test_async_compare_times_out_without_blocking_loop(monkeypatch) -> None:
         raise AssertionError("timeout was not enforced")
 
 
+def test_lesson_round_hands_off_once_and_refuses_after_a_question(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("轮次交接不调用模型")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-round", index.meta.id)
+    db.transcript.append(session.id, "user", "讲一下消元", {"role": "user", "content": "讲一下消元"})
+
+    def handoff(round: int, **extra) -> dict:
+        args = {"course_id": "linalg", "concept_id": "elimination", "round": round, **extra}
+        result = asyncio.run(toolbox.dispatch("lesson_round", args, session.id))
+        db.transcript.append(
+            session.id,
+            "tool",
+            json.dumps(result, ensure_ascii=False),
+            {"role": "tool"},
+            tool_name="lesson_round",
+            tool_args=args,
+        )
+        return result
+
+    first = handoff(1)
+    assert first["due"] is True
+    assert first["handoff"]
+
+    again = handoff(1)
+    assert again["due"] is False, "同一轮不重复交还问句"
+
+    skipped = handoff(3, stuck_points=["乘数的位置", "逆矩阵的顺序"])
+    assert skipped["due"] is False, "前一轮没交还就不能跳轮"
+
+    second = handoff(2)
+    assert second["due"] is True
+
+    third = handoff(3, stuck_points=["乘数的位置", "逆矩阵的顺序"])
+    assert third["due"] is True
+    assert "乘数的位置" in third["handoff"] and "逆矩阵的顺序" in third["handoff"]
+
+    db.transcript.append(
+        session.id, "user", "为什么逆矩阵要倒过来乘？", {"role": "user", "content": "为什么逆矩阵要倒过来乘？"}
+    )
+    answered = handoff(1)
+    assert answered["due"] is False, "学生提问的回合只回答，不交还问句"
+
+
+def test_lesson_round_needs_two_stuck_points(db: Database) -> None:
+    index = load_course(ROOT / "courses" / "linalg")
+
+    class DummyProxy:
+        async def complete(self, *args, **kwargs):
+            raise AssertionError("轮次交接不调用模型")
+
+    toolbox = ToolBox({index.meta.id: index}, db, DummyProxy(), 12000)
+    session = db.sessions.create("s-stuck", index.meta.id)
+    db.transcript.append(session.id, "user", "讲一下消元", {"role": "user", "content": "讲一下消元"})
+    for round in (1, 2):
+        args = {"course_id": "linalg", "concept_id": "elimination", "round": round}
+        result = asyncio.run(toolbox.dispatch("lesson_round", args, session.id))
+        db.transcript.append(
+            session.id,
+            "tool",
+            json.dumps(result, ensure_ascii=False),
+            {"role": "tool"},
+            tool_name="lesson_round",
+            tool_args=args,
+        )
+    try:
+        asyncio.run(
+            toolbox.dispatch(
+                "lesson_round",
+                {"course_id": "linalg", "concept_id": "elimination", "round": 3, "stuck_points": ["只有一处"]},
+                session.id,
+            )
+        )
+    except ToolError as exc:
+        assert exc.code == "STUCK_POINTS_REQUIRED"
+    else:
+        raise AssertionError("第三轮必须给出两个具体卡点")
+
+
 def test_toolbox_grade_and_attempts(db: Database) -> None:
     index = load_course(ROOT / "courses" / "linalg")
     class DummyProxy:

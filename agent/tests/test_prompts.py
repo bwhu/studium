@@ -90,12 +90,23 @@ def test_prompt_files_are_not_empty() -> None:
 
 def test_teaching_prompt_pauses_before_problems() -> None:
     text = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
-    pause = text.index("把话交给学生")
+    pause = text.index("`lesson_round`")
     problems = text.index("用 `problem_pick` 取一至三道")
     assert pause < problems
     assert "学生回应后才进入出题" in text
     guards = (ROOT / "server" / "prompts" / "guards.md").read_text(encoding="utf-8")
-    assert "第三轮最后一步" in guards
+    assert "`lesson_round` 返回的 `handoff`" in guards
+
+
+def test_handoff_question_comes_from_the_tool_only() -> None:
+    teaching = (ROOT / "server" / "prompts" / "teaching.md").read_text(encoding="utf-8")
+    assert "`lesson_round` 是交接问句的唯一来源" in teaching
+    assert "你不自己写结尾问句" in teaching
+    assert "这一条消息只回答他的问题，答完就停，不调用 `lesson_round`" in teaching
+    role = (ROOT / "server" / "prompts" / "role.md").read_text(encoding="utf-8")
+    assert "交接问句由 `lesson_round` 给出" in role
+    language = (ROOT / "server" / "prompts" / "language.md").read_text(encoding="utf-8")
+    assert "回答学生提问之后，不要追加「还有哪里不清楚」" in language
 
 
 def test_teaching_prompt_builds_vocabulary_first() -> None:
